@@ -185,6 +185,18 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.log.gasConsumptionL100': "Consommation de l'auto à essence de comparaison (L/100 km)",
   'config.log.gasConsumptionMpg': "Consommation de l'auto à essence de comparaison (mpg)",
   'config.log.monthlyNotification': 'Envoyer le bilan du mois précédent au début de chaque mois',
+  'config.smartSettings': 'Recharge au meilleur moment',
+  'config.smart.title': 'Recharge au meilleur moment',
+  'config.smart.subtitle':
+    "Terminer la recharge à domicile juste avant le départ, la nuit et hors des pointes. La recharge programmée de l'auto reste l'option la plus fiable.",
+  'config.smart.autoDelay': 'Reporter automatiquement la recharge à domicile au meilleur moment',
+  'config.smart.departureHour': "Heure de départ habituelle (si le calendrier n'en indique pas)",
+  'config.smart.homeChargerKw': 'Puissance de la borne à domicile',
+  'config.smart.setHome': "Utiliser la position de l'iPhone comme domicile",
+  'config.smart.homeSet': 'Position du domicile enregistrée.',
+  'config.smart.homeNotSet': "Aucune position de domicile : le report automatique ne s'applique qu'à domicile.",
+  'config.smart.delayWarning':
+    "La recharge reportée reprend lors d'un rafraîchissement du widget, d'une vérification Raccourcis (« meilleur moment ») ou à l'ouverture de l'app. Une notification de rappel arrive 10 minutes après l'heure prévue au cas où rien ne l'aurait relancée.",
   'config.hqPeakSettings': 'Pointes Hydro-Québec',
   'config.hqPeak.title': 'Pointes Hydro-Québec',
   'config.hqPeak.subtitle':
@@ -437,6 +449,18 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'peak.overridden': 'Pointe {period} : recharge forcée, elle ne sera pas suspendue.',
   'peak.forced': 'Recharge lancée, la pointe en cours est ignorée.',
   'peak.failed': "Je n'ai pas pu envoyer la commande de recharge. Veuillez réessayer.",
+
+  // Best time to charge
+  'smart.noNeed': 'La batterie est déjà à sa limite de recharge.',
+  'smart.advice':
+    'Meilleur moment pour recharger : commencez vers {start}, fin vers {finish} à {target} %, avant votre départ de {departure}.',
+  'smart.startNow':
+    "Rechargez maintenant : il faut jusqu'à {finish} environ pour atteindre {target} % avant votre départ de {departure}.",
+  'smart.delayedTitle': 'Recharge reportée',
+  'smart.delayed': 'La recharge à domicile reprendra vers {start} pour atteindre {target} % vers {finish}.',
+  'smart.failsafeTitle': 'Vérifiez que la recharge a démarré',
+  'smart.failsafe':
+    "La recharge reportée aurait dû démarrer. Touchez pour ouvrir l'app, elle relance la recharge au besoin.",
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

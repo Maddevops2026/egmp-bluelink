@@ -12,10 +12,10 @@ import type { Bluelink, Status } from './bluelink-regions/base'
 import { t } from './i18n'
 import { sendCommandAndWait } from './climate'
 import { formatDistance } from './format'
+import { getPhonePosition, distanceInMetres } from './location'
 
 // A parked position older than this is not trusted (the car has probably moved since)
 const PARKED_POSITION_MAX_AGE = 24 * 60 * 60 * 1000
-const LOCATION_TIMEOUT = 5000 // milliseconds
 
 export interface ParkedPosition {
   latitude: number
@@ -26,40 +26,6 @@ export interface ParkedPosition {
 
 function getParkedKey(): string {
   return `egmp-bluelink-parked-${Script.name().replaceAll(' ', '')}`
-}
-
-/**
- * @returns The iPhone position, or undefined when location is not allowed / not available in time
- */
-async function getPhonePosition(): Promise<{ latitude: number; longitude: number } | undefined> {
-  try {
-    Location.setAccuracyToBest()
-    const timeout = new Promise<undefined>((resolve) =>
-      Timer.schedule(LOCATION_TIMEOUT, false, () => resolve(undefined)),
-    )
-    const position = await Promise.race([Location.current(), timeout])
-    return position ? { latitude: position.latitude, longitude: position.longitude } : undefined
-  } catch (_error) {
-    return undefined
-  }
-}
-
-/**
- * Great-circle distance between two positions (haversine formula).
- * @returns The distance in metres
- */
-export function distanceInMetres(
-  a: { latitude: number; longitude: number },
-  b: { latitude: number; longitude: number },
-): number {
-  const EARTH_RADIUS = 6371000
-  const toRadians = (degrees: number) => (degrees * Math.PI) / 180
-  const dLat = toRadians(b.latitude - a.latitude)
-  const dLon = toRadians(b.longitude - a.longitude)
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRadians(a.latitude)) * Math.cos(toRadians(b.latitude)) * Math.sin(dLon / 2) ** 2
-  return 2 * EARTH_RADIUS * Math.asin(Math.sqrt(h))
 }
 
 /** @returns The saved parked position, if recent enough */

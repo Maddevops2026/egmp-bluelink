@@ -133,9 +133,13 @@ export function getManualDeparture(): Departure | undefined {
 /**
  * Finds the next departure in the calendar.
  * @param config - App config (preconditioning settings)
- * @returns The next matching event within DEPARTURE_LOOKAHEAD, or undefined
+ * @param lookahead - How far ahead to look (milliseconds), 2 hours by default
+ * @returns The next matching event within the lookahead, or undefined
  */
-async function getNextCalendarDeparture(config: Config): Promise<Departure | undefined> {
+export async function getNextCalendarDeparture(
+  config: Config,
+  lookahead = DEPARTURE_LOOKAHEAD,
+): Promise<Departure | undefined> {
   const preconditionConfig = getPreconditionConfig(config)
   const allCalendars = await Calendar.forEvents()
   const calendars =
@@ -145,7 +149,7 @@ async function getNextCalendarDeparture(config: Config): Promise<Departure | und
   if (calendars.length === 0) return undefined
 
   const now = new Date()
-  const events = await CalendarEvent.between(now, new Date(now.getTime() + DEPARTURE_LOOKAHEAD), calendars)
+  const events = await CalendarEvent.between(now, new Date(now.getTime() + lookahead), calendars)
   const event = events
     .filter((event) => !event.isAllDay && event.startDate.getTime() > now.getTime())
     .filter((event) => !preconditionConfig.onlyWithLocation || (event.location && event.location.trim().length > 0))

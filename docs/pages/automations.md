@@ -190,3 +190,19 @@ Pour les clients d'Hydro-Québec à l'option de crédit hivernal (CPC-D) ou au t
 
 La vérification se fait aux rafraîchissements du widget (qui demande à iOS de se rafraîchir au début et à la fin de la pointe) et depuis Raccourcis avec le paramètre **pointe**. Les pointes étant annoncées à l'avance, ajoutez pour plus de fiabilité des automatisations Raccourcis aux heures habituelles de début et de fin (6 h, 10 h, 16 h, 20 h).
 {: .fs-5 .fw-300 }
+
+## Best Time to Charge
+
+Ask Siri "best time to charge" ("quand recharger?"): the app computes when to start charging at home so it finishes just before your departure (next calendar departure within 18 hours, else your usual departure time, 7 AM by default), preferably at night (from 11 PM, when grid demand is low) and before a Hydro-Québec peak when that feature is on. The estimate uses the energy needed to reach your charge limit and your home charger power (Settings > Best Time to Charge).
+{: .fs-5 .fw-300 }
+
+Optionally, the app can automatically delay a home charge that starts too early: it stops it and restarts it at the planned time. It only applies at the home position you save (button in the settings), never on public chargers. Scriptable cannot act at a given time by itself, so the restart happens on a widget refresh (requested for that time), a Shortcuts check with **best time** (or **meilleur moment**), or when you open the app. As a safety net, a notification comes 10 minutes after the planned start: tapping it opens the app, which restarts the charge. **The car's own scheduled charging (car menu or Bluelink app) remains the most reliable option.**
+{: .fs-5 .fw-300 }
+
+### Recharge au meilleur moment
+
+Demandez à Siri « quand recharger? » : l'app calcule quand commencer la recharge à domicile pour qu'elle se termine juste avant votre départ (prochain départ du calendrier dans les 18 heures, sinon votre heure de départ habituelle, 7 h par défaut), de préférence la nuit (à partir de 23 h, quand le réseau est moins sollicité) et avant une pointe Hydro-Québec si cette fonction est activée. L'estimation se base sur l'énergie nécessaire pour atteindre votre limite de recharge et sur la puissance de votre borne (Réglages > Recharge au meilleur moment).
+{: .fs-5 .fw-300 }
+
+En option, l'app peut reporter automatiquement une recharge à domicile qui commence trop tôt : elle l'arrête puis la relance à l'heure prévue. Cela ne s'applique qu'à la position du domicile enregistrée (bouton dans les réglages), jamais sur une borne publique. Scriptable ne peut pas agir à une heure donnée : la relance se fait lors d'un rafraîchissement du widget (demandé pour cette heure), d'une vérification Raccourcis avec **meilleur moment**, ou à l'ouverture de l'app. Par sécurité, une notification arrive 10 minutes après l'heure prévue : la toucher ouvre l'app, qui relance la recharge. **La recharge programmée de l'auto (menu de l'auto ou app Bluelink) reste l'option la plus fiable.**
+{: .fs-5 .fw-300 }

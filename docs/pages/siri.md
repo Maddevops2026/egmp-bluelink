@@ -226,6 +226,7 @@ Quand l'iPhone est en français, l'app reconnaît aussi les phrases françaises 
 | « **Bilan** du mois » | bilan | Bilan du mois en cours et du mois précédent |
 | « Y a-t-il une **pointe** demain? » | pointe | Prochaine pointe Hydro-Québec (et suspension / reprise de la recharge si activé) |
 | « **Force** la **recharge** » | force + recharge | Lance la recharge en ignorant la pointe en cours |
+| « **Quand** **recharge**r? », « **Meilleur moment** pour recharger » | quand + recharge, meilleur moment | Heure idéale pour recharger (et relance d'une recharge reportée) |
 | « **Mode tempête** » | tempête | Dégivrage maximal, volant, sièges et rétroviseurs chauffants |
 | « **Rappel** », « Est-ce que l'auto est **branché**e? » | rappel, branché | Vérification du rappel « oubli de brancher » |
 | « **Données** » | données | Données brutes (pour Raccourcis) |

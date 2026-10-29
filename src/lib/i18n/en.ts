@@ -183,6 +183,18 @@ const en = {
   'config.log.gasConsumptionL100': 'Comparison gasoline car consumption (L/100 km)',
   'config.log.gasConsumptionMpg': 'Comparison gasoline car consumption (mpg)',
   'config.log.monthlyNotification': "Notify last month's report at the start of each month",
+  'config.smartSettings': 'Best Time to Charge',
+  'config.smart.title': 'Best Time to Charge',
+  'config.smart.subtitle':
+    "Finish charging at home just before leaving, at night and outside peaks. The car's own scheduled charging is the most reliable option.",
+  'config.smart.autoDelay': 'Automatically delay home charging to the best time',
+  'config.smart.departureHour': 'Usual departure time (when the calendar has none)',
+  'config.smart.homeChargerKw': 'Home charger power',
+  'config.smart.setHome': 'Use the iPhone position as home',
+  'config.smart.homeSet': 'Home position saved.',
+  'config.smart.homeNotSet': 'No home position yet: the automatic delay only applies at home.',
+  'config.smart.delayWarning':
+    'The delayed charge restarts on a widget refresh, a Shortcuts check ("best time") or when you open the app. A reminder notification comes 10 minutes after the planned start in case nothing restarted it.',
   'config.hqPeakSettings': 'Hydro-Québec Peak Events',
   'config.hqPeak.title': 'Hydro-Québec Peak Events',
   'config.hqPeak.subtitle': 'Winter peak events from Hydro-Québec open data (residential offers)',
@@ -424,6 +436,16 @@ const en = {
   'peak.overridden': 'Peak {period}: charging forced, it will not be paused.',
   'peak.forced': 'Charging started, the current peak is ignored.',
   'peak.failed': 'I could not send the charge command, please try again.',
+
+  // Best time to charge (lib/smartCharge.ts)
+  'smart.noNeed': 'The battery is already at its charge limit.',
+  'smart.advice':
+    'Best time to charge: start around {start}, done around {finish} at {target}%, before your {departure} departure.',
+  'smart.startNow': 'Charge now: it takes until about {finish} to reach {target}% before your {departure} departure.',
+  'smart.delayedTitle': 'Charging delayed',
+  'smart.delayed': 'Home charging will restart around {start} to reach {target}% around {finish}.',
+  'smart.failsafeTitle': 'Check that charging started',
+  'smart.failsafe': 'The delayed charge should have started. Tap to open the app, it restarts the charge if needed.',
 
   // Language names - always shown in their own language
   'language.en': 'English',

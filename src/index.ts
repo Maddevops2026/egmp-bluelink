@@ -21,6 +21,7 @@ import { runPlugReminderFromWidget } from './lib/plugReminder'
 import { runPreconditionFromWidget } from './lib/precondition'
 import { runSnowAlertFromWidget } from './lib/snowAlert'
 import { runPeakCheckFromWidget } from './lib/hqPeak'
+import { runSmartChargeFromWidget, runSmartChargeCheck } from './lib/smartCharge'
 import { onStatusUpdate } from './lib/statusHooks'
 ;(async () => {
   // load config on first run if not configured
@@ -169,6 +170,8 @@ import { onStatusUpdate } from './lib/statusHooks'
     await runSnowAlertFromWidget(blConfig, bl.getCachedStatus(), widget)
     // Hydro-Québec peak events: pause / resume home charging
     await runPeakCheckFromWidget(blConfig, bl, widget)
+    // best time to charge: delayed home charge restart
+    await runSmartChargeFromWidget(blConfig, bl, widget)
     // departure preconditioning from the calendar - starts the climate when the next departure is close
     await runPreconditionFromWidget(blConfig, bl, widget)
     Script.setWidget(widget)
@@ -187,6 +190,8 @@ import { onStatusUpdate } from './lib/statusHooks'
         return
       }
 
+      // opening the app restarts a delayed charge when its time has come (also from the safety notification)
+      runSmartChargeCheck(blConfig, bl, bl.getCachedStatus())
       const resp = await createApp(blConfig, bl)
       // @ts-ignore - undocumented api
       App.close() // add this back after dev

@@ -8,6 +8,7 @@ import { checkSnowAlert } from 'lib/snowAlert'
 import { getHealthSummary } from 'lib/vehicleHealth'
 import { saveParkedPosition, runWalkAwayCheck } from 'lib/geofence'
 import { runPeakCheck, forceChargeDuringPeak } from 'lib/hqPeak'
+import { getChargeAdvice, runSmartChargeCheck } from 'lib/smartCharge'
 import { getMonthlyReports, describeMonthlyReport, getMonthKey, formatMonth } from 'lib/chargingLog'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getWarmClimateRequest, getCoolClimateRequest } from 'lib/climate'
@@ -491,6 +492,18 @@ async function forceCharge(bl: Bluelink): Promise<string> {
   return await forceChargeDuringPeak(bl.getConfig(), bl)
 }
 
+/**
+ * Best time to charge ("quand recharger?", "meilleur moment", "best time to charge"): advice, and the delayed charge
+ * check when the automatic delay is on (ex: a Shortcuts automation at night).
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function bestTimeToCharge(bl: Bluelink): Promise<string> {
+  const status = await bl.getStatus(false, true)
+  await runSmartChargeCheck(bl.getConfig(), bl, status)
+  return await getChargeAdvice(bl.getConfig(), status)
+}
+
 interface commandDetection {
   words: string[]
   function: (bl: Bluelink, data?: any, request?: string) => Promise<string>
@@ -529,6 +542,10 @@ const commandMap: commandDetection[] = [
   // storm mode ("mode tempête", "storm mode") - before snow: "tempête de neige" is storm mode
   { words: ['storm'], function: storm },
   { words: ['tempete'], function: storm },
+  // best time to charge ("quand recharger?", "meilleur moment pour recharger", "best time to charge")
+  { words: ['quand', 'recharge'], function: bestTimeToCharge },
+  { words: ['meilleur moment'], function: bestTimeToCharge },
+  { words: ['best time'], function: bestTimeToCharge },
   // Hydro-Québec peaks ("force la recharge" before the generic charge commands)
   { words: ['force', 'recharge'], function: forceCharge },
   { words: ['force', 'charg'], function: forceCharge },

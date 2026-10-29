@@ -1,5 +1,5 @@
 import { Bluelink } from 'lib/bluelink-regions/base'
-import { form, confirm, quickOptions, destructiveConfirm } from './lib/scriptable-utils'
+import { form, confirm, quickOptions, destructiveConfirm, OK } from './lib/scriptable-utils'
 import {
   getLocale,
   t,
@@ -13,6 +13,7 @@ import {
 import { ThemePreference, THEME_OPTIONS, setThemePreference } from './lib/theme'
 import { formatTemperature, formatSnowfall } from './lib/weather'
 import { formatDistance } from './lib/format'
+import { getPhonePosition } from './lib/location'
 
 const KEYCHAIN_BLUELINK_CONFIG_KEY = 'egmp-bluelink-config'
 
@@ -133,6 +134,7 @@ export interface Config {
   geofenceConfig: GeofenceConfig
   chargingLogConfig: ChargingLogConfig
   hqPeakConfig: HqPeakConfig
+  smartChargeConfig: SmartChargeConfig
 }
 
 /** Winter features. Temperatures are always stored in Celsius and displayed in the user unit. */
@@ -153,6 +155,18 @@ export interface WinterConfig {
   snowAlertHour: number
   /** Overnight snowfall (centimetres) that triggers the alert - also makes departure preconditioning start earlier */
   snowAlertThresholdCm: number
+}
+
+/** Best time to charge at home (see lib/smartCharge.ts) */
+export interface SmartChargeConfig {
+  /** Stop a home charge that starts too early and restart it at the best time */
+  autoDelay: boolean
+  /** Departure hour used when the calendar has no departure */
+  departureHour: number
+  /** Home charger power, to estimate the charging time */
+  homeChargerKw: number
+  /** Home position: the automatic delay only applies there */
+  home?: { latitude: number; longitude: number }
 }
 
 /** Hydro-Québec peak events (see lib/hqPeak.ts) */
@@ -264,6 +278,7 @@ export interface FlattenedConfig {
   healthConfig: HealthConfig
   geofenceConfig: GeofenceConfig
   hqPeakConfig: HqPeakConfig
+  smartChargeConfig: SmartChargeConfig
 }
 
 // const SUPPORTED_REGIONS = ['canada']
@@ -315,6 +330,11 @@ const DEFAULT_CONFIG = {
     snowAlertEnabled: false,
     snowAlertHour: 20,
     snowAlertThresholdCm: 2,
+  },
+  smartChargeConfig: {
+    autoDelay: false,
+    departureHour: 7,
+    homeChargerKw: 7.2,
   },
   hqPeakConfig: {
     enabled: false,
@@ -432,6 +452,18 @@ export function getChargingLogConfig(config: Config): ChargingLogConfig {
 export function getHqPeakConfig(config: Config): HqPeakConfig {
   return { ...DEFAULT_CONFIG.hqPeakConfig, ...(config.hqPeakConfig || {}) }
 }
+
+/**
+ * Best time to charge settings merged with their defaults (older configs may miss some or all of them).
+ * @param config - The loaded config
+ * @returns Complete settings
+ */
+export function getSmartChargeConfig(config: Config): SmartChargeConfig {
+  return { ...DEFAULT_CONFIG.smartChargeConfig, ...(config.smartChargeConfig || {}) }
+}
+
+const DEPARTURE_HOUR_OPTIONS = [5, 6, 7, 8, 9, 10]
+const HOME_CHARGER_OPTIONS = [3.6, 6.6, 7.2, 9.6, 11]
 
 const TWELVE_VOLT_THRESHOLD_OPTIONS = [40, 50, 60, 70, 80]
 const GEOFENCE_DISTANCE_OPTIONS = [50, 100, 200, 500]
@@ -755,6 +787,13 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
         faded: true,
         onClickFunction: loadWinterConfigScreen,
       },
+      smartChargeConfig: {
+        type: 'clickable',
+        label: t('config.smartSettings'),
+        customIcon: 'gear',
+        faded: true,
+        onClickFunction: loadSmartChargeConfigScreen,
+      },
       hqPeakConfig: {
         type: 'clickable',
         label: t('config.hqPeakSettings'),
@@ -1005,6 +1044,73 @@ export async function loadWinterConfigScreen() {
       },
     },
   })(getWinterConfig(getConfig()))
+}
+
+export async function loadSmartChargeConfigScreen() {
+  const smartConfig = getSmartChargeConfig(getConfig())
+  return await form<SmartChargeConfig & { setHome: null }>({
+    title: t('config.smart.title'),
+    subtitle: `${t('config.smart.subtitle')}${smartConfig.home ? '' : `\n${t('config.smart.homeNotSet')}`}`,
+    onSubmit: ({ autoDelay, departureHour, homeChargerKw }) => {
+      const config = getConfig()
+      // the home position is saved by its own button, keep it
+      const previous = getSmartChargeConfig(config)
+      config.smartChargeConfig = {
+        ...previous,
+        autoDelay: autoDelay ?? previous.autoDelay,
+        departureHour: departureHour ?? previous.departureHour,
+        homeChargerKw: homeChargerKw ?? previous.homeChargerKw,
+      }
+      setConfig(config)
+    },
+    onStateChange: (state, previousState): Partial<SmartChargeConfig> => {
+      if (state.autoDelay && !previousState.autoDelay) {
+        confirm(t('config.smart.delayWarning'), { confirmButtonTitle: t('config.iUnderstand'), includeCancel: false })
+      }
+      return state
+    },
+    submitButtonText: t('common.save'),
+    fields: {
+      autoDelay: {
+        type: 'checkbox',
+        label: t('config.smart.autoDelay'),
+        isRequired: false,
+      },
+      departureHour: {
+        type: 'dropdown',
+        label: t('config.smart.departureHour'),
+        options: DEPARTURE_HOUR_OPTIONS,
+        mapDisplayValue: (value) => formatHour(Number(value)),
+        allowCustom: false,
+        isRequired: true,
+      },
+      homeChargerKw: {
+        type: 'dropdown',
+        label: t('config.smart.homeChargerKw'),
+        options: HOME_CHARGER_OPTIONS,
+        mapDisplayValue: (value) => `${value} kW`,
+        allowCustom: false,
+        isRequired: true,
+      },
+      setHome: {
+        type: 'clickable',
+        label: t('config.smart.setHome'),
+        customIcon: 'gear',
+        faded: true,
+        onClickFunction: async () => {
+          const position = await getPhonePosition()
+          if (!position) {
+            OK(t('geofence.noPhoneLocation'))
+            return
+          }
+          const config = getConfig()
+          config.smartChargeConfig = { ...getSmartChargeConfig(config), home: position }
+          setConfig(config)
+          OK(t('config.smart.homeSet'))
+        },
+      },
+    },
+  })(smartConfig)
 }
 
 export async function loadHqPeakConfigScreen() {

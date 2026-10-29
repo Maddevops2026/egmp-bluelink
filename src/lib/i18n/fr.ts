@@ -173,6 +173,12 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.chargeAlert.minutesBefore': '{minutes} min avant la fin',
   'config.chargeAlert.progressEnabled': 'Avertir aux paliers de recharge (estimation)',
   'config.chargeAlert.progressThresholds': 'Paliers',
+  'config.healthSettings': 'Santé du véhicule',
+  'config.health.title': 'Santé du véhicule',
+  'config.health.subtitle':
+    'Avertissements transmis par Bluelink (voyant de pression des pneus, liquides, batterie 12 V…)',
+  'config.health.alertsEnabled': 'Avertir des nouveaux avertissements du véhicule',
+  'config.health.twelveVoltThreshold': 'Avertir si la batterie 12 V descend sous',
   'config.preconditionSettings': 'Préconditionnement des départs',
   'config.precondition.title': 'Préconditionnement des départs',
   'config.precondition.subtitle':
@@ -293,6 +299,30 @@ const fr: Partial<Record<TranslationKey, string>> = {
     'La batterie devrait être à environ {percent} % (estimation), fin de la recharge vers {time}.',
   'chargeAlert.soon':
     "Il reste environ {minutes} minutes (estimation). Retournez à l'auto pour éviter les frais d'attente.",
+
+  // Vehicle health
+  'health.title': 'Santé du véhicule',
+  'health.notificationTitle': 'Avertissement du véhicule',
+  'health.issue.twelveVolt': 'Batterie 12 V faible ({percent} %)',
+  'health.issue.tirePressure': 'Avertissement de pression des pneus',
+  'health.issue.washerFluid': 'Liquide lave-glace bas',
+  'health.issue.brakeFluid': 'Avertissement du liquide de frein',
+  'health.issue.smartKeyBattery': 'Pile de la clé intelligente faible',
+  'health.issue.lampFailure': "Défaillance d'un feu extérieur",
+  'health.issue.doorOpen': 'Une portière est ouverte',
+  'health.issue.trunkOpen': 'Coffre ouvert',
+  'health.issue.hoodOpen': 'Capot ouvert',
+  'health.issue.windowOpen': 'Une fenêtre est ouverte',
+  'health.noIssue': 'Aucun avertissement',
+  'health.oneIssue': '1 avertissement',
+  'health.issues': '{count} avertissements',
+  'health.tiresOk': 'Pneus : aucun avertissement de pression',
+  'health.tiresNote': 'Bluelink indique seulement le voyant de pression des pneus, pas la pression de chaque pneu.',
+  'health.notAvailable': 'Les avertissements du véhicule ne sont pas encore offerts pour votre région.',
+  'health.reading': 'Lecture du {date} ({age})',
+  'health.age.minutes': 'il y a {n} min',
+  'health.age.hours': 'il y a {n} h',
+  'health.age.days': 'il y a {n} jours',
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

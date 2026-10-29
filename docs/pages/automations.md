@@ -147,3 +147,19 @@ Optionally (Settings > Charging Notifications), the app also notifies you when t
 
 En option (Réglages > Notifications de recharge), l'app vous avertit aussi quand la recharge devrait atteindre les paliers choisis (50 % et 80 % par défaut). Les heures sont estimées de façon linéaire entre la charge actuelle et la limite de recharge. Comme la recharge rapide ralentit vers la fin, les derniers paliers arrivent souvent un peu plus tard. Pendant la recharge, le widget rectangulaire de l'écran verrouillé affiche aussi la limite visée (ex. : « 45% → 80% »).
 {: .fs-5 .fw-300 }
+
+## Vehicle Health
+
+The app lists the warnings reported by Bluelink: 12V battery level (below the threshold set in Settings > Vehicle Health, 60 % by default), tire pressure warning light, brake fluid, washer fluid, exterior light failure, smart key battery, and open doors / trunk / hood / windows. In the app, the 12V battery row shows the number of warnings, and tapping it shows the details with the date and age of the reading. Siri: "vehicle health", "tires". Optionally, a notification is sent once for each new maintenance warning (open doors and windows are only listed).
+{: .fs-5 .fw-300 }
+
+Bluelink Canada only reports a tire pressure **warning light**, not the pressure of each tire, and the 12V battery as a percentage, not a voltage. Warnings are currently read for the Canadian region only.
+{: .fs-5 .fw-300 }
+
+### Santé du véhicule
+
+L'app liste les avertissements transmis par Bluelink : niveau de la batterie 12 V (sous le seuil réglé dans Réglages > Santé du véhicule, 60 % par défaut), voyant de pression des pneus, liquide de frein, liquide lave-glace, défaillance d'un feu extérieur, pile de la clé intelligente, ainsi que les portières, le coffre, le capot et les fenêtres ouverts. Dans l'app, la ligne de la batterie 12 V indique le nombre d'avertissements ; touchez-la pour voir le détail, avec la date et l'âge de la lecture. Siri : « santé de l'auto », « pneus ». En option, une notification est envoyée une seule fois pour chaque nouvel avertissement d'entretien (les ouvertures sont seulement listées).
+{: .fs-5 .fw-300 }
+
+Bluelink Canada indique seulement le **voyant** de pression des pneus, pas la pression de chaque pneu, et la batterie 12 V en pourcentage, pas en volts. Les avertissements ne sont lus pour l'instant que pour la région Canada.
+{: .fs-5 .fw-300 }

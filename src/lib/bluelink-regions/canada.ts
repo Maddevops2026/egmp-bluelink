@@ -8,6 +8,7 @@ import {
   Location,
   DEFAULT_STATUS_CHECK_INTERVAL,
   MAX_COMPLETION_POLLS,
+  extractVehicleWarnings,
 } from './base'
 import { Config } from '../../config'
 import { isNotEmptyObject } from '../util'
@@ -470,6 +471,7 @@ export class BluelinkCanada extends Bluelink {
       location: location ? location : this.cache ? this.cache.status.location : undefined,
       chargeLimit:
         chargeLimit && chargeLimit.acPercent > 0 ? chargeLimit : this.cache ? this.cache.status.chargeLimit : undefined,
+      warnings: extractVehicleWarnings(status),
     }
   }
 

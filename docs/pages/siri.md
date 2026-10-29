@@ -220,6 +220,7 @@ Quand l'iPhone est en français, l'app reconnaît aussi les phrases françaises 
 | « Je **pars** dans 10 minutes », « Départ dans une demi-heure » | pars, quitte, départ + dans | Chauffe ou rafraîchit l'auto pour l'heure du départ |
 | « Prépare l'auto pour mon **départ** » | départ | Préconditionnement du prochain départ du calendrier |
 | « Va-t-il **neig**er cette nuit? » | neige | Vérifie la neige prévue cette nuit (alerte de déneigement) |
+| « **Santé** de l'auto », « Pression des **pneu**s » | santé, pneu | Résumé des avertissements du véhicule |
 | « **Mode tempête** » | tempête | Dégivrage maximal, volant, sièges et rétroviseurs chauffants |
 | « **Rappel** », « Est-ce que l'auto est **branché**e? » | rappel, branché | Vérification du rappel « oubli de brancher » |
 | « **Données** » | données | Données brutes (pour Raccourcis) |

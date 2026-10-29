@@ -52,6 +52,51 @@ export interface BluelinkStatus {
   odometer: number
   chargeLimit?: ChargeLimit
   location?: Location
+  /** Warnings reported by the car - undefined for regions that do not map them yet */
+  warnings?: VehicleWarnings
+}
+
+/** Vehicle warnings (true = warning on). Bluelink only gives a tire pressure warning light, not each tire pressure. */
+export interface VehicleWarnings {
+  tirePressure: boolean
+  washerFluid: boolean
+  brakeFluid: boolean
+  smartKeyBattery: boolean
+  lampFailure: boolean
+  doorOpen: boolean
+  trunkOpen: boolean
+  hoodOpen: boolean
+  windowOpen: boolean
+}
+
+/**
+ * @param value - Object of flags (ex: { frontLeft: 0, frontRight: 1 }) or nested objects of booleans
+ * @returns True when any flag is on
+ */
+function anyFlagOn(value: any): boolean {
+  if (!value || typeof value !== 'object') return Boolean(value)
+  return Object.values(value).some((x) => (x && typeof x === 'object' ? anyFlagOn(x) : Boolean(x)))
+}
+
+/**
+ * Reads the vehicle warnings of a vehicle status payload that uses the Hyundai / Kia status field names
+ * (tirePressureLamp, washerFluidStatus, breakOilStatus, lampWireStatus, doorOpen...). Only reads data already
+ * received - it makes no API call.
+ * @param status - Vehicle status payload
+ * @returns The warnings
+ */
+export function extractVehicleWarnings(status: any): VehicleWarnings {
+  return {
+    tirePressure: Boolean(status?.tirePressureLamp?.tirePressureLampAll),
+    washerFluid: Boolean(status?.washerFluidStatus),
+    brakeFluid: Boolean(status?.breakOilStatus),
+    smartKeyBattery: Boolean(status?.smartKeyBatteryWarning),
+    lampFailure: anyFlagOn(status?.lampWireStatus),
+    doorOpen: anyFlagOn(status?.doorOpen),
+    trunkOpen: Boolean(status?.trunkOpen),
+    hoodOpen: Boolean(status?.hoodOpen),
+    windowOpen: anyFlagOn(status?.windowOpen),
+  }
 }
 
 export interface Status {

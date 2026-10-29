@@ -5,6 +5,7 @@ import { getChargeCompletionString, sleep } from 'lib/util'
 import { t, getLocale } from 'lib/i18n'
 import { checkPlugReminder } from 'lib/plugReminder'
 import { checkSnowAlert } from 'lib/snowAlert'
+import { getHealthSummary } from 'lib/vehicleHealth'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getWarmClimateRequest, getCoolClimateRequest } from 'lib/climate'
 import { runPreconditionCheck, setManualDeparture, MAX_MANUAL_DEPARTURE } from 'lib/precondition'
@@ -419,6 +420,16 @@ async function snowAlertCheck(bl: Bluelink): Promise<string> {
   return (await checkSnowAlert(bl.getConfig(), bl.getCachedStatus(), true)).message
 }
 
+/**
+ * Vehicle health summary ("santé de l'auto", "pneus", "health", "tires"), from a fresh API status.
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function healthCheck(bl: Bluelink): Promise<string> {
+  const status = await bl.getStatus(false, true)
+  return getHealthSummary(bl.getConfig(), status).replace(/\n• /g, '. ').replace(/\n/g, '. ').replace(/^• /, '')
+}
+
 interface commandDetection {
   words: string[]
   function: (bl: Bluelink, data?: any, request?: string) => Promise<string>
@@ -457,6 +468,11 @@ const commandMap: commandDetection[] = [
   // storm mode ("mode tempête", "storm mode") - before snow: "tempête de neige" is storm mode
   { words: ['storm'], function: storm },
   { words: ['tempete'], function: storm },
+  // vehicle health ("santé de l'auto", "pression des pneus", "vehicle health", "tires")
+  { words: ['sante'], function: healthCheck },
+  { words: ['pneu'], function: healthCheck },
+  { words: ['health'], function: healthCheck },
+  { words: ['tire'], function: healthCheck },
   // overnight snow alert ("va-t-il neiger cette nuit?", "snow tonight")
   { words: ['neig'], function: snowAlertCheck },
   { words: ['snow'], function: snowAlertCheck },

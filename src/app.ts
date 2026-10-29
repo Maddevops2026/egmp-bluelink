@@ -10,6 +10,7 @@ import {
   Spacer,
   destructiveConfirm,
   confirm,
+  OK,
 } from 'lib/scriptable-utils'
 import {
   loadConfigScreen,
@@ -39,6 +40,7 @@ import { t, getLocale } from 'lib/i18n'
 import { statusColor } from 'lib/theme'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { updateChargeNotifications } from 'lib/chargeAlerts'
+import { updateVehicleHealth, getHealthIssues, getHealthSummary } from 'lib/vehicleHealth'
 
 interface updatingActions {
   status?: {
@@ -331,7 +333,15 @@ const pageIcons = connect(
     const lockedText = locked ? t('app.carLocked') : t('app.carUnlocked')
     const lockedIcon = locked ? 'locked' : 'unlocked'
 
-    const twelveSocText = twelveSoc > 0 ? t('app.twelveVolt', { percent: twelveSoc }) : t('app.twelveVoltUnknown')
+    const twelveSocBaseText = twelveSoc > 0 ? t('app.twelveVolt', { percent: twelveSoc }) : t('app.twelveVoltUnknown')
+    // vehicle health: number of warnings next to the 12V battery, details on tap
+    const healthIssues = getHealthIssues(getConfig(), bl.getCachedStatus())
+    const twelveSocText =
+      healthIssues.length === 0
+        ? twelveSocBaseText
+        : `${twelveSocBaseText} · ${
+            healthIssues.length === 1 ? t('health.oneIssue') : t('health.issues', { count: healthIssues.length })
+          }`
 
     // find charge limit name based on current values
     let chargeLimitName = undefined
@@ -654,7 +664,21 @@ const pageIcons = connect(
           },
         },
       ),
-      Div([Img(getTintedIcon('twelve-volt'), { align: 'center' }), P(twelveSocText, { align: 'left', width: '70%' })]),
+      Div(
+        [
+          Img(getTintedIcon('twelve-volt'), { align: 'center' }),
+          P(twelveSocText, {
+            align: 'left',
+            width: '70%',
+            ...(healthIssues.length > 0 && { color: statusColor('orange') }),
+          }),
+        ],
+        {
+          onTap() {
+            OK(t('health.title'), { message: getHealthSummary(getConfig(), bl.getCachedStatus()) })
+          },
+        },
+      ),
     ])
   },
 )
@@ -739,6 +763,7 @@ function startStormMode(bl: Bluelink, updatingActions: updatingActions | undefin
 function updateStatus(status: Status) {
   // reschedule the charging notifications from the new estimate (no await: never blocks the screen)
   updateChargeNotifications(getConfig(), status)
+  updateVehicleHealth(getConfig(), status)
   setState({
     name: status.car.nickName || `${status.car.modelName}`,
     odometer: status.status.odometer,

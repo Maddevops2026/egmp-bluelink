@@ -128,6 +128,7 @@ export interface Config {
   winterConfig: WinterConfig
   preconditionConfig: PreconditionConfig
   chargeAlertConfig: ChargeAlertConfig
+  healthConfig: HealthConfig
 }
 
 /** Winter features. Temperatures are always stored in Celsius and displayed in the user unit. */
@@ -148,6 +149,14 @@ export interface WinterConfig {
   snowAlertHour: number
   /** Overnight snowfall (centimetres) that triggers the alert - also makes departure preconditioning start earlier */
   snowAlertThresholdCm: number
+}
+
+/** Vehicle health warnings (see lib/vehicleHealth.ts) */
+export interface HealthConfig {
+  /** One notification per new maintenance warning */
+  alertsEnabled: boolean
+  /** 12V battery percentage below which it counts as a warning */
+  twelveVoltThreshold: number
 }
 
 /** Charging notifications scheduled from the estimated completion time (see lib/chargeAlerts.ts) */
@@ -210,6 +219,7 @@ export interface FlattenedConfig {
   winterConfig: WinterConfig
   preconditionConfig: PreconditionConfig
   chargeAlertConfig: ChargeAlertConfig
+  healthConfig: HealthConfig
 }
 
 // const SUPPORTED_REGIONS = ['canada']
@@ -261,6 +271,10 @@ const DEFAULT_CONFIG = {
     snowAlertEnabled: false,
     snowAlertHour: 20,
     snowAlertThresholdCm: 2,
+  },
+  healthConfig: {
+    alertsEnabled: false,
+    twelveVoltThreshold: 60,
   },
   chargeAlertConfig: {
     chargeDoneEnabled: false,
@@ -325,6 +339,16 @@ export function getChargeAlertConfig(config: Config): ChargeAlertConfig {
   return { ...DEFAULT_CONFIG.chargeAlertConfig, ...(config.chargeAlertConfig || {}) }
 }
 
+/**
+ * Vehicle health settings merged with their defaults (older configs may miss some or all of them).
+ * @param config - The loaded config
+ * @returns Complete vehicle health settings
+ */
+export function getHealthConfig(config: Config): HealthConfig {
+  return { ...DEFAULT_CONFIG.healthConfig, ...(config.healthConfig || {}) }
+}
+
+const TWELVE_VOLT_THRESHOLD_OPTIONS = [40, 50, 60, 70, 80]
 const IDLE_REMINDER_OPTIONS = [2, 5, 10, 15]
 // Charging milestones offered in the settings (percent)
 export const PROGRESS_THRESHOLD_OPTIONS = [50, 60, 70, 80, 90]
@@ -636,6 +660,13 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
         faded: true,
         onClickFunction: loadWinterConfigScreen,
       },
+      healthConfig: {
+        type: 'clickable',
+        label: t('config.healthSettings'),
+        customIcon: 'gear',
+        faded: true,
+        onClickFunction: loadHealthConfigScreen,
+      },
       chargeAlertConfig: {
         type: 'clickable',
         label: t('config.chargeAlertSettings'),
@@ -865,6 +896,37 @@ export async function loadWinterConfigScreen() {
       },
     },
   })(getWinterConfig(getConfig()))
+}
+
+export async function loadHealthConfigScreen() {
+  return await form<HealthConfig>({
+    title: t('config.health.title'),
+    subtitle: t('config.health.subtitle'),
+    onSubmit: (healthConfig) => {
+      const config = getConfig()
+      config.healthConfig = { ...getHealthConfig(config), ...healthConfig }
+      setConfig(config)
+    },
+    onStateChange: (state, _previousState): Partial<HealthConfig> => {
+      return state
+    },
+    submitButtonText: t('common.save'),
+    fields: {
+      alertsEnabled: {
+        type: 'checkbox',
+        label: t('config.health.alertsEnabled'),
+        isRequired: false,
+      },
+      twelveVoltThreshold: {
+        type: 'dropdown',
+        label: t('config.health.twelveVoltThreshold'),
+        options: TWELVE_VOLT_THRESHOLD_OPTIONS,
+        mapDisplayValue: (value) => `${value} %`,
+        allowCustom: false,
+        isRequired: true,
+      },
+    },
+  })(getHealthConfig(getConfig()))
 }
 
 export async function loadChargeAlertConfigScreen() {

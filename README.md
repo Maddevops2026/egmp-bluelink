@@ -41,3 +41,39 @@ npm i
 npm run build ./src/index.ts egmp-bluelink
 ```
 
+### Translations / Adding a language
+
+The app follows the iPhone language by default (any language code starting with `fr` shows French, anything else English). Users can force a language in Settings > Language. Home screen widgets follow the iPhone light / dark appearance by default, and can be forced in Settings > Widget theme.
+
+All user visible strings live in `src/lib/i18n`:
+
+- `en.ts` is the reference language and defines every key. Parameters are written `{name}` and filled with `t('key', { name: 'value' })`.
+- `fr.ts` translates the keys. Any missing key falls back to English automatically.
+
+To add a language (example: Spanish, `es`):
+
+1. Copy `src/lib/i18n/fr.ts` to `src/lib/i18n/es.ts` and translate the values. Keep the keys and the `{parameters}` unchanged.
+2. In `src/lib/i18n/index.ts`, add `'es'` to the `Language` type and to `SUPPORTED_LANGUAGES`, register `es` in `translations`, and update `getDeviceLanguage()` so iPhone language codes starting with `es` select it.
+3. Add a `'language.es': 'Español'` key to `en.ts` so the language shows in the Settings dropdown.
+4. Rebuild with `npm run build ./src/index.ts egmp-bluelink` (`npm run lint` and `npx tsc` catch unknown keys).
+
+Stored config values (seat levels, climate options, colors) stay in English. Only how they are displayed is translated, so changing the language never changes saved settings.
+
+### Traductions / Ajouter une langue
+
+Par défaut, l'app suit la langue de l'iPhone : tout code de langue qui commence par `fr` affiche le français, les autres l'anglais. On peut forcer une langue dans Réglages > Langue. Les widgets de l'écran d'accueil suivent par défaut le mode clair ou sombre de l'iPhone, et on peut forcer un thème dans Réglages > Thème des widgets.
+
+Tous les textes visibles se trouvent dans `src/lib/i18n` :
+
+- `en.ts` est la langue de référence et définit toutes les clés. Les paramètres s'écrivent `{nom}` et sont remplis avec `t('clé', { nom: 'valeur' })`.
+- `fr.ts` traduit les clés. Une clé manquante revient automatiquement à l'anglais.
+
+Pour ajouter une langue (exemple : l'espagnol, `es`) :
+
+1. Copier `src/lib/i18n/fr.ts` vers `src/lib/i18n/es.ts` et traduire les valeurs, sans changer les clés ni les `{paramètres}`.
+2. Dans `src/lib/i18n/index.ts`, ajouter `'es'` au type `Language` et à `SUPPORTED_LANGUAGES`, inscrire `es` dans `translations`, puis adapter `getDeviceLanguage()` pour que les codes de langue de l'iPhone qui commencent par `es` la sélectionnent.
+3. Ajouter une clé `'language.es': 'Español'` dans `en.ts` pour que la langue apparaisse dans le menu des réglages.
+4. Recompiler avec `npm run build ./src/index.ts egmp-bluelink` (`npm run lint` et `npx tsc` signalent les clés inconnues).
+
+Les valeurs enregistrées dans la configuration (niveaux des sièges, options de climatisation, couleurs) restent en anglais. Seul leur affichage est traduit : changer de langue ne modifie donc jamais les réglages enregistrés.
+

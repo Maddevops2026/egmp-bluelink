@@ -491,6 +491,37 @@ const fr: Partial<Record<TranslationKey, string>> = {
     "Environ {minutes} min avant la borne rapide {name}, {city} : activez le préconditionnement de la batterie (menu VÉ) ou lancez la navigation de l'auto vers la borne.",
   'trip.siriNoDestination': 'Dites par exemple « trajet vers Québec ».',
 
+  // Maintenance
+  'maintenance.title': 'Entretien',
+  'maintenance.item.tireRotation': 'Permutation des pneus',
+  'maintenance.item.cabinFilter': "Filtre à air de l'habitacle",
+  'maintenance.item.brakeInspection': 'Inspection des freins',
+  'maintenance.odometer': 'Odomètre : {odometer}. Touchez un entretien une fois fait.',
+  'maintenance.disabledHint':
+    "Les rappels sont désactivés : activez-les dans les réglages d'entretien ci-dessous. Touchez un entretien une fois fait.",
+  'maintenance.neverDone': '{item} : touchez pour noter le dernier entretien',
+  'maintenance.dueIn': '{item} : dans {distance}',
+  'maintenance.overdueDistance': '{item} : à faire, en retard de {distance}',
+  'maintenance.overdueTime': '{item} : à faire (délai atteint)',
+  'maintenance.confirmDone': "{item} fait aujourd'hui, à l'odomètre actuel?",
+  'maintenance.markDone': 'Marquer comme fait',
+  'maintenance.dueTitle': 'Entretien à faire',
+  'maintenance.winterTiresTitle': "Pneus d'hiver",
+  'maintenance.winterTires.install':
+    "Les pneus d'hiver sont obligatoires au Québec dès le 1er décembre : prenez rendez-vous pour la pose.",
+  'maintenance.winterTires.installSoon': "Les pneus d'hiver doivent être posés avant le 1er décembre (Québec).",
+  'maintenance.winterTires.remove':
+    "La période obligatoire des pneus d'hiver s'est terminée le 15 mars : vous pouvez remettre les pneus d'été une fois le risque de neige passé.",
+  'maintenance.winterTiresMandatory': "Les pneus d'hiver sont obligatoires au Québec jusqu'au 15 mars.",
+  'maintenance.winterTiresRule':
+    "Québec : pneus d'hiver obligatoires du 1er décembre au 15 mars. Rappels en novembre et à la mi-avril.",
+  'maintenance.settings': "Réglages d'entretien",
+  'maintenance.settingsSubtitle': "Intervalles de votre calendrier d'entretien (voir le manuel du propriétaire)",
+  'maintenance.enabled': "Rappels d'entretien",
+  'maintenance.winterTiresEnabled': "Rappels des pneus d'hiver (Québec)",
+  'maintenance.months': 'tous les {months} mois',
+  'maintenance.orEvery': 'ou',
+
   // Login / MFA
   'login.successTitle': 'Connexion réussie',
   'login.successMessage': 'Cet écran devrait se fermer tout seul. Sinon, fermez la fenêtre.',

@@ -86,3 +86,13 @@ The Bluelink API reports whether the battery is preconditioning but has no remot
 
 L'API Bluelink indique si la batterie se préconditionne, mais n'offre aucune commande à distance pour le lancer. L'auto préconditionne la batterie elle-même quand sa navigation se dirige vers une borne rapide, ou depuis le menu VÉ. Quand un plan de trajet comporte des arrêts de recharge, « Partir maintenant » programme donc un rappel avant chaque arrêt (30 minutes avant par temps froid, 20 sinon, en tenant compte d'une estimation du temps de recharge aux arrêts précédents) et ouvre l'itinéraire vers le premier arrêt.
 {: .fs-5 .fw-300 }
+
+## Maintenance Reminders
+
+The "Maintenance" row of the app tracks tire rotation (12,000 km by default), cabin air filter and brake inspection (24,000 km or 12 months) from the real odometer read by the app. Tap an item once it is done to record the odometer and date; a notification comes when it is due again. Set the intervals from your owner manual in the maintenance settings. Optional Québec winter tire reminders: winter tires are mandatory from December 1 to March 15 ([Québec.ca](https://www.quebec.ca/transports/conduire-en-hiver/pneus-hiver)); reminders come in November (install) and mid-April (removal, a few weeks after March 15 as the government recommends). Siri: "maintenance".
+{: .fs-5 .fw-300 }
+
+### Rappels d'entretien
+
+La ligne « Entretien » de l'app suit la permutation des pneus (12 000 km par défaut), le filtre à air de l'habitacle et l'inspection des freins (24 000 km ou 12 mois) d'après le vrai kilométrage lu par l'app. Touchez un entretien une fois fait pour noter l'odomètre et la date : une notification arrive quand il est de nouveau dû. Réglez les intervalles selon votre manuel du propriétaire dans les réglages d'entretien. En option, rappels des pneus d'hiver au Québec : ils sont obligatoires du 1er décembre au 15 mars ([Québec.ca](https://www.quebec.ca/transports/conduire-en-hiver/pneus-hiver)) ; les rappels arrivent en novembre (pose) et à la mi-avril (retrait, quelques semaines après le 15 mars comme le recommande le gouvernement). Siri : « entretien ».
+{: .fs-5 .fw-300 }

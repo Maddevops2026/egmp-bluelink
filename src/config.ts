@@ -135,6 +135,7 @@ export interface Config {
   chargingLogConfig: ChargingLogConfig
   hqPeakConfig: HqPeakConfig
   smartChargeConfig: SmartChargeConfig
+  maintenanceConfig: MaintenanceConfig
 }
 
 /** Winter features. Temperatures are always stored in Celsius and displayed in the user unit. */
@@ -155,6 +156,21 @@ export interface WinterConfig {
   snowAlertHour: number
   /** Overnight snowfall (centimetres) that triggers the alert - also makes departure preconditioning start earlier */
   snowAlertThresholdCm: number
+}
+
+export const MAINTENANCE_ITEMS = ['tireRotation', 'cabinFilter', 'brakeInspection'] as const
+export type MaintenanceItemKey = (typeof MAINTENANCE_ITEMS)[number]
+
+/** Maintenance reminders (see lib/maintenance.ts) - distances in the user unit */
+export interface MaintenanceConfig {
+  enabled: boolean
+  /** Québec winter tire reminders (mandatory December 1 to March 15) */
+  winterTiresQuebec: boolean
+  tireRotationDistance: number
+  cabinFilterDistance: number
+  cabinFilterMonths: number
+  brakeInspectionDistance: number
+  brakeInspectionMonths: number
 }
 
 /** Best time to charge at home (see lib/smartCharge.ts) */
@@ -331,6 +347,15 @@ const DEFAULT_CONFIG = {
     snowAlertHour: 20,
     snowAlertThresholdCm: 2,
   },
+  maintenanceConfig: {
+    enabled: false,
+    winterTiresQuebec: false,
+    tireRotationDistance: 12000,
+    cabinFilterDistance: 24000,
+    cabinFilterMonths: 12,
+    brakeInspectionDistance: 24000,
+    brakeInspectionMonths: 12,
+  },
   smartChargeConfig: {
     autoDelay: false,
     departureHour: 7,
@@ -460,6 +485,34 @@ export function getHqPeakConfig(config: Config): HqPeakConfig {
  */
 export function getSmartChargeConfig(config: Config): SmartChargeConfig {
   return { ...DEFAULT_CONFIG.smartChargeConfig, ...(config.smartChargeConfig || {}) }
+}
+
+/**
+ * Maintenance settings merged with their defaults (distances in miles when the distance unit is miles).
+ * @param config - The loaded config
+ * @returns Complete maintenance settings
+ */
+export function getMaintenanceConfig(config: Config): MaintenanceConfig {
+  const mileDefaults =
+    config.distanceUnit === 'mi'
+      ? { tireRotationDistance: 7500, cabinFilterDistance: 15000, brakeInspectionDistance: 15000 }
+      : {}
+  return { ...DEFAULT_CONFIG.maintenanceConfig, ...mileDefaults, ...(config.maintenanceConfig || {}) }
+}
+
+/**
+ * @param config - The loaded config
+ * @returns The interval of each maintenance item (distance in the user unit, months when it also has a time limit)
+ */
+export function getMaintenanceIntervals(
+  config: Config,
+): Record<MaintenanceItemKey, { distance: number; months?: number }> {
+  const m = getMaintenanceConfig(config)
+  return {
+    tireRotation: { distance: m.tireRotationDistance },
+    cabinFilter: { distance: m.cabinFilterDistance, months: m.cabinFilterMonths },
+    brakeInspection: { distance: m.brakeInspectionDistance, months: m.brakeInspectionMonths },
+  }
 }
 
 const DEPARTURE_HOUR_OPTIONS = [5, 6, 7, 8, 9, 10]

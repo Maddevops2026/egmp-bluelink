@@ -10,6 +10,7 @@ import { saveParkedPosition, runWalkAwayCheck } from 'lib/geofence'
 import { runPeakCheck, forceChargeDuringPeak } from 'lib/hqPeak'
 import { getChargeAdvice, runSmartChargeCheck } from 'lib/smartCharge'
 import { geocodeDestination, planTrip, describeTripPlan } from 'lib/tripPlanner'
+import { getMaintenanceSummary } from 'lib/maintenance'
 import { getMonthlyReports, describeMonthlyReport, getMonthKey, formatMonth } from 'lib/chargingLog'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getWarmClimateRequest, getCoolClimateRequest } from 'lib/climate'
@@ -524,6 +525,16 @@ async function tripPlan(bl: Bluelink, _data?: any, request?: string): Promise<st
   return plan ? describeTripPlan(bl.getConfig(), plan).replace(/\n• /g, '. ').replace(/\n/g, ' ') : t('trip.noRoute')
 }
 
+/**
+ * Maintenance summary ("entretien", "pneus d'hiver", "maintenance").
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function maintenanceCheck(bl: Bluelink): Promise<string> {
+  const status = await bl.getStatus(false, true)
+  return getMaintenanceSummary(bl.getConfig(), status).replace(/\n/g, '. ')
+}
+
 interface commandDetection {
   words: string[]
   function: (bl: Bluelink, data?: any, request?: string) => Promise<string>
@@ -562,6 +573,9 @@ const commandMap: commandDetection[] = [
   // storm mode ("mode tempête", "storm mode") - before snow: "tempête de neige" is storm mode
   { words: ['storm'], function: storm },
   { words: ['tempete'], function: storm },
+  // maintenance ("entretien", "maintenance")
+  { words: ['entretien'], function: maintenanceCheck },
+  { words: ['maintenance'], function: maintenanceCheck },
   // trip planning ("trajet vers Québec", "trip to Quebec City")
   { words: ['trajet'], function: tripPlan },
   { words: ['itineraire'], function: tripPlan },

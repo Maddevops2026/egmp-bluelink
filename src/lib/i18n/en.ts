@@ -474,6 +474,36 @@ const en = {
     'About {minutes} min to the fast charger {name}, {city}: turn on battery preconditioning (EV menu) or start the car navigation to the charger.',
   'trip.siriNoDestination': 'Say for example "trip to Québec".',
 
+  // Maintenance (lib/maintenance.ts)
+  'maintenance.title': 'Maintenance',
+  'maintenance.item.tireRotation': 'Tire rotation',
+  'maintenance.item.cabinFilter': 'Cabin air filter',
+  'maintenance.item.brakeInspection': 'Brake inspection',
+  'maintenance.odometer': 'Odometer: {odometer}. Tap an item once it is done.',
+  'maintenance.disabledHint':
+    'Reminders are off: turn them on in the maintenance settings below. Tap an item once it is done.',
+  'maintenance.neverDone': '{item}: tap to record the last service',
+  'maintenance.dueIn': '{item}: due in {distance}',
+  'maintenance.overdueDistance': '{item}: due, {distance} overdue',
+  'maintenance.overdueTime': '{item}: due (time interval reached)',
+  'maintenance.confirmDone': '{item} done today, at the current odometer?',
+  'maintenance.markDone': 'Mark as done',
+  'maintenance.dueTitle': 'Maintenance due',
+  'maintenance.winterTiresTitle': 'Winter tires',
+  'maintenance.winterTires.install': 'Winter tires are mandatory in Québec from December 1: book the installation now.',
+  'maintenance.winterTires.installSoon': 'Winter tires must be installed by December 1 (Québec).',
+  'maintenance.winterTires.remove':
+    'The mandatory winter tire period ended on March 15: you can put the summer tires back on once the risk of snow is over.',
+  'maintenance.winterTiresMandatory': 'Winter tires are mandatory in Québec until March 15.',
+  'maintenance.winterTiresRule':
+    'Québec: winter tires are mandatory from December 1 to March 15. Reminders in November and mid-April.',
+  'maintenance.settings': 'Maintenance settings',
+  'maintenance.settingsSubtitle': 'Intervals from your maintenance schedule (see the owner manual)',
+  'maintenance.enabled': 'Maintenance reminders',
+  'maintenance.winterTiresEnabled': 'Winter tire reminders (Québec)',
+  'maintenance.months': 'every {months} months',
+  'maintenance.orEvery': 'or every',
+
   // Language names - always shown in their own language
   'language.en': 'English',
   'language.fr': 'Français',

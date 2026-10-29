@@ -43,6 +43,7 @@ import { getHealthIssues, getHealthSummary } from 'lib/vehicleHealth'
 import { onStatusUpdate } from 'lib/statusHooks'
 import { loadChargingLogScreen } from 'chargingLogView'
 import { loadTripPlanner } from 'tripView'
+import { loadMaintenanceScreen } from 'maintenanceView'
 
 interface updatingActions {
   status?: {
@@ -687,6 +688,18 @@ const pageIcons = connect(
           loadTripPlanner(bl)
         },
       }),
+      // maintenance reminders (real odometer, Québec winter tires)
+      Div(
+        [
+          Img(getTintedIcon('maintenance'), { align: 'center' }),
+          P(t('maintenance.title'), { align: 'left', width: '70%' }),
+        ],
+        {
+          onTap() {
+            loadMaintenanceScreen(bl)
+          },
+        },
+      ),
       // charging log: sessions, winter effect and CSV export
       Div(
         [

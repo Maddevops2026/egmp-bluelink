@@ -8,6 +8,7 @@ import type { Status } from './bluelink-regions/base'
 import { updateChargeNotifications } from './chargeAlerts'
 import { updateVehicleHealth } from './vehicleHealth'
 import { recordChargingStatus } from './chargingLog'
+import { updateMaintenance } from './maintenance'
 
 /**
  * Runs the status based features. Never throws (each feature handles its own errors).
@@ -18,4 +19,5 @@ export async function onStatusUpdate(config: Config, status: Status) {
   await recordChargingStatus(config, status)
   await updateChargeNotifications(config, status)
   await updateVehicleHealth(config, status)
+  await updateMaintenance(config, status)
 }

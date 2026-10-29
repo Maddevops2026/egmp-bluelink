@@ -12,6 +12,7 @@
 import { Config, getCarbonConfig, getChargingLogConfig, getSmartChargeConfig } from 'config'
 import { ChargingSession, getSessionEnergy, getSessionCost, getChargerStats, getMonthKey } from './chargingLog'
 import { distanceInMetres } from './location'
+import { t, getLocale } from './i18n'
 
 // Energy drawn by an AC charger vs stored in the battery (charging losses), when the charger kWh are unknown
 export const AC_CHARGING_EFFICIENCY = 0.9
@@ -146,4 +147,152 @@ export function getCheapestPublicChargers(config: Config, sessions: ChargingSess
     .map((x) => ({ name: x.name, rate: x.paidRate !== undefined ? x.paidRate : x.estimatedRate }))
     .sort((a, b) => a.rate - b.rate)
     .slice(0, 3)
+}
+
+/** @returns A rate per kWh in the current locale (ex: "0,15") */
+function formatRate(rate: number): string {
+  return rate.toLocaleString(getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 3 })
+}
+
+export interface ProgramRate {
+  name: string
+  /** $ per kWh, undefined when unknown */
+  rate?: number
+  /** Current promotion (ex: "bonus 20 % until December 31") */
+  promo?: string
+  /** Works with the user's home charger */
+  compatible: boolean
+  /** Where the rate comes from */
+  source: 'preset' | 'user' | 'remote'
+}
+
+const RATES_CACHE_TTL = 7 * 24 * 60 * 60 * 1000 // 1 week
+const ALERTS_TO_KEEP = 30
+
+function getKey(name: string): string {
+  return `egmp-bluelink-credits-${name}-${Script.name().replaceAll(' ', '')}`
+}
+
+function readJson<T>(key: string, fallback: T): T {
+  try {
+    return Keychain.contains(key) ? (JSON.parse(Keychain.get(key)) as T) : fallback
+  } catch (_error) {
+    return fallback
+  }
+}
+
+/**
+ * Downloads the optional rates source (JSON list of { program, rate, promo }), at most once a week. Never throws.
+ * @param config - App config (rates source URL)
+ * @returns The remote rates by program name, possibly cached or empty
+ */
+export async function getRemoteProgramRates(
+  config: Config,
+): Promise<Record<string, { rate?: number; promo?: string }>> {
+  const url = getCarbonConfig(config).ratesUrl
+  const cache = readJson<{ fetchedAt: number; url: string; rates: Record<string, { rate?: number; promo?: string }> }>(
+    getKey('remote'),
+    { fetchedAt: 0, url: '', rates: {} },
+  )
+  if (!url) return {}
+  if (cache.url === url && cache.fetchedAt + RATES_CACHE_TTL > Date.now()) return cache.rates
+  try {
+    const request = new Request(url)
+    request.timeoutInterval = 10
+    const list = (await request.loadJSON()) as { program: string; rate?: number; promo?: string }[]
+    const rates: Record<string, { rate?: number; promo?: string }> = {}
+    for (const item of Array.isArray(list) ? list : []) {
+      if (item && typeof item.program === 'string') {
+        rates[item.program] = {
+          rate: typeof item.rate === 'number' ? item.rate : undefined,
+          promo: typeof item.promo === 'string' ? item.promo : undefined,
+        }
+      }
+    }
+    Keychain.set(getKey('remote'), JSON.stringify({ fetchedAt: Date.now(), url, rates }))
+    return rates
+  } catch (_error) {
+    return cache.url === url ? cache.rates : {}
+  }
+}
+
+/**
+ * Rates of every program: presets, then the optional remote source, then what the user entered (user wins).
+ * @param config - App config
+ * @returns One entry per program, best rate first (unknown rates last)
+ */
+export async function getProgramRates(config: Config): Promise<ProgramRate[]> {
+  const carbon = getCarbonConfig(config)
+  const remote = await getRemoteProgramRates(config)
+  return CREDIT_PROGRAMS.filter((x) => x.id !== 'other')
+    .map((preset) => {
+      const user = carbon.programRates[preset.name]
+      const fromRemote = remote[preset.name]
+      const rate = user?.rate ?? fromRemote?.rate ?? preset.rate
+      const source: ProgramRate['source'] =
+        user?.rate !== undefined ? 'user' : fromRemote?.rate !== undefined ? 'remote' : 'preset'
+      return {
+        name: preset.name,
+        rate,
+        promo: user?.promo || fromRemote?.promo,
+        // the current program is compatible by definition, others when the user said so
+        compatible: preset.name === carbon.program || Boolean(user?.compatible),
+        source,
+      }
+    })
+    .sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1))
+}
+
+/**
+ * Saves what the user knows about a program.
+ * @param config - App config (saved by the caller)
+ * @param name - Program name
+ * @param value - Rate, promotion and compatibility
+ * @returns The updated config
+ */
+export function setProgramRate(
+  config: Config,
+  name: string,
+  value: { rate?: number; promo?: string; compatible?: boolean },
+): Config {
+  const carbon = getCarbonConfig(config)
+  config.carbonConfig = {
+    ...carbon,
+    programRates: { ...carbon.programRates, [name]: { ...(carbon.programRates[name] || {}), ...value } },
+  }
+  return config
+}
+
+/**
+ * Alerts once when a compatible program pays more than the current one, or announces a promotion. Never throws.
+ * @param config - App config
+ */
+export async function checkBetterProgram(config: Config) {
+  try {
+    const carbon = getCarbonConfig(config)
+    if (!carbon.enabled) return
+    const rates = await getProgramRates(config)
+    const alerted = readJson<string[]>(getKey('alerts'), [])
+    for (const program of rates.filter((x) => x.compatible && x.name !== carbon.program)) {
+      const better = program.rate !== undefined && program.rate > carbon.creditRatePerKwh + 0.005
+      const id = `${program.name}|${program.rate}|${program.promo || ''}`
+      if ((!better && !program.promo) || alerted.includes(id)) continue
+      const notification = new Notification()
+      notification.identifier = `egmp-bluelink-credits-${program.name}`
+      notification.title = t('credits.betterTitle')
+      notification.body = better
+        ? t('credits.better', {
+            program: program.name,
+            rate: formatRate(program.rate as number),
+            current: formatRate(carbon.creditRatePerKwh),
+          })
+        : t('credits.promo', { program: program.name, promo: program.promo as string })
+      notification.scriptName = Script.name()
+      await notification.schedule()
+      alerted.push(id)
+    }
+    Keychain.set(getKey('alerts'), JSON.stringify(alerted.slice(-ALERTS_TO_KEEP)))
+  } catch (_error) {
+    // best effort
+  }
 }

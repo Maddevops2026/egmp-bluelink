@@ -3,10 +3,19 @@ import { getConfig, setConfig, getCarbonConfig, getChargingLogConfig, CarbonConf
 import { t, getLocale } from 'lib/i18n'
 import { statusColor } from 'lib/theme'
 import { readChargingSessions, ChargingSession } from 'lib/chargingLog'
-import { getProfitSummary, getCheapestPublicChargers, CREDIT_PROGRAMS } from 'lib/carbonCredits'
+import {
+  getProfitSummary,
+  getCheapestPublicChargers,
+  CREDIT_PROGRAMS,
+  getProgramRates,
+  setProgramRate,
+  ProgramRate,
+} from 'lib/carbonCredits'
+import { quickOptions, textInput } from 'lib/scriptable-utils'
 
 const { present, connect, setState } = getTable<{
   sessions: ChargingSession[]
+  programs: ProgramRate[]
 }>({
   name: 'Charger Profitability',
 })
@@ -26,8 +35,16 @@ function kwh(value: number): string {
 
 export async function loadProfitScreen() {
   return present({
-    defaultState: { sessions: readChargingSessions() },
-    render: () => [pageTitle(), credits(), recommendation(), Spacer({ rowHeight: 20 }), note(), settingsRow()],
+    defaultState: { sessions: readChargingSessions(), programs: await getProgramRates(getConfig()) },
+    render: () => [
+      pageTitle(),
+      credits(),
+      recommendation(),
+      programSection(),
+      Spacer({ rowHeight: 20 }),
+      note(),
+      settingsRow(),
+    ],
   })
 }
 
@@ -76,13 +93,75 @@ const recommendation = connect(({ state: { sessions } }) => {
   ]
 })
 
+/**
+ * One line per program (ex: "Roulez Électrique : 0,130 $/kWh · actuel").
+ */
+function describeProgram(config: Config, program: ProgramRate): string {
+  const parts = [
+    `${program.name} : ${program.rate !== undefined ? money(config, program.rate, true) : t('credits.unknownRate')}`,
+  ]
+  if (program.name === getCarbonConfig(config).program) parts.push(t('credits.current'))
+  else if (program.compatible) parts.push(t('credits.compatible'))
+  if (program.promo) parts.push(program.promo)
+  if (program.source === 'remote') parts.push(t('credits.fromSource'))
+  return parts.join(' · ')
+}
+
+const programSection = connect(({ state: { programs } }) => {
+  const config = getConfig()
+  if (!getCarbonConfig(config).enabled) return Spacer()
+  return [
+    Div([P(t('credits.compareTitle'), { font: (n) => Font.boldSystemFont(n), fontSize: 20, align: 'left' })]),
+    ...programs.map((program) =>
+      Div([P(describeProgram(config, program), { align: 'left', fontSize: 14 })], {
+        height: 45,
+        onTap: () => editProgram(program),
+      }),
+    ),
+  ]
+})
+
+/**
+ * Lets the user enter a program rate, promotion and charger compatibility.
+ * @param program - Program to edit
+ */
+async function editProgram(program: ProgramRate) {
+  const choice = await quickOptions(
+    [
+      { label: t('credits.enterRate'), value: 'rate' },
+      { label: t('credits.enterPromo'), value: 'promo' },
+      { label: program.compatible ? t('credits.markIncompatible') : t('credits.markCompatible'), value: 'compatible' },
+    ],
+    { title: program.name },
+  )
+  let config = getConfig()
+  if (choice === 'rate') {
+    const value = await textInput(t('credits.enterRate'), {
+      flavor: 'number',
+      initValue: program.rate !== undefined ? String(program.rate) : '',
+    })
+    const rate = value ? Number.parseFloat(value.replace(',', '.')) : NaN
+    if (isNaN(rate) || rate < 0) return
+    config = setProgramRate(config, program.name, { rate })
+  } else if (choice === 'promo') {
+    const promo = await textInput(t('credits.enterPromo'), { initValue: program.promo || '' })
+    config = setProgramRate(config, program.name, { promo: promo ? promo.trim() : undefined })
+  } else if (choice === 'compatible') {
+    config = setProgramRate(config, program.name, { compatible: !program.compatible })
+  } else {
+    return
+  }
+  setConfig(config)
+  setState({ programs: await getProgramRates(config) })
+}
+
 const note = connect(() => Div([P(t('profit.note'), { align: 'left', fontSize: 12 })], { height: 80 }))
 
 const settingsRow = connect(() =>
   Div([P(t('profit.settings'), { color: statusColor('blue'), align: 'left' })], {
     onTap: async () => {
       await loadCarbonConfigScreen()
-      setState({ sessions: readChargingSessions() })
+      setState({ sessions: readChargingSessions(), programs: await getProgramRates(getConfig()) })
     },
   }),
 )
@@ -91,7 +170,7 @@ const settingsRow = connect(() =>
  * Carbon credit settings: program, rate per kWh and charger brand.
  */
 export async function loadCarbonConfigScreen() {
-  return await form<CarbonConfig>({
+  return await form<Omit<CarbonConfig, 'programRates'>>({
     title: t('profit.settings'),
     subtitle: t('profit.settingsSubtitle'),
     onSubmit: (carbonConfig) => {
@@ -99,7 +178,7 @@ export async function loadCarbonConfigScreen() {
       config.carbonConfig = { ...getCarbonConfig(config), ...carbonConfig }
       setConfig(config)
     },
-    onStateChange: (state, previousState): Partial<CarbonConfig> => {
+    onStateChange: (state, previousState): Partial<Omit<CarbonConfig, 'programRates'>> => {
       // choosing a program with a published rate fills the rate (it stays editable)
       if (state.program !== previousState.program) {
         const preset = CREDIT_PROGRAMS.find((x) => x.name === state.program)
@@ -121,6 +200,7 @@ export async function loadCarbonConfigScreen() {
       },
       creditRatePerKwh: { type: 'numberValue', label: t('profit.rateLabel'), isRequired: true },
       chargerBrand: { type: 'textInput', label: t('profit.chargerBrand'), isRequired: false },
+      ratesUrl: { type: 'textInput', label: t('credits.ratesUrl'), isRequired: false },
     },
   })(getCarbonConfig(getConfig()))
 }

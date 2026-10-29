@@ -167,6 +167,10 @@ export interface CarbonConfig {
   /** Credit paid per kWh measured by the charger ($) */
   creditRatePerKwh: number
   chargerBrand: string
+  /** What the user knows about each program (rate, promotion, compatible with the charger) */
+  programRates: Record<string, { rate?: number; promo?: string; compatible?: boolean }>
+  /** Optional JSON source of program rates: [{ "program": "...", "rate": 0.15, "promo": "..." }] */
+  ratesUrl: string
 }
 
 export const MAINTENANCE_ITEMS = ['tireRotation', 'cabinFilter', 'brakeInspection'] as const
@@ -365,6 +369,8 @@ const DEFAULT_CONFIG = {
     program: 'Roulez Électrique',
     creditRatePerKwh: 0.13,
     chargerBrand: '',
+    programRates: {},
+    ratesUrl: '',
   },
   maintenanceConfig: {
     enabled: false,

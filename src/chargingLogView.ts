@@ -2,6 +2,7 @@ import { getTable, Div, P, Spacer, destructiveConfirm, form, quickOptions, textI
 import { getConfig, setConfig, getChargingLogConfig, ChargingLogConfig, Config } from 'config'
 import { t, getLocale } from 'lib/i18n'
 import { statusColor } from 'lib/theme'
+import { getMonthCredits } from 'lib/carbonCredits'
 import { celsiusToUnit } from 'lib/weather'
 import {
   ChargingSession,
@@ -18,6 +19,7 @@ import {
   setChargerName,
   nameUnknownChargers,
   getMonthlyReports,
+  MonthlyReport,
   describeMonthlyReport,
   formatMonth,
 } from 'lib/chargingLog'
@@ -169,6 +171,13 @@ const summary = connect(({ state: { sessions } }) => {
   )
 })
 
+/** Monthly report line, with the estimated carbon credits of the month when the credits are on */
+function describeMonthWithCredits(config: Config, sessions: ChargingSession[], report: MonthlyReport): string {
+  const credits = getMonthCredits(config, sessions, report.month)
+  const base = `${formatMonth(report.month)} · ${describeMonthlyReport(config, report)}`
+  return credits > 0 ? `${base} · ${t('report.credits', { credits: formatMoney(config, credits) })}` : base
+}
+
 const monthlySection = connect(({ state: { sessions } }) => {
   const config = getConfig()
   const reports = getMonthlyReports(config).slice(0, 12)
@@ -176,12 +185,9 @@ const monthlySection = connect(({ state: { sessions } }) => {
   return [
     Div([P(t('report.title'), { font: (n) => Font.boldSystemFont(n), fontSize: 20, align: 'left' })]),
     ...reports.map((report) =>
-      Div(
-        [P(`${formatMonth(report.month)} · ${describeMonthlyReport(config, report)}`, { align: 'left', fontSize: 14 })],
-        {
-          height: 50,
-        },
-      ),
+      Div([P(describeMonthWithCredits(config, sessions, report), { align: 'left', fontSize: 14 })], {
+        height: 50,
+      }),
     ),
   ]
 })

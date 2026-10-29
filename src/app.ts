@@ -45,6 +45,7 @@ import { loadChargingLogScreen } from 'chargingLogView'
 import { loadTripPlanner } from 'tripView'
 import { loadMaintenanceScreen } from 'maintenanceView'
 import { loadParkingMenu } from 'parkingView'
+import { loadProfitScreen } from 'profitView'
 
 interface updatingActions {
   status?: {
@@ -707,6 +708,12 @@ const pageIcons = connect(
           },
         },
       ),
+      // home charger profitability: carbon credits, net cost, advice
+      Div([Img(getTintedIcon('profit'), { align: 'center' }), P(t('profit.title'), { align: 'left', width: '70%' })], {
+        onTap() {
+          loadProfitScreen()
+        },
+      }),
       // charging log: sessions, winter effect and CSV export
       Div(
         [

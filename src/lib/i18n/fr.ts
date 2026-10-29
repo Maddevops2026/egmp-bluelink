@@ -419,6 +419,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'report.energyOne': '{kwh} kWh rechargés (1 recharge)',
   'report.cost': '{cost}',
   'report.savings': "{savings} d'économie par rapport à l'essence",
+  'report.credits': '{credits} de crédits carbone (estimation)',
   'report.none':
     'Aucune donnée pour ce mois pour le moment. Activez le journal de recharge pour obtenir les bilans mensuels.',
   'report.siri': "Ce mois-ci jusqu'à maintenant : {report}.",
@@ -543,6 +544,29 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'parking.meterEndTitle': 'Parcomètre expiré',
   'parking.meterEnd': 'Votre temps de stationnement payé est terminé.',
   'parking.meterNoDelay': 'Dites-moi combien de temps, par exemple « parcomètre 2 heures ».',
+
+  // Home charger profitability
+  'profit.title': 'Rentabilité de la borne',
+  'profit.disabledHint':
+    'Les crédits carbone sont désactivés. Activez-les dans les réglages ci-dessous avec votre programme et votre taux (recharge à domicile sur une borne connectée admissible, Québec). Le journal de recharge doit être activé.',
+  'profit.program': 'Programme : {program} · {rate} (estimation)',
+  'profit.creditsThisYear': 'Crédits depuis le 1er janvier : {credits}',
+  'profit.creditsForecast': "Crédits prévus pour l'année : {credits}",
+  'profit.homeKwh': '12 derniers mois : {kwh} à domicile (borne) · {publicKwh} en public',
+  'profit.recommendation': 'Où et quand recharger',
+  'profit.advice': 'À domicile : {home} net (électricité moins crédit), bornes publiques : {public} en moyenne.',
+  'profit.adviceWhen': 'Idéal : à domicile la nuit, hors des pointes Hydro-Québec (voir « meilleur moment »).',
+  'profit.cheapestPublic': 'Bornes publiques les moins chères utilisées : {chargers}',
+  'profit.note':
+    "Estimations : les crédits sont versés par le programme (une fois par année pour Roulez Électrique, sans garantie) d'après les kWh mesurés par la borne. L'app ne réclame jamais les crédits.",
+  'profit.settings': 'Réglages des crédits carbone',
+  'profit.settingsSubtitle':
+    'Programmes de la liste du gouvernement du Québec : Roulez Électrique, TechnoVÉ, Grizzl-E, SWTCH, ChargeLab, Pion Power. Vérifiez le taux de votre programme et de votre borne.',
+  'profit.enabled': 'Estimer les crédits carbone de la recharge à domicile',
+  'profit.programLabel': 'Programme de crédits',
+  'profit.otherProgram': 'Autre programme',
+  'profit.rateLabel': 'Crédit par kWh ($, ex. : 0,13 = 13 points)',
+  'profit.chargerBrand': 'Marque / modèle de la borne à domicile',
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

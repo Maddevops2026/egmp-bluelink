@@ -136,6 +136,7 @@ export interface Config {
   hqPeakConfig: HqPeakConfig
   smartChargeConfig: SmartChargeConfig
   maintenanceConfig: MaintenanceConfig
+  carbonConfig: CarbonConfig
 }
 
 /** Winter features. Temperatures are always stored in Celsius and displayed in the user unit. */
@@ -156,6 +157,16 @@ export interface WinterConfig {
   snowAlertHour: number
   /** Overnight snowfall (centimetres) that triggers the alert - also makes departure preconditioning start earlier */
   snowAlertThresholdCm: number
+}
+
+/** Home charging carbon credits (see lib/carbonCredits.ts) */
+export interface CarbonConfig {
+  enabled: boolean
+  /** Program name (see CREDIT_PROGRAMS) */
+  program: string
+  /** Credit paid per kWh measured by the charger ($) */
+  creditRatePerKwh: number
+  chargerBrand: string
 }
 
 export const MAINTENANCE_ITEMS = ['tireRotation', 'cabinFilter', 'brakeInspection'] as const
@@ -349,6 +360,12 @@ const DEFAULT_CONFIG = {
     snowAlertHour: 20,
     snowAlertThresholdCm: 2,
   },
+  carbonConfig: {
+    enabled: false,
+    program: 'Roulez Électrique',
+    creditRatePerKwh: 0.13,
+    chargerBrand: '',
+  },
   maintenanceConfig: {
     enabled: false,
     winterTiresQuebec: false,
@@ -488,6 +505,15 @@ export function getHqPeakConfig(config: Config): HqPeakConfig {
  */
 export function getSmartChargeConfig(config: Config): SmartChargeConfig {
   return { ...DEFAULT_CONFIG.smartChargeConfig, ...(config.smartChargeConfig || {}) }
+}
+
+/**
+ * Carbon credit settings merged with their defaults (older configs may miss some or all of them).
+ * @param config - The loaded config
+ * @returns Complete carbon credit settings
+ */
+export function getCarbonConfig(config: Config): CarbonConfig {
+  return { ...DEFAULT_CONFIG.carbonConfig, ...(config.carbonConfig || {}) }
 }
 
 /**

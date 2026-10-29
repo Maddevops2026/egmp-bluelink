@@ -46,6 +46,8 @@ export interface ChargingSession {
   open: boolean
   /** Amount actually paid, entered by the user (replaces the estimated cost) */
   paid?: number
+  /** Energy measured by the home charger (kWh), entered or imported - the charger, not the car, is the reference */
+  chargerKwh?: number
 }
 
 interface ChargingLogFile {

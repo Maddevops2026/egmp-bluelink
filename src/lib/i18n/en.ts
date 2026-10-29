@@ -407,6 +407,7 @@ const en = {
   'report.energyOne': '{kwh} kWh charged (1 session)',
   'report.cost': '{cost}',
   'report.savings': '{savings} saved vs gasoline',
+  'report.credits': '{credits} carbon credits (estimate)',
   'report.none': 'No data for this month yet. Turn on the charging log to get monthly reports.',
   'report.siri': 'This month so far: {report}.',
   'report.siriPrevious': 'Last month, {month}: {report}.',
@@ -524,6 +525,29 @@ const en = {
   'parking.meterEndTitle': 'Parking meter expired',
   'parking.meterEnd': 'Your paid parking time is over.',
   'parking.meterNoDelay': 'Tell me how long, for example "parking meter 2 hours".',
+
+  // Home charger profitability (profitView.ts, lib/carbonCredits.ts)
+  'profit.title': 'Charger Profitability',
+  'profit.disabledHint':
+    'Carbon credits are off. Turn them on in the settings below with your program and rate (home charging on an eligible connected charger, Québec). The charging log must be on.',
+  'profit.program': 'Program: {program} · {rate} (estimate)',
+  'profit.creditsThisYear': 'Credits since January 1: {credits}',
+  'profit.creditsForecast': 'Projected credits for the year: {credits}',
+  'profit.homeKwh': 'Last 12 months: {kwh} at home (charger) · {publicKwh} public',
+  'profit.recommendation': 'Where and when to charge',
+  'profit.advice': 'At home: {home} net (electricity minus credit), public chargers: {public} on average.',
+  'profit.adviceWhen': 'Best: at home at night, outside Hydro-Québec peaks (see "best time to charge").',
+  'profit.cheapestPublic': 'Cheapest public chargers used: {chargers}',
+  'profit.note':
+    'Estimates: credits are paid by the program (yearly for Roulez Électrique, not guaranteed) from the kWh measured by the charger. The app never claims credits.',
+  'profit.settings': 'Carbon credit settings',
+  'profit.settingsSubtitle':
+    'Programs on the Québec government list: Roulez Électrique, TechnoVÉ, Grizzl-E, SWTCH, ChargeLab, Pion Power. Check the rate of your program and charger.',
+  'profit.enabled': 'Estimate home charging carbon credits',
+  'profit.programLabel': 'Credit program',
+  'profit.otherProgram': 'Other program',
+  'profit.rateLabel': 'Credit per kWh ($, ex: 0.13 = 13 points)',
+  'profit.chargerBrand': 'Home charger brand / model',
 
   // Language names - always shown in their own language
   'language.en': 'English',

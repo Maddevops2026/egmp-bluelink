@@ -567,6 +567,19 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'profit.otherProgram': 'Autre programme',
   'profit.rateLabel': 'Crédit par kWh ($, ex. : 0,13 = 13 points)',
   'profit.chargerBrand': 'Marque / modèle de la borne à domicile',
+  'roi.title': 'Rentabilité de la borne',
+  'roi.setup':
+    "Saisissez dans les réglages ci-dessous le prix d'achat et le coût d'installation de la borne, la subvention et la date d'installation.",
+  'roi.cost': 'Coût net {net} (achat {purchase} + installation {install} - subvention {subsidy}).',
+  'roi.gains':
+    "Gains à ce jour : {total} ({credits} de crédits + {savings} d'économies par rapport aux bornes publiques).",
+  'roi.payback': 'Remboursement estimé : {date}.',
+  'roi.paidBack': 'La borne est remboursée!',
+  'roi.noGainYet': "Aucune recharge à domicile enregistrée depuis l'installation pour le moment.",
+  'roi.purchaseCost': "Prix d'achat de la borne ($)",
+  'roi.installCost': "Coût d'installation ($)",
+  'roi.subsidy': 'Subvention reçue ($, Écorecharge : 600)',
+  'roi.installDate': "Date d'installation",
   'forecast.title': 'Prévision annuelle',
   'forecast.yearly':
     "Au rythme actuel : {credits} de crédits par année ({kwh} à domicile, d'après {days} jours d'historique).",

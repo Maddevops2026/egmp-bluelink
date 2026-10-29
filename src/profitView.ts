@@ -11,6 +11,7 @@ import {
   setProgramRate,
   ProgramRate,
   getGainForecast,
+  getChargerRoi,
 } from 'lib/carbonCredits'
 import { quickOptions, textInput, OK } from 'lib/scriptable-utils'
 import { auditHomeSessions, importChargerCsv } from 'lib/sessionAudit'
@@ -42,6 +43,7 @@ export async function loadProfitScreen() {
       pageTitle(),
       credits(),
       recommendation(),
+      roiSection(),
       forecastSection(),
       auditSection(),
       programSection(),
@@ -110,6 +112,35 @@ function describeProgram(config: Config, program: ProgramRate): string {
   if (program.source === 'remote') parts.push(t('credits.fromSource'))
   return parts.join(' · ')
 }
+
+const roiSection = connect(({ state: { sessions } }) => {
+  const config = getConfig()
+  const carbon = getCarbonConfig(config)
+  const roi = getChargerRoi(config, sessions)
+  const header = Div([P(t('roi.title'), { font: (n) => Font.boldSystemFont(n), fontSize: 20, align: 'left' })])
+  if (!roi) return [header, Div([P(t('roi.setup'), { align: 'left', fontSize: 14 })], { height: 50 })]
+  const lines = [
+    t('roi.cost', {
+      net: money(config, roi.netCost),
+      purchase: money(config, carbon.purchaseCost),
+      install: money(config, carbon.installCost),
+      subsidy: money(config, carbon.subsidy),
+    }),
+    t('roi.gains', {
+      total: money(config, roi.credits + roi.savings),
+      credits: money(config, roi.credits),
+      savings: money(config, roi.savings),
+    }),
+    roi.paidBack
+      ? t('roi.paidBack')
+      : roi.paybackDate
+        ? t('roi.payback', {
+            date: roi.paybackDate.toLocaleDateString(getLocale(), { month: 'long', year: 'numeric' }),
+          })
+        : t('roi.noGainYet'),
+  ]
+  return [header, ...lines.map((line) => Div([P(line, { align: 'left', fontSize: 14 })], { height: 55 }))]
+})
 
 const forecastSection = connect(({ state: { sessions } }) => {
   const config = getConfig()
@@ -290,6 +321,10 @@ export async function loadCarbonConfigScreen() {
       creditRatePerKwh: { type: 'numberValue', label: t('profit.rateLabel'), isRequired: true },
       chargerBrand: { type: 'textInput', label: t('profit.chargerBrand'), isRequired: false },
       ratesUrl: { type: 'textInput', label: t('credits.ratesUrl'), isRequired: false },
+      purchaseCost: { type: 'numberValue', label: t('roi.purchaseCost'), isRequired: false },
+      installCost: { type: 'numberValue', label: t('roi.installCost'), isRequired: false },
+      subsidy: { type: 'numberValue', label: t('roi.subsidy'), isRequired: false },
+      installDate: { type: 'YYYMMDDDatePicker', label: t('roi.installDate'), isRequired: false },
     },
   })(getCarbonConfig(getConfig()))
 }

@@ -348,3 +348,55 @@ export function getGainForecast(config: Config, sessions: ChargingSession[]): Ga
     }),
   }
 }
+
+export interface ChargerRoi {
+  /** Purchase + installation - subsidy */
+  netCost: number
+  /** Credits earned since the installation */
+  credits: number
+  /** Saved vs public charging since the installation: public cost of the same energy - home electricity */
+  savings: number
+  /** Months since the installation (at least 1) */
+  months: number
+  /** Estimated date the charger is paid back, undefined when there is no gain yet */
+  paybackDate?: Date
+  paidBack: boolean
+}
+
+/**
+ * Return on investment of the home charger.
+ * @param config - App config (costs, subsidy, installation date, rates)
+ * @param sessions - Charging sessions
+ * @returns The ROI, or undefined when no cost or installation date is set
+ */
+export function getChargerRoi(config: Config, sessions: ChargingSession[]): ChargerRoi | undefined {
+  const carbon = getCarbonConfig(config)
+  const installed = carbon.installDate ? new Date(`${carbon.installDate}T00:00:00`).getTime() : NaN
+  const netCost = (carbon.purchaseCost || 0) + (carbon.installCost || 0) - (carbon.subsidy || 0)
+  if (isNaN(installed) || netCost <= 0) return undefined
+  const home = sessions.filter((x) => !x.open && x.start >= installed && isHomeSession(config, x))
+  const logConfig = getChargingLogConfig(config)
+  const publicRate = getProfitSummary(config, sessions).publicRate || logConfig.publicDcRate
+  const credits = home.reduce((total, x) => total + getSessionCredit(config, x), 0)
+  const savings = home.reduce(
+    (total, x) => total + getSessionEnergy(config, x) * publicRate - getChargerEnergy(config, x) * logConfig.homeRate,
+    0,
+  )
+  const months = Math.max((Date.now() - installed) / (30.44 * 24 * 60 * 60 * 1000), 1)
+  const gained = credits + savings
+  const perMonth = gained / months
+  const remaining = netCost - gained
+  return {
+    netCost,
+    credits,
+    savings,
+    months,
+    paidBack: remaining <= 0,
+    paybackDate:
+      remaining <= 0
+        ? new Date()
+        : perMonth > 0
+          ? new Date(Date.now() + (remaining / perMonth) * 30.44 * 24 * 60 * 60 * 1000)
+          : undefined,
+  }
+}

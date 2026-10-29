@@ -548,6 +548,18 @@ const en = {
   'profit.otherProgram': 'Other program',
   'profit.rateLabel': 'Credit per kWh ($, ex: 0.13 = 13 points)',
   'profit.chargerBrand': 'Home charger brand / model',
+  'roi.title': 'Charger return on investment',
+  'roi.setup':
+    'Enter the charger purchase and installation costs, the subsidy and the installation date in the settings below.',
+  'roi.cost': 'Net cost {net} (purchase {purchase} + installation {install} - subsidy {subsidy}).',
+  'roi.gains': 'Gained so far: {total} ({credits} credits + {savings} saved vs public chargers).',
+  'roi.payback': 'Estimated payback: {date}.',
+  'roi.paidBack': 'The charger is paid back!',
+  'roi.noGainYet': 'No home charging recorded since the installation yet.',
+  'roi.purchaseCost': 'Charger purchase cost ($)',
+  'roi.installCost': 'Installation cost ($)',
+  'roi.subsidy': 'Subsidy received ($, Écorecharge: 600)',
+  'roi.installDate': 'Installation date',
   'forecast.title': 'Yearly forecast',
   'forecast.yearly':
     'At your current pace: {credits} of credits per year ({kwh} at home, from {days} days of history).',

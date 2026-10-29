@@ -140,3 +140,11 @@ Credits are paid from the kWh measured by the charger. Enter them per home sessi
 
 Les crédits sont versés d'après les kWh mesurés par la borne. Saisissez-les pour chaque recharge à domicile (touchez une recharge dans le journal) ou importez l'export CSV de l'app de votre borne (colonnes de date et de kWh détectées, séparateur virgule ou point-virgule, chaque ligne associée à la recharge Bluelink commencée à 3 heures près). Avant une réclamation, l'écran de rentabilité signale les recharges à domicile sans kWh de la borne, celles dont le rapport borne / batterie sort de 0,95 à 1,35 (une borne fournit normalement environ 10 % de plus que ce que la batterie stocke) et les lignes de la borne sans recharge correspondante.
 {: .fs-5 .fw-300 }
+
+### Charger return on investment / Rentabilité de la borne
+
+Enter the charger purchase and installation costs, the subsidy received (Écorecharge: $600) and the installation date in the carbon credit settings. The profitability screen then shows the net cost, what the charger has brought since its installation (carbon credits plus the savings vs public charging: public cost of the same energy minus the home electricity) and the estimated payback date at the current pace.
+{: .fs-5 .fw-300 }
+
+Saisissez dans les réglages des crédits carbone le prix d'achat et le coût d'installation de la borne, la subvention reçue (Écorecharge : 600 $) et la date d'installation. L'écran de rentabilité affiche alors le coût net, ce que la borne a rapporté depuis son installation (crédits carbone et économies par rapport aux bornes publiques : coût public de la même énergie moins l'électricité à domicile) et la date de remboursement estimée au rythme actuel.
+{: .fs-5 .fw-300 }

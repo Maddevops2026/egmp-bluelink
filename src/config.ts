@@ -171,6 +171,11 @@ export interface CarbonConfig {
   programRates: Record<string, { rate?: number; promo?: string; compatible?: boolean }>
   /** Optional JSON source of program rates: [{ "program": "...", "rate": 0.15, "promo": "..." }] */
   ratesUrl: string
+  /** Home charger return on investment: purchase, installation, subsidy (Écorecharge: $600) and date (YYYY-MM-DD) */
+  purchaseCost: number
+  installCost: number
+  subsidy: number
+  installDate: string
 }
 
 export const MAINTENANCE_ITEMS = ['tireRotation', 'cabinFilter', 'brakeInspection'] as const
@@ -371,6 +376,10 @@ const DEFAULT_CONFIG = {
     chargerBrand: '',
     programRates: {},
     ratesUrl: '',
+    purchaseCost: 0,
+    installCost: 0,
+    subsidy: 600,
+    installDate: '',
   },
   maintenanceConfig: {
     enabled: false,

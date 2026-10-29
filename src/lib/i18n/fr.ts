@@ -185,6 +185,16 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.log.gasConsumptionL100': "Consommation de l'auto à essence de comparaison (L/100 km)",
   'config.log.gasConsumptionMpg': "Consommation de l'auto à essence de comparaison (mpg)",
   'config.log.monthlyNotification': 'Envoyer le bilan du mois précédent au début de chaque mois',
+  'config.hqPeakSettings': 'Pointes Hydro-Québec',
+  'config.hqPeak.title': 'Pointes Hydro-Québec',
+  'config.hqPeak.subtitle':
+    "Événements de pointe hivernaux des données ouvertes d'Hydro-Québec (offres résidentielles)",
+  'config.hqPeak.enabled': 'Suivre les pointes Hydro-Québec',
+  'config.hqPeak.offer': 'Votre offre',
+  'config.hqPeak.offer.CPC-D': 'Option de crédit hivernal (CPC-D)',
+  'config.hqPeak.offer.TPC-DPC': 'Tarif Flex D (TPC-DPC)',
+  'config.hqPeak.pauseCharging': 'Suspendre la recharge à domicile pendant les pointes (relancée après)',
+  'config.hqPeak.announce': 'Avertir quand une pointe est annoncée',
   'config.geofenceSettings': "Vérification en s'éloignant",
   'config.geofence.title': "Vérification en s'éloignant",
   'config.geofence.subtitle':
@@ -413,6 +423,20 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'log.csv.odometer': 'Odomètre',
   'log.csv.latitude': 'Latitude',
   'log.csv.longitude': 'Longitude',
+
+  // Hydro-Québec peak events
+  'peak.period': '{day}, de {start} à {end}',
+  'peak.announceTitle': 'Pointe Hydro-Québec annoncée',
+  'peak.pausedTitle': 'Recharge suspendue (pointe)',
+  'peak.paused': 'Pointe Hydro-Québec {period} : recharge à domicile suspendue, elle reprendra après la pointe.',
+  'peak.resumedTitle': 'Recharge relancée',
+  'peak.resumed': 'La pointe Hydro-Québec est terminée : recharge relancée.',
+  'peak.active': 'Pointe Hydro-Québec en cours : {period}.',
+  'peak.next': 'Prochaine pointe Hydro-Québec : {period}.',
+  'peak.none': 'Aucune pointe Hydro-Québec annoncée.',
+  'peak.overridden': 'Pointe {period} : recharge forcée, elle ne sera pas suspendue.',
+  'peak.forced': 'Recharge lancée, la pointe en cours est ignorée.',
+  'peak.failed': "Je n'ai pas pu envoyer la commande de recharge. Veuillez réessayer.",
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

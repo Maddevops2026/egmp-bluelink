@@ -174,3 +174,19 @@ L'app liste les avertissements transmis par Bluelink : niveau de la batterie 12 
 
 Bluelink Canada indique seulement le **voyant** de pression des pneus, pas la pression de chaque pneu, et la batterie 12 V en pourcentage, pas en volts. Les avertissements ne sont lus pour l'instant que pour la région Canada.
 {: .fs-5 .fw-300 }
+
+## Hydro-Québec Peak Events (Québec)
+
+For Hydro-Québec customers on the Winter Credit Option (CPC-D) or the Flex D rate (TPC-DPC), the app reads the winter peak events published in Hydro-Québec open data (dataset "evenements-pointe"). Turn it on in Settings > Hydro-Québec Peak Events and choose your offer. During a peak, home (AC) charging is paused, then resumed after the peak if the car is still plugged in; fast charging is never paused. A notification announces each new peak. Say "force charging" ("force la recharge") to charge anyway during the current peak.
+{: .fs-5 .fw-300 }
+
+The check runs on widget refreshes (the widget asks iOS to refresh at the peak start and end) and from Shortcuts with the parameter **peak** (or **pointe**). Peaks are announced in advance, so for reliable timing add Shortcuts automations at the usual peak start and end times (6 AM, 10 AM, 4 PM, 8 PM).
+{: .fs-5 .fw-300 }
+
+### Pointes Hydro-Québec
+
+Pour les clients d'Hydro-Québec à l'option de crédit hivernal (CPC-D) ou au tarif Flex D (TPC-DPC), l'app lit les événements de pointe hivernaux publiés dans les données ouvertes d'Hydro-Québec (jeu de données « evenements-pointe »). Activez la fonction dans Réglages > Pointes Hydro-Québec et choisissez votre offre. Pendant une pointe, la recharge à domicile (CA) est suspendue, puis relancée après la pointe si l'auto est toujours branchée ; la recharge sur borne rapide n'est jamais suspendue. Une notification annonce chaque nouvelle pointe. Dites « force la recharge » pour recharger quand même pendant la pointe en cours.
+{: .fs-5 .fw-300 }
+
+La vérification se fait aux rafraîchissements du widget (qui demande à iOS de se rafraîchir au début et à la fin de la pointe) et depuis Raccourcis avec le paramètre **pointe**. Les pointes étant annoncées à l'avance, ajoutez pour plus de fiabilité des automatisations Raccourcis aux heures habituelles de début et de fin (6 h, 10 h, 16 h, 20 h).
+{: .fs-5 .fw-300 }

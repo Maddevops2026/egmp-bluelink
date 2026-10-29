@@ -20,6 +20,7 @@ import { t } from './lib/i18n'
 import { runPlugReminderFromWidget } from './lib/plugReminder'
 import { runPreconditionFromWidget } from './lib/precondition'
 import { runSnowAlertFromWidget } from './lib/snowAlert'
+import { runPeakCheckFromWidget } from './lib/hqPeak'
 import { onStatusUpdate } from './lib/statusHooks'
 ;(async () => {
   // load config on first run if not configured
@@ -166,6 +167,8 @@ import { onStatusUpdate } from './lib/statusHooks'
     await onStatusUpdate(blConfig, bl.getCachedStatus())
     // overnight snow alert (winter settings)
     await runSnowAlertFromWidget(blConfig, bl.getCachedStatus(), widget)
+    // Hydro-Québec peak events: pause / resume home charging
+    await runPeakCheckFromWidget(blConfig, bl, widget)
     // departure preconditioning from the calendar - starts the climate when the next departure is close
     await runPreconditionFromWidget(blConfig, bl, widget)
     Script.setWidget(widget)

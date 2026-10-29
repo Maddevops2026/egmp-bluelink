@@ -132,6 +132,7 @@ export interface Config {
   healthConfig: HealthConfig
   geofenceConfig: GeofenceConfig
   chargingLogConfig: ChargingLogConfig
+  hqPeakConfig: HqPeakConfig
 }
 
 /** Winter features. Temperatures are always stored in Celsius and displayed in the user unit. */
@@ -152,6 +153,17 @@ export interface WinterConfig {
   snowAlertHour: number
   /** Overnight snowfall (centimetres) that triggers the alert - also makes departure preconditioning start earlier */
   snowAlertThresholdCm: number
+}
+
+/** Hydro-Québec peak events (see lib/hqPeak.ts) */
+export interface HqPeakConfig {
+  enabled: boolean
+  /** Residential offer: CPC-D (winter credit option) or TPC-DPC (Flex D) */
+  offer: 'CPC-D' | 'TPC-DPC'
+  /** Pause home (AC) charging during a peak and resume it after */
+  pauseCharging: boolean
+  /** Notification when a new peak is announced */
+  announce: boolean
 }
 
 /** Charging log (see lib/chargingLog.ts) */
@@ -251,6 +263,7 @@ export interface FlattenedConfig {
   chargeAlertConfig: ChargeAlertConfig
   healthConfig: HealthConfig
   geofenceConfig: GeofenceConfig
+  hqPeakConfig: HqPeakConfig
 }
 
 // const SUPPORTED_REGIONS = ['canada']
@@ -302,6 +315,12 @@ const DEFAULT_CONFIG = {
     snowAlertEnabled: false,
     snowAlertHour: 20,
     snowAlertThresholdCm: 2,
+  },
+  hqPeakConfig: {
+    enabled: false,
+    offer: 'CPC-D',
+    pauseCharging: true,
+    announce: true,
   },
   chargingLogConfig: {
     enabled: false,
@@ -403,6 +422,15 @@ export function getChargingLogConfig(config: Config): ChargingLogConfig {
   const gasDefaults =
     config.distanceUnit === 'mi' ? { gasPrice: 3.5, gasConsumption: 28 } : { gasPrice: 1.65, gasConsumption: 8.5 }
   return { ...DEFAULT_CONFIG.chargingLogConfig, ...gasDefaults, ...(config.chargingLogConfig || {}) }
+}
+
+/**
+ * Hydro-Québec peak settings merged with their defaults (older configs may miss some or all of them).
+ * @param config - The loaded config
+ * @returns Complete Hydro-Québec peak settings
+ */
+export function getHqPeakConfig(config: Config): HqPeakConfig {
+  return { ...DEFAULT_CONFIG.hqPeakConfig, ...(config.hqPeakConfig || {}) }
 }
 
 const TWELVE_VOLT_THRESHOLD_OPTIONS = [40, 50, 60, 70, 80]
@@ -727,6 +755,13 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
         faded: true,
         onClickFunction: loadWinterConfigScreen,
       },
+      hqPeakConfig: {
+        type: 'clickable',
+        label: t('config.hqPeakSettings'),
+        customIcon: 'gear',
+        faded: true,
+        onClickFunction: loadHqPeakConfigScreen,
+      },
       geofenceConfig: {
         type: 'clickable',
         label: t('config.geofenceSettings'),
@@ -970,6 +1005,47 @@ export async function loadWinterConfigScreen() {
       },
     },
   })(getWinterConfig(getConfig()))
+}
+
+export async function loadHqPeakConfigScreen() {
+  return await form<HqPeakConfig>({
+    title: t('config.hqPeak.title'),
+    subtitle: t('config.hqPeak.subtitle'),
+    onSubmit: (hqPeakConfig) => {
+      const config = getConfig()
+      config.hqPeakConfig = { ...getHqPeakConfig(config), ...hqPeakConfig }
+      setConfig(config)
+    },
+    onStateChange: (state, _previousState): Partial<HqPeakConfig> => {
+      return state
+    },
+    submitButtonText: t('common.save'),
+    fields: {
+      enabled: {
+        type: 'checkbox',
+        label: t('config.hqPeak.enabled'),
+        isRequired: false,
+      },
+      offer: {
+        type: 'dropdown',
+        label: t('config.hqPeak.offer'),
+        options: ['CPC-D', 'TPC-DPC'],
+        mapDisplayValue: (value) => tOptional(`config.hqPeak.offer.${value}`, value),
+        allowCustom: false,
+        isRequired: true,
+      },
+      pauseCharging: {
+        type: 'checkbox',
+        label: t('config.hqPeak.pauseCharging'),
+        isRequired: false,
+      },
+      announce: {
+        type: 'checkbox',
+        label: t('config.hqPeak.announce'),
+        isRequired: false,
+      },
+    },
+  })(getHqPeakConfig(getConfig()))
 }
 
 export async function loadGeofenceConfigScreen() {

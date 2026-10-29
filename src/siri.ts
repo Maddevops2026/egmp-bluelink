@@ -7,6 +7,7 @@ import { checkPlugReminder } from 'lib/plugReminder'
 import { checkSnowAlert } from 'lib/snowAlert'
 import { getHealthSummary } from 'lib/vehicleHealth'
 import { saveParkedPosition, runWalkAwayCheck } from 'lib/geofence'
+import { runPeakCheck, forceChargeDuringPeak } from 'lib/hqPeak'
 import { getMonthlyReports, describeMonthlyReport, getMonthKey, formatMonth } from 'lib/chargingLog'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getWarmClimateRequest, getCoolClimateRequest } from 'lib/climate'
@@ -471,6 +472,25 @@ async function monthlyReport(bl: Bluelink): Promise<string> {
   return sentences.length > 0 ? sentences.join(' ') : t('report.none')
 }
 
+/**
+ * Hydro-Québec peak check ("pointe", "peak"): pauses / resumes home charging when enabled, says the next peak.
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function peakCheck(bl: Bluelink): Promise<string> {
+  const status = await bl.getStatus(false, true)
+  return (await runPeakCheck(bl.getConfig(), bl, status, true)).message
+}
+
+/**
+ * "Force la recharge" / "force charging": starts charging and ignores the current peak.
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function forceCharge(bl: Bluelink): Promise<string> {
+  return await forceChargeDuringPeak(bl.getConfig(), bl)
+}
+
 interface commandDetection {
   words: string[]
   function: (bl: Bluelink, data?: any, request?: string) => Promise<string>
@@ -509,6 +529,11 @@ const commandMap: commandDetection[] = [
   // storm mode ("mode tempête", "storm mode") - before snow: "tempête de neige" is storm mode
   { words: ['storm'], function: storm },
   { words: ['tempete'], function: storm },
+  // Hydro-Québec peaks ("force la recharge" before the generic charge commands)
+  { words: ['force', 'recharge'], function: forceCharge },
+  { words: ['force', 'charg'], function: forceCharge },
+  { words: ['pointe'], function: peakCheck },
+  { words: ['peak'], function: peakCheck },
   // monthly report ("bilan du mois", "monthly report")
   { words: ['bilan'], function: monthlyReport },
   { words: ['monthly'], function: monthlyReport },

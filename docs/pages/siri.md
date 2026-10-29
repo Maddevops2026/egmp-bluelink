@@ -224,6 +224,8 @@ Quand l'iPhone est en français, l'app reconnaît aussi les phrases françaises 
 | « **Stationné** » | stationn | Enregistre la position de l'iPhone comme position de l'auto |
 | « **Éloigné** » | éloign | Alerte ou verrouille si l'auto n'est pas verrouillée et que vous êtes loin (jamais de déverrouillage) |
 | « **Bilan** du mois » | bilan | Bilan du mois en cours et du mois précédent |
+| « Y a-t-il une **pointe** demain? » | pointe | Prochaine pointe Hydro-Québec (et suspension / reprise de la recharge si activé) |
+| « **Force** la **recharge** » | force + recharge | Lance la recharge en ignorant la pointe en cours |
 | « **Mode tempête** » | tempête | Dégivrage maximal, volant, sièges et rétroviseurs chauffants |
 | « **Rappel** », « Est-ce que l'auto est **branché**e? » | rappel, branché | Vérification du rappel « oubli de brancher » |
 | « **Données** » | données | Données brutes (pour Raccourcis) |

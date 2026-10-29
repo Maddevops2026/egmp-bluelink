@@ -127,6 +127,7 @@ export interface Config {
   siriConfirmUnlock: boolean
   winterConfig: WinterConfig
   preconditionConfig: PreconditionConfig
+  chargeAlertConfig: ChargeAlertConfig
 }
 
 /** Winter features. Temperatures are always stored in Celsius and displayed in the user unit. */
@@ -147,6 +148,16 @@ export interface WinterConfig {
   snowAlertHour: number
   /** Overnight snowfall (centimetres) that triggers the alert - also makes departure preconditioning start earlier */
   snowAlertThresholdCm: number
+}
+
+/** Charging notifications scheduled from the estimated completion time (see lib/chargeAlerts.ts) */
+export interface ChargeAlertConfig {
+  /** "Almost done" and "charging complete" notifications */
+  chargeDoneEnabled: boolean
+  /** 'dc': fast chargers only (public charging), 'all': every charging session */
+  scope: 'dc' | 'all'
+  /** How long before the estimated end the "almost done" notification fires */
+  idleReminderMinutes: number
 }
 
 /** Departure preconditioning from the calendar (see lib/precondition.ts) */
@@ -194,6 +205,7 @@ export interface FlattenedConfig {
   siriConfirmUnlock: boolean
   winterConfig: WinterConfig
   preconditionConfig: PreconditionConfig
+  chargeAlertConfig: ChargeAlertConfig
 }
 
 // const SUPPORTED_REGIONS = ['canada']
@@ -246,6 +258,11 @@ const DEFAULT_CONFIG = {
     snowAlertHour: 20,
     snowAlertThresholdCm: 2,
   },
+  chargeAlertConfig: {
+    chargeDoneEnabled: false,
+    scope: 'dc',
+    idleReminderMinutes: 5,
+  },
   preconditionConfig: {
     enabled: false,
     calendars: [],
@@ -292,6 +309,17 @@ export function getWinterConfig(config: Config): WinterConfig {
 export function getPreconditionConfig(config: Config): PreconditionConfig {
   return { ...DEFAULT_CONFIG.preconditionConfig, ...(config.preconditionConfig || {}) }
 }
+
+/**
+ * Charging notification settings merged with their defaults (older configs may miss some or all of them).
+ * @param config - The loaded config
+ * @returns Complete charging notification settings
+ */
+export function getChargeAlertConfig(config: Config): ChargeAlertConfig {
+  return { ...DEFAULT_CONFIG.chargeAlertConfig, ...(config.chargeAlertConfig || {}) }
+}
+
+const IDLE_REMINDER_OPTIONS = [2, 5, 10, 15]
 
 // Threshold choices offered in the winter settings (Celsius) - a list avoids typing negative numbers on the
 // decimal keypad, which has no minus key
@@ -600,6 +628,13 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
         faded: true,
         onClickFunction: loadWinterConfigScreen,
       },
+      chargeAlertConfig: {
+        type: 'clickable',
+        label: t('config.chargeAlertSettings'),
+        customIcon: 'gear',
+        faded: true,
+        onClickFunction: loadChargeAlertConfigScreen,
+      },
       preconditionConfig: {
         type: 'clickable',
         label: t('config.preconditionSettings'),
@@ -822,6 +857,45 @@ export async function loadWinterConfigScreen() {
       },
     },
   })(getWinterConfig(getConfig()))
+}
+
+export async function loadChargeAlertConfigScreen() {
+  return await form<ChargeAlertConfig>({
+    title: t('config.chargeAlert.title'),
+    subtitle: t('config.chargeAlert.subtitle'),
+    onSubmit: (chargeAlertConfig) => {
+      const config = getConfig()
+      config.chargeAlertConfig = { ...getChargeAlertConfig(config), ...chargeAlertConfig }
+      setConfig(config)
+    },
+    onStateChange: (state, _previousState): Partial<ChargeAlertConfig> => {
+      return state
+    },
+    submitButtonText: t('common.save'),
+    fields: {
+      chargeDoneEnabled: {
+        type: 'checkbox',
+        label: t('config.chargeAlert.doneEnabled'),
+        isRequired: false,
+      },
+      scope: {
+        type: 'dropdown',
+        label: t('config.chargeAlert.scope'),
+        options: ['dc', 'all'],
+        mapDisplayValue: (value) => tOptional(`config.chargeAlert.scope.${value}`, value),
+        allowCustom: false,
+        isRequired: true,
+      },
+      idleReminderMinutes: {
+        type: 'dropdown',
+        label: t('config.chargeAlert.idleReminder'),
+        options: IDLE_REMINDER_OPTIONS,
+        mapDisplayValue: (value) => t('config.chargeAlert.minutesBefore', { minutes: value }),
+        allowCustom: false,
+        isRequired: true,
+      },
+    },
+  })(getChargeAlertConfig(getConfig()))
 }
 
 export async function loadPreconditionConfigScreen() {

@@ -129,3 +129,13 @@ When snow is forecast overnight, the app can warn you in the evening so you plan
 
 Quand de la neige est prévue la nuit, l'app peut vous avertir en soirée pour que vous prévoyiez le temps de déneiger. Activez l'alerte dans Réglages > Réglages d'hiver, avec l'heure de l'alerte (20 h par défaut) et la quantité de neige qui la déclenche (2 cm par défaut). Scriptable ne peut pas modifier les alarmes iOS : la notification vous suggère donc d'avancer votre réveil. Si le préconditionnement des départs est activé, il démarre aussi 10 minutes plus tôt quand cette quantité de neige tombe dans les 12 heures avant un départ. La vérification se fait aux rafraîchissements du widget après l'heure de l'alerte, et depuis Siri ou Raccourcis avec **neige**.
 {: .fs-5 .fw-300 }
+
+## Charging Notifications
+
+The app can notify you a few minutes before charging ends ("almost done") and when it should be complete, so you move the car before idle fees start. Turn it on in Settings > Charging Notifications, for fast chargers only (default) or all charging sessions, and choose the reminder (5 minutes before the end by default). The notifications are scheduled on the iPhone from the estimated completion time of the latest car status. Each new status (widget refresh, app, Siri) updates them, and they are removed when the car is no longer charging. Times are estimates, and a notification can still fire if you unplug early and no new status is read.
+{: .fs-5 .fw-300 }
+
+### Notifications de recharge
+
+L'app peut vous avertir quelques minutes avant la fin de la recharge (« presque terminée ») puis quand elle devrait être terminée, pour déplacer l'auto avant les frais d'attente. Activez-les dans Réglages > Notifications de recharge, pour les bornes rapides seulement (par défaut) ou toutes les recharges, et choisissez le rappel (5 minutes avant la fin par défaut). Les notifications sont programmées sur l'iPhone d'après l'heure de fin estimée du dernier état de l'auto. Chaque nouvel état (widget, app, Siri) les met à jour, et elles sont retirées quand l'auto ne se recharge plus. Les heures sont des estimations, et une notification peut encore arriver si vous débranchez plus tôt sans qu'un nouvel état soit lu.
+{: .fs-5 .fw-300 }

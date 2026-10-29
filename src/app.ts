@@ -38,6 +38,7 @@ import {
 import { t, getLocale } from 'lib/i18n'
 import { statusColor } from 'lib/theme'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
+import { updateChargeNotifications } from 'lib/chargeAlerts'
 
 interface updatingActions {
   status?: {
@@ -736,6 +737,8 @@ function startStormMode(bl: Bluelink, updatingActions: updatingActions | undefin
 }
 
 function updateStatus(status: Status) {
+  // reschedule the charging notifications from the new estimate (no await: never blocks the screen)
+  updateChargeNotifications(getConfig(), status)
   setState({
     name: status.car.nickName || `${status.car.modelName}`,
     odometer: status.status.odometer,

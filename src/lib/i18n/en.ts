@@ -160,6 +160,15 @@ const en = {
   'config.winter.snowAlertHour': 'Snow alert time',
   'config.winter.snowAlertThreshold': 'Alert from this much snow',
   'config.minutes': '{minutes} min',
+  'config.chargeAlertSettings': 'Charging Notifications',
+  'config.chargeAlert.title': 'Charging Notifications',
+  'config.chargeAlert.subtitle': 'Scheduled from the estimated completion time of the latest car status',
+  'config.chargeAlert.doneEnabled': 'Notify when charging is almost done and complete',
+  'config.chargeAlert.scope': 'For which charging sessions',
+  'config.chargeAlert.scope.dc': 'Fast chargers (DC) only',
+  'config.chargeAlert.scope.all': 'All charging sessions',
+  'config.chargeAlert.idleReminder': 'Almost done reminder',
+  'config.chargeAlert.minutesBefore': '{minutes} min before the end',
   'config.preconditionSettings': 'Departure Preconditioning',
   'config.precondition.title': 'Departure Preconditioning',
   'config.precondition.subtitle': 'Starts the climate before your calendar events, based on the forecast at departure',
@@ -266,6 +275,13 @@ const en = {
     '{snow} of snow expected by tomorrow morning. Plan time to clear the car: set your alarm a little earlier.',
   'snow.bodyPrecondition': 'Departure preconditioning will start 10 minutes earlier.',
   'snow.none': 'No significant snow expected tonight ({snow}).',
+
+  // Charging notifications (lib/chargeAlerts.ts)
+  'chargeAlert.doneTitle': 'Charging complete',
+  'chargeAlert.done': 'The car should have reached {percent}%. Move it to avoid idle fees.',
+  'chargeAlert.doneNoTarget': 'Charging should be complete. Move the car to avoid idle fees.',
+  'chargeAlert.soonTitle': 'Charging almost complete',
+  'chargeAlert.soon': 'About {minutes} minutes left (estimate). Head back to the car to avoid idle fees.',
 
   // Language names - always shown in their own language
   'language.en': 'English',

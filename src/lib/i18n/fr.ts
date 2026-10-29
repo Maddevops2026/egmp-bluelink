@@ -162,6 +162,15 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.winter.snowAlertHour': "Heure de l'alerte de neige",
   'config.winter.snowAlertThreshold': 'Alerter à partir de',
   'config.minutes': '{minutes} min',
+  'config.chargeAlertSettings': 'Notifications de recharge',
+  'config.chargeAlert.title': 'Notifications de recharge',
+  'config.chargeAlert.subtitle': "Programmées d'après l'heure de fin estimée du dernier état de l'auto",
+  'config.chargeAlert.doneEnabled': 'Avertir quand la recharge est presque terminée et terminée',
+  'config.chargeAlert.scope': 'Pour quelles recharges',
+  'config.chargeAlert.scope.dc': 'Bornes rapides (CC) seulement',
+  'config.chargeAlert.scope.all': 'Toutes les recharges',
+  'config.chargeAlert.idleReminder': 'Rappel avant la fin',
+  'config.chargeAlert.minutesBefore': '{minutes} min avant la fin',
   'config.preconditionSettings': 'Préconditionnement des départs',
   'config.precondition.title': 'Préconditionnement des départs',
   'config.precondition.subtitle':
@@ -271,6 +280,14 @@ const fr: Partial<Record<TranslationKey, string>> = {
     "{snow} de neige prévus d'ici demain matin. Prévoyez du temps pour déneiger : avancez un peu votre réveil.",
   'snow.bodyPrecondition': 'Le préconditionnement des départs démarrera 10 minutes plus tôt.',
   'snow.none': 'Pas de neige importante prévue cette nuit ({snow}).',
+
+  // Charging notifications
+  'chargeAlert.doneTitle': 'Recharge terminée',
+  'chargeAlert.done': "L'auto devrait avoir atteint {percent} %. Déplacez-la pour éviter les frais d'attente.",
+  'chargeAlert.doneNoTarget': "La recharge devrait être terminée. Déplacez l'auto pour éviter les frais d'attente.",
+  'chargeAlert.soonTitle': 'Recharge presque terminée',
+  'chargeAlert.soon':
+    "Il reste environ {minutes} minutes (estimation). Retournez à l'auto pour éviter les frais d'attente.",
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

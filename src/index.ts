@@ -20,6 +20,7 @@ import { t } from './lib/i18n'
 import { runPlugReminderFromWidget } from './lib/plugReminder'
 import { runPreconditionFromWidget } from './lib/precondition'
 import { runSnowAlertFromWidget } from './lib/snowAlert'
+import { updateChargeNotifications } from './lib/chargeAlerts'
 ;(async () => {
   // load config on first run if not configured
   if (!configExists() && (config.runsWithSiri || config.runsInWidget)) return
@@ -161,6 +162,8 @@ import { runSnowAlertFromWidget } from './lib/snowAlert'
     }
     // evening plug in reminder (winter settings) - checked on every widget refresh, one notification per evening at most
     await runPlugReminderFromWidget(blConfig, bl.getCachedStatus(), widget)
+    // charging notifications, rescheduled from the status the widget just refreshed
+    await updateChargeNotifications(blConfig, bl.getCachedStatus())
     // overnight snow alert (winter settings)
     await runSnowAlertFromWidget(blConfig, bl.getCachedStatus(), widget)
     // departure preconditioning from the calendar - starts the climate when the next departure is close
@@ -169,6 +172,7 @@ import { runSnowAlertFromWidget } from './lib/snowAlert'
     Script.complete()
   } else if (config.runsWithSiri) {
     Script.setShortcutOutput(await processSiriRequest(blConfig, bl, args.shortcutParameter))
+    await updateChargeNotifications(blConfig, bl.getCachedStatus())
     Script.complete()
   } else {
     try {

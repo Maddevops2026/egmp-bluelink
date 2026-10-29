@@ -73,3 +73,19 @@ To setup the automation, perform the following:
 
 Duplicate the script and automation to set the charge limit back to its normal value.
 
+
+## Plug In Reminder
+
+On cold nights, the app can remind you in the evening when the car is not plugged in. Turn it on in Settings > Winter Settings, then choose the reminder time (9 PM by default) and the overnight temperature that triggers it (-15 °C by default). Tonight's low is the coldest forecast temperature until 9 AM the next morning, from the free [Open-Meteo](https://open-meteo.com) weather service.
+{: .fs-5 .fw-300 }
+
+The check runs on every widget refresh after the reminder time, and sends at most one notification per evening. iOS decides exactly when widgets refresh, so for an on-time reminder add a Shortcuts **personal automation**: "Time of Day" at the reminder time, "Run Immediately", with the action "Run Script" (Scriptable, this app) and the parameter **plug reminder** (or **rappel**). The reminder is based on the latest status known by the Bluelink servers.
+{: .fs-5 .fw-300 }
+
+### Rappel « oubli de brancher »
+
+Par temps froid, l'app peut vous rappeler en soirée que l'auto n'est pas branchée. Activez le rappel dans Réglages > Réglages d'hiver, puis choisissez l'heure du rappel (21 h par défaut) et la température de la nuit qui le déclenche (-15 °C par défaut). La minimale de la nuit est la plus basse température prévue jusqu'à 9 h le lendemain, selon le service météo gratuit [Open-Meteo](https://open-meteo.com).
+{: .fs-5 .fw-300 }
+
+La vérification se fait à chaque rafraîchissement d'un widget après l'heure du rappel, avec au plus une notification par soir. C'est iOS qui décide du moment exact où les widgets se rafraîchissent : pour un rappel à l'heure, ajoutez une **automatisation personnelle** dans Raccourcis : « Heure de la journée » à l'heure du rappel, « Exécuter immédiatement », avec l'action « Exécuter le script » (Scriptable, cette app) et le paramètre **rappel**. Le rappel se base sur le dernier état connu des serveurs Bluelink.
+{: .fs-5 .fw-300 }

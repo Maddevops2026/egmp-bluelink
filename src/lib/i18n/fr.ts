@@ -148,6 +148,9 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.winter.title': "Réglages d'hiver",
   'config.winter.subtitle': "Widget d'hiver : ajoutez un widget Scriptable avec le paramètre « hiver »",
   'config.winter.coldThreshold': 'Avertissement de froid à partir de',
+  'config.winter.plugReminder': "Rappel en soirée si l'auto n'est pas branchée",
+  'config.winter.plugReminderHour': 'Heure du rappel',
+  'config.winter.plugReminderThreshold': 'Rappeler si la nuit descend à',
   'config.language': 'Langue',
   'config.theme': 'Thème des widgets (clair / sombre)',
   'config.option.auto': 'Automatique (système)',
@@ -211,6 +214,15 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'winter.coldRange': 'Froid : autonomie réduite',
   'winter.coldPlugIn': "Froid : branchez l'auto",
   'winter.updated': 'Mis à jour {date}',
+
+  // Plug in reminder
+  'plugReminder.title': "Branchez l'auto",
+  'plugReminder.body':
+    "L'auto n'est pas branchée et il fera jusqu'à {temp} cette nuit. Branchez-la pour garder la batterie au chaud et prête à partir.",
+  'plugReminder.plugged': "L'auto est branchée, aucun rappel nécessaire.",
+  'plugReminder.warm':
+    'La minimale prévue cette nuit est de {temp}, au-dessus de votre seuil de {threshold} : aucun rappel nécessaire.',
+  'plugReminder.noForecast': "Je n'ai pas pu obtenir la prévision de cette nuit, la vérification est impossible.",
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

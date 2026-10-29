@@ -146,6 +146,9 @@ const en = {
   'config.winter.title': 'Winter Settings',
   'config.winter.subtitle': 'Winter widget: add a Scriptable widget with the parameter "winter"',
   'config.winter.coldThreshold': 'Cold warning at or below',
+  'config.winter.plugReminder': 'Evening reminder if the car is not plugged in',
+  'config.winter.plugReminderHour': 'Reminder time',
+  'config.winter.plugReminderThreshold': 'Remind when tonight drops to or below',
   'config.language': 'Language',
   'config.theme': 'Widget theme (light / dark)',
   'config.option.auto': 'Automatic (system)',
@@ -209,6 +212,14 @@ const en = {
   'winter.coldRange': 'Cold: reduced range',
   'winter.coldPlugIn': 'Cold: plug in the car',
   'winter.updated': 'Updated {date}',
+
+  // Plug in reminder (lib/plugReminder.ts)
+  'plugReminder.title': 'Plug in the car',
+  'plugReminder.body':
+    'The car is not plugged in and it will drop to {temp} tonight. Plug it in to keep the battery warm and ready.',
+  'plugReminder.plugged': 'The car is plugged in, no reminder needed.',
+  'plugReminder.warm': "Tonight's low is {temp}, above your {threshold} threshold, no reminder needed.",
+  'plugReminder.noForecast': "I could not get tonight's forecast, so I could not check.",
 
   // Language names - always shown in their own language
   'language.en': 'English',

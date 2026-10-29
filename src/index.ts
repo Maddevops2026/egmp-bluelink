@@ -17,6 +17,7 @@ import { processSiriRequest } from 'siri'
 import { getConfig, loadConfigScreen, configExists, setConfig, applyDisplayPreferences } from 'config'
 import { confirm, quickOptions } from './lib/scriptable-utils'
 import { t } from './lib/i18n'
+import { runPlugReminderFromWidget } from './lib/plugReminder'
 ;(async () => {
   // load config on first run if not configured
   if (!configExists() && (config.runsWithSiri || config.runsInWidget)) return
@@ -156,6 +157,8 @@ import { t } from './lib/i18n'
           : await createMediumWidget(blConfig, bl)
         break
     }
+    // evening plug in reminder (winter settings) - checked on every widget refresh, one notification per evening at most
+    await runPlugReminderFromWidget(blConfig, bl.getCachedStatus(), widget)
     Script.setWidget(widget)
     Script.complete()
   } else if (config.runsWithSiri) {

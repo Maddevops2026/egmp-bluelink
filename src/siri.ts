@@ -10,6 +10,7 @@ import { Logger } from 'lib/logger'
 import { Bluelink, ClimateRequest, ChargeLimit } from 'lib/bluelink-regions/base'
 import { getChargeCompletionString, sleep } from 'lib/util'
 import { t, getLocale } from 'lib/i18n'
+import { checkPlugReminder } from 'lib/plugReminder'
 
 const SIRI_LOG_FILE = 'egmp-bluelink-siri.log'
 
@@ -318,6 +319,17 @@ async function blRequest(bl: Bluelink, type: string, message: string, payload?: 
   return message
 }
 
+/**
+ * Plug in reminder check on demand (ex: a Shortcuts automation at 9 PM, or "est-ce que l'auto est branchée?").
+ * Uses a fresh API status (no car wake up). Sends the notification when needed, at most once per evening.
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function plugReminderCheck(bl: Bluelink): Promise<string> {
+  const status = await bl.getStatus(false, true)
+  return (await checkPlugReminder(bl.getConfig(), status, true)).message
+}
+
 interface commandDetection {
   words: string[]
   function: (bl: Bluelink, data?: any) => Promise<string>
@@ -339,6 +351,10 @@ const commandMap: commandDetection[] = [
   { words: ['confirm'], function: confirmPendingCommand },
   { words: ['cancel'], function: cancelPendingCommand },
   { words: ['annul'], function: cancelPendingCommand },
+  // evening plug in reminder ("rappel", "est-ce que l'auto est branchée?", "plug reminder")
+  { words: ['plug'], function: plugReminderCheck },
+  { words: ['rappel'], function: plugReminderCheck },
+  { words: ['branche'], function: plugReminderCheck },
   {
     words: ['status', 'remote'],
     function: getRemoteStatus,

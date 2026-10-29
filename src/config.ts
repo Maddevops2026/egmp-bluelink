@@ -1,6 +1,7 @@
 import { Bluelink } from 'lib/bluelink-regions/base'
 import { form, confirm, quickOptions, destructiveConfirm } from './lib/scriptable-utils'
 import {
+  getLocale,
   t,
   tFor,
   tOptional,
@@ -130,6 +131,12 @@ export interface Config {
 export interface WinterConfig {
   /** The winter widget shows a cold warning at or below this outdoor temperature */
   coldThresholdC: number
+  /** Evening notification when the car is not plugged in on a cold night */
+  plugReminderEnabled: boolean
+  /** Hour (0-23, local time) from which the reminder is checked */
+  plugReminderHour: number
+  /** Remind when tonight's forecast low is at or below this temperature */
+  plugReminderThresholdC: number
 }
 
 export interface WidgetConfig {
@@ -211,6 +218,9 @@ const DEFAULT_CONFIG = {
   siriConfirmUnlock: true,
   winterConfig: {
     coldThresholdC: -10,
+    plugReminderEnabled: false,
+    plugReminderHour: 21,
+    plugReminderThresholdC: -15,
   },
   customClimates: [],
   chargeLimits: [
@@ -247,6 +257,17 @@ export function getWinterConfig(config: Config): WinterConfig {
 // Threshold choices offered in the winter settings (Celsius) - a list avoids typing negative numbers on the
 // decimal keypad, which has no minus key
 const COLD_THRESHOLD_OPTIONS_C = [5, 0, -5, -10, -15, -20, -25, -30]
+const PLUG_REMINDER_HOUR_OPTIONS = [17, 18, 19, 20, 21, 22, 23]
+
+/**
+ * @param hour - Hour of the day (0-23)
+ * @returns The hour formatted in the current language (ex: "21 h" or "9 PM")
+ */
+function formatHour(hour: number): string {
+  const date = new Date()
+  date.setHours(hour, 0, 0, 0)
+  return date.toLocaleTimeString(getLocale(), { hour: 'numeric' })
+}
 
 /**
  * Applies the display preferences of the config (language and widget theme) to the current script run.
@@ -695,6 +716,27 @@ export async function loadWinterConfigScreen() {
       coldThresholdC: {
         type: 'dropdown',
         label: t('config.winter.coldThreshold'),
+        options: COLD_THRESHOLD_OPTIONS_C,
+        mapDisplayValue: (value) => formatTemperature(Number(value), unit),
+        allowCustom: false,
+        isRequired: true,
+      },
+      plugReminderEnabled: {
+        type: 'checkbox',
+        label: t('config.winter.plugReminder'),
+        isRequired: false,
+      },
+      plugReminderHour: {
+        type: 'dropdown',
+        label: t('config.winter.plugReminderHour'),
+        options: PLUG_REMINDER_HOUR_OPTIONS,
+        mapDisplayValue: (value) => formatHour(Number(value)),
+        allowCustom: false,
+        isRequired: true,
+      },
+      plugReminderThresholdC: {
+        type: 'dropdown',
+        label: t('config.winter.plugReminderThreshold'),
         options: COLD_THRESHOLD_OPTIONS_C,
         mapDisplayValue: (value) => formatTemperature(Number(value), unit),
         allowCustom: false,

@@ -26,6 +26,7 @@ import {
   getChargingPowerString,
 } from 'lib/util'
 import { t, getLocale } from 'lib/i18n'
+import { statusColor } from 'lib/theme'
 
 interface updatingActions {
   status?: {
@@ -302,7 +303,7 @@ const pageIcons = connect(
 
     const chargingRow: DivChild[] = []
     if (updatingActions && updatingActions.charge) {
-      chargingRow.push(P(updatingActions.charge.text, { align: 'left', width: '70%', color: Color.orange() }))
+      chargingRow.push(P(updatingActions.charge.text, { align: 'left', width: '70%', color: statusColor('orange') }))
     } else if (isCharging) {
       // @ts-ignore
       chargingRow.push(P(chargingPowerText, { align: 'left', width: chargingPowerTextRowPercentage }))
@@ -395,7 +396,7 @@ const pageIcons = connect(
           P(updatingActions && updatingActions.climate ? updatingActions.climate.text : conditioningText, {
             align: 'left',
             width: '70%',
-            ...(updatingActions && updatingActions.climate && { color: Color.orange() }),
+            ...(updatingActions && updatingActions.climate && { color: statusColor('orange') }),
           }),
         ],
         {
@@ -505,7 +506,7 @@ const pageIcons = connect(
           P(updatingActions && updatingActions.lock ? updatingActions.lock.text : lockedText, {
             align: 'left',
             width: '70%',
-            ...(updatingActions && updatingActions.lock && { color: Color.orange() }),
+            ...(updatingActions && updatingActions.lock && { color: statusColor('orange') }),
           }),
         ],
         {
@@ -558,7 +559,7 @@ const pageIcons = connect(
           P(updatingActions && updatingActions.chargeLimit ? updatingActions.chargeLimit.text : chargeLimitText, {
             align: 'left',
             width: '70%',
-            ...(updatingActions && updatingActions.chargeLimit && { color: Color.orange() }),
+            ...(updatingActions && updatingActions.chargeLimit && { color: statusColor('orange') }),
           }),
         ],
         {
@@ -612,7 +613,7 @@ const pageIcons = connect(
             {
               align: 'left',
               width: '70%',
-              ...(updatingActions && updatingActions.status && { color: Color.orange() }),
+              ...(updatingActions && updatingActions.status && { color: statusColor('orange') }),
             },
           ),
         ],

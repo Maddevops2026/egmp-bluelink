@@ -2,6 +2,7 @@ import { getTable, Div, P, Img, Spacer, quickOptions, OK } from 'lib/scriptable-
 import { GithubRelease, Version } from 'lib/version'
 import { getAppLogger } from './lib/util'
 import { t } from './lib/i18n'
+import { statusColor } from './lib/theme'
 
 const SCRIPTABLE_DIR = '/var/mobile/Library/Mobile Documents/iCloud~dk~simonbs~Scriptable/Documents'
 const logger = getAppLogger()
@@ -144,8 +145,8 @@ const latestVersion = connect(({ state: { currentVersion, release } }) => {
       align: 'right',
       color:
         Version.versionToNumber(currentVersion) >= Version.versionToNumber(release.version)
-          ? Color.green()
-          : Color.blue(),
+          ? statusColor('green')
+          : statusColor('blue'),
     }),
   ])
 })
@@ -158,7 +159,7 @@ const upgrade = connect(({ state: { currentVersion, release } }) => {
       P(t('about.autoInstall', { version: release.version }), {
         font: (n) => Font.mediumRoundedSystemFont(n),
         fontSize: 20,
-        color: Color.blue(),
+        color: statusColor('blue'),
         align: 'center',
       }),
     ],
@@ -206,7 +207,7 @@ const appWebsite = connect(() => {
       P('https://bluelink.andyfase.com', {
         font: (n) => Font.mediumRoundedSystemFont(n),
         fontSize: 20,
-        color: Color.blue(),
+        color: statusColor('blue'),
         align: 'left',
       }),
     ],

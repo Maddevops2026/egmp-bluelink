@@ -9,6 +9,7 @@ import {
   LanguagePreference,
   setLanguagePreference,
 } from './lib/i18n'
+import { ThemePreference, THEME_OPTIONS, setThemePreference } from './lib/theme'
 
 const KEYCHAIN_BLUELINK_CONFIG_KEY = 'egmp-bluelink-config'
 
@@ -119,6 +120,7 @@ export interface Config {
   hideDefaultClimates: boolean
   chargeLimits: ChargeLimitConfig[]
   language: LanguagePreference
+  theme: ThemePreference
 }
 
 export interface WidgetConfig {
@@ -153,6 +155,7 @@ export interface FlattenedConfig {
   hideDefaultClimates: boolean
   chargeLimits: ChargeLimitConfig[]
   language: LanguagePreference
+  theme: ThemePreference
 }
 
 // const SUPPORTED_REGIONS = ['canada']
@@ -193,6 +196,7 @@ const DEFAULT_CONFIG = {
   manufacturer: 'hyundai',
   hideDefaultClimates: false,
   language: 'auto',
+  theme: 'auto',
   customClimates: [],
   chargeLimits: [
     {
@@ -217,12 +221,13 @@ const DEFAULT_CONFIG = {
 } as Config
 
 /**
- * Applies the display preferences of the config (language) to the current script run.
+ * Applies the display preferences of the config (language and widget theme) to the current script run.
  * Must be called once the config is loaded, before anything is displayed.
  * @param config - The loaded config
  */
 export function applyDisplayPreferences(config: Config) {
   setLanguagePreference(config.language)
+  setThemePreference(config.theme)
 }
 
 function getCacheKey(write = false): string {
@@ -306,6 +311,7 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
       vin,
       hideDefaultClimates,
       language,
+      theme,
     }) => {
       // read and combine with current saved config as other config screens may have changed settings (custom climates etc)
       const config = getConfig()
@@ -333,6 +339,7 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
           vin: vin ? vin.toUpperCase().trim() : undefined,
           hideDefaultClimates: hideDefaultClimates,
           language: language || 'auto',
+          theme: theme || 'auto',
         },
       } as Config
       setConfig(newConfig)
@@ -428,6 +435,14 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
         options: LANGUAGE_OPTIONS,
         mapDisplayValue: (value) =>
           value === 'auto' ? t('config.option.auto') : tOptional(`language.${value}`, value),
+        allowCustom: false,
+        isRequired: true,
+      },
+      theme: {
+        type: 'dropdown',
+        label: t('config.theme'),
+        options: THEME_OPTIONS,
+        mapDisplayValue: (value) => tOptional(`config.option.${value}`, value),
         allowCustom: false,
         isRequired: true,
       },

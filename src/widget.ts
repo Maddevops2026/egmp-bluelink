@@ -12,11 +12,9 @@ import { Bluelink, Status } from './lib/bluelink-regions/base'
 import { Config } from 'config'
 import { Logger } from './lib/logger'
 import { t, getLocale } from './lib/i18n'
+import { widgetBackgroundColor, widgetTextColor, widgetStatusColor } from './lib/theme'
 
-// Widget Config
-const DARK_MODE = true // Device.isUsingDarkAppearance(); // or set manually to (true or false)
-const DARK_BG_COLOR = '000000'
-const LIGHT_BG_COLOR = 'FFFFFF'
+// Widget colors follow the widget theme setting (automatic by default) - see lib/theme.ts
 
 const KEYCHAIN_WIDGET_REFRESH_KEY = 'egmp-bluelink-widget'
 
@@ -230,19 +228,19 @@ export function createErrorWidget(message: string) {
   mainStack.addSpacer()
 
   // Add background color
-  widget.backgroundColor = DARK_MODE ? new Color(DARK_BG_COLOR) : new Color(LIGHT_BG_COLOR)
+  widget.backgroundColor = widgetBackgroundColor()
 
   // Show app icon and title
   const titleStack = mainStack.addStack()
   const titleElement = titleStack.addText(t('common.error'))
-  titleElement.textColor = DARK_MODE ? Color.red() : Color.red()
+  titleElement.textColor = widgetStatusColor('red')
   titleElement.font = Font.boldSystemFont(25)
   titleStack.addSpacer()
 
   mainStack.addSpacer()
 
   const messageElement = mainStack.addText(message)
-  messageElement.textColor = DARK_MODE ? Color.white() : Color.black()
+  messageElement.textColor = widgetTextColor()
   messageElement.font = Font.systemFont(15)
   messageElement.minimumScaleFactor = 0.5
   messageElement.lineLimit = 5
@@ -268,14 +266,14 @@ export async function createMediumWidget(config: Config, bl: Bluelink) {
   mainStack.layoutVertically()
 
   // Add background color
-  widget.backgroundColor = DARK_MODE ? new Color(DARK_BG_COLOR) : new Color(LIGHT_BG_COLOR)
+  widget.backgroundColor = widgetBackgroundColor()
 
   // Show app icon and title
   mainStack.addSpacer()
   const titleStack = mainStack.addStack()
   titleStack.addSpacer(10)
   const titleElement = titleStack.addText(title)
-  titleElement.textColor = DARK_MODE ? Color.white() : Color.black()
+  titleElement.textColor = widgetTextColor()
   titleElement.textOpacity = 0.7
   titleElement.font = Font.mediumSystemFont(25)
   titleStack.addSpacer()
@@ -304,7 +302,7 @@ export async function createMediumWidget(config: Config, bl: Bluelink) {
   const rangeText = `${status.status.range} ${bl.getDistanceUnit()}`
   const rangeElement = rangeStack.addText(rangeText)
   rangeElement.font = Font.mediumSystemFont(20)
-  rangeElement.textColor = DARK_MODE ? Color.white() : Color.black()
+  rangeElement.textColor = widgetTextColor()
   rangeElement.rightAlignText()
   // batteryInfoStack.addSpacer()
 
@@ -333,6 +331,8 @@ export async function createMediumWidget(config: Config, bl: Bluelink) {
   if (chargingIcon) {
     const chargingElement = batteryPercentStack.addImage(await getTintedIconAsync(chargingIcon))
     chargingElement.imageSize = new Size(25, 25)
+    // the plugged icon is neutral (white) - tint it like the text so it stays visible on a light background
+    if (chargingIcon === 'plugged-widget') chargingElement.tintColor = widgetTextColor()
   }
 
   batteryPercentStack.addSpacer(5)
@@ -351,7 +351,7 @@ export async function createMediumWidget(config: Config, bl: Bluelink) {
     const chargingSpeedElement = batteryChargingTimeStack.addText(`${chargingKw}`)
     chargingSpeedElement.font = Font.mediumSystemFont(14)
     chargingSpeedElement.textOpacity = 0.9
-    chargingSpeedElement.textColor = DARK_MODE ? Color.white() : Color.black()
+    chargingSpeedElement.textColor = widgetTextColor()
     chargingSpeedElement.rightAlignText()
     batteryChargingTimeStack.addSpacer(3)
 
@@ -359,12 +359,13 @@ export async function createMediumWidget(config: Config, bl: Bluelink) {
       await getTintedIconAsync('charging-complete-widget'),
     )
     chargingTimeIconElement.imageSize = new Size(15, 15)
+    chargingTimeIconElement.tintColor = widgetTextColor()
     batteryChargingTimeStack.addSpacer(3)
 
     const chargingTimeElement = batteryChargingTimeStack.addText(`${chargeComplete}`)
     chargingTimeElement.font = Font.mediumSystemFont(14)
     chargingTimeElement.textOpacity = 0.9
-    chargingTimeElement.textColor = DARK_MODE ? Color.white() : Color.black()
+    chargingTimeElement.textColor = widgetTextColor()
     chargingTimeElement.rightAlignText()
   }
   mainStack.addSpacer()
@@ -377,13 +378,14 @@ export async function createMediumWidget(config: Config, bl: Bluelink) {
   const footerStackOdometer = footerStack.addStack()
   const odometerIconElement = footerStackOdometer.addImage(await getTintedIconAsync('odometer'))
   odometerIconElement.imageSize = new Size(15, 15)
+  odometerIconElement.tintColor = widgetTextColor()
   odometerIconElement.imageOpacity = 0.6
   footerStackOdometer.addSpacer(3)
 
   const odometerText = `${Math.floor(Number(odometer)).toString()} ${bl.getDistanceUnit()}`
   const odometerElement = footerStackOdometer.addText(odometerText)
   odometerElement.font = Font.mediumSystemFont(12)
-  odometerElement.textColor = DARK_MODE ? Color.white() : Color.black()
+  odometerElement.textColor = widgetTextColor()
   odometerElement.textOpacity = 0.6
   odometerElement.minimumScaleFactor = 0.5
   odometerElement.leftAlignText()
@@ -393,6 +395,7 @@ export async function createMediumWidget(config: Config, bl: Bluelink) {
   // Add last seen indicator
   const lastUpdatedIconElement = footerStackLastSeen.addImage(await getTintedIconAsync('charging-complete-widget'))
   lastUpdatedIconElement.imageSize = new Size(15, 15)
+  lastUpdatedIconElement.tintColor = widgetTextColor()
   lastUpdatedIconElement.imageOpacity = 0.6
   footerStackLastSeen.addSpacer(3)
 
@@ -401,7 +404,7 @@ export async function createMediumWidget(config: Config, bl: Bluelink) {
   )
   lastSeenElement.font = Font.mediumSystemFont(12)
   lastSeenElement.textOpacity = 0.6
-  lastSeenElement.textColor = DARK_MODE ? Color.white() : Color.black()
+  lastSeenElement.textColor = widgetTextColor()
   lastSeenElement.minimumScaleFactor = 0.5
   lastSeenElement.rightAlignText()
 
@@ -426,7 +429,7 @@ export async function createSmallWidget(config: Config, bl: Bluelink) {
   // mainStack.addSpacer()
 
   // Add background color
-  widget.backgroundColor = DARK_MODE ? new Color(DARK_BG_COLOR) : new Color(LIGHT_BG_COLOR)
+  widget.backgroundColor = widgetBackgroundColor()
 
   // Show app icon and title
   const titleStack = mainStack.addStack()
@@ -448,7 +451,7 @@ export async function createSmallWidget(config: Config, bl: Bluelink) {
   const rangeText = `${status.status.range} ${bl.getDistanceUnit()}`
   const rangeElement = rangeStack.addText(rangeText)
   rangeElement.font = Font.mediumSystemFont(20)
-  rangeElement.textColor = DARK_MODE ? Color.white() : Color.black()
+  rangeElement.textColor = widgetTextColor()
   rangeElement.rightAlignText()
   // batteryInfoStack.addSpacer()
 
@@ -471,6 +474,8 @@ export async function createSmallWidget(config: Config, bl: Bluelink) {
   if (chargingIcon) {
     const chargingElement = batteryPercentStack.addImage(await getTintedIconAsync(chargingIcon))
     chargingElement.imageSize = new Size(25, 25)
+    // the plugged icon is neutral (white) - tint it like the text so it stays visible on a light background
+    if (chargingIcon === 'plugged-widget') chargingElement.tintColor = widgetTextColor()
   }
 
   // batteryPercentStack.addSpacer(5)
@@ -489,7 +494,7 @@ export async function createSmallWidget(config: Config, bl: Bluelink) {
     const chargingSpeedElement = batteryChargingTimeStack.addText(`${chargingKw}`)
     chargingSpeedElement.font = Font.mediumSystemFont(13)
     chargingSpeedElement.textOpacity = 0.9
-    chargingSpeedElement.textColor = DARK_MODE ? Color.white() : Color.black()
+    chargingSpeedElement.textColor = widgetTextColor()
     chargingSpeedElement.leftAlignText()
     batteryChargingTimeStack.addSpacer(3)
 
@@ -497,12 +502,13 @@ export async function createSmallWidget(config: Config, bl: Bluelink) {
       await getTintedIconAsync('charging-complete-widget'),
     )
     chargingTimeIconElement.imageSize = new Size(15, 15)
+    chargingTimeIconElement.tintColor = widgetTextColor()
     batteryChargingTimeStack.addSpacer(3)
 
     const chargingTimeElement = batteryChargingTimeStack.addText(`${chargeComplete}`)
     chargingTimeElement.font = Font.mediumSystemFont(12)
     chargingTimeElement.textOpacity = 0.9
-    chargingTimeElement.textColor = DARK_MODE ? Color.white() : Color.black()
+    chargingTimeElement.textColor = widgetTextColor()
     chargingTimeElement.rightAlignText()
   }
   mainStack.addSpacer()
@@ -518,7 +524,7 @@ export async function createSmallWidget(config: Config, bl: Bluelink) {
   lastSeenElement.lineLimit = 1
   lastSeenElement.font = Font.lightSystemFont(11)
   lastSeenElement.textOpacity = 0.6
-  lastSeenElement.textColor = DARK_MODE ? Color.white() : Color.black()
+  lastSeenElement.textColor = widgetTextColor()
 
   // mainStack.addSpacer()
 

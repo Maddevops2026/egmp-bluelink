@@ -1,5 +1,6 @@
 import { Logger } from './logger'
 import { t, getLocale } from './i18n'
+import { widgetStatusColor } from './theme'
 
 export const APP_LOG_FILE = `${Script.name().replaceAll(' ', '')}-app.log`
 let APP_LOGGER: Logger | undefined = undefined
@@ -161,13 +162,18 @@ export function getChargeCompletionString(
   })
 }
 
+/**
+ * Battery percent text color used by widgets - darker variants on a light background for contrast.
+ * @param batteryPercent - State of charge (0-100)
+ * @returns Green, orange or red depending on the charge level
+ */
 export function getBatteryPercentColor(batteryPercent: number): Color {
   if (batteryPercent >= 40) {
-    return Color.green()
+    return widgetStatusColor('green')
   } else if (batteryPercent >= 20) {
-    return Color.orange()
+    return widgetStatusColor('orange')
   }
-  return Color.red()
+  return widgetStatusColor('red')
 }
 
 export async function loadTintedIcons(): Promise<void> {

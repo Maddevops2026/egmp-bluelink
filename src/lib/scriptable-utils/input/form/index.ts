@@ -19,6 +19,7 @@ import {
   NO_FIELD_SECTION,
 } from './types'
 import { groupFieldsIntoSection } from './utils'
+import { t } from '../../../i18n'
 
 export * from './fieldRows'
 
@@ -90,7 +91,7 @@ export default <CompleteFormState extends FormStateShape>(
   })
 
   const Submit = connect(({ state: { formState } }) => {
-    const { isFormValid, onSubmit, submitButtonText = 'Save' } = getOpts(formState)
+    const { isFormValid, onSubmit, submitButtonText = t('common.save') } = getOpts(formState)
     const isValid = !isFormValid || isFormValid(formState)
     return Button({
       ...presetStyles().flavors.primary,

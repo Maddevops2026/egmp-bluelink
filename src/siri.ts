@@ -9,6 +9,7 @@ import {
 import { Logger } from 'lib/logger'
 import { Bluelink, ClimateRequest, ChargeLimit } from 'lib/bluelink-regions/base'
 import { getChargeCompletionString, sleep } from 'lib/util'
+import { t, getLocale } from 'lib/i18n'
 
 const SIRI_LOG_FILE = 'egmp-bluelink-siri.log'
 
@@ -51,7 +52,17 @@ export async function processSiriRequest(config: Config, bl: Bluelink, shortcutP
       return response
     }
   }
-  return `You asked me ${shortcutParameter} and i dont support that command`
+  return t('siri.unsupported', { request: String(shortcutParameter) })
+}
+
+/**
+ * Name used in Siri responses: the car nickname if set, otherwise "your <model>" in the current language.
+ * @param bl - Bluelink instance (uses the cached status, no API call)
+ * @returns The car reference for a spoken sentence
+ */
+function getCarReference(bl: Bluelink): string {
+  const status = bl.getCachedStatus()
+  return status.car.nickName || t('siri.yourCar', { model: status.car.modelName })
 }
 
 async function getStatus(bl: Bluelink): Promise<string> {
@@ -60,21 +71,25 @@ async function getStatus(bl: Bluelink): Promise<string> {
 
   const carName = status.car.nickName || `${status.car.modelYear}`
 
-  let response = `${carName}'s battery is at ${status.status.soc}% and ${status.status.locked ? 'locked' : 'un-locked'}`
-  if (status.status.climate) response += ', and your climate is currently on'
+  let response = t('siri.status.battery', {
+    car: carName,
+    soc: status.status.soc,
+    lockState: status.status.locked ? t('siri.status.locked') : t('siri.status.unlocked'),
+  })
+  if (status.status.climate) response += t('siri.status.climateOn')
 
   if (status.status.isCharging) {
     const chargeCompleteTime = getChargeCompletionString(lastSeen, status.status.remainingChargeTimeMins, 'long')
-    response += `. Also your car is charging at ${status.status.chargingPower}kw and will be finished charging at ${chargeCompleteTime}`
+    response += t('siri.status.charging', { power: status.status.chargingPower, time: chargeCompleteTime })
   } else if (status.status.isPluggedIn) {
-    response += '. Also your car is currently plugged into a charger.'
+    response += t('siri.status.pluggedIn')
   }
-  const lastSeenShort = lastSeen.toLocaleString(undefined, {
+  const lastSeenShort = lastSeen.toLocaleString(getLocale(), {
     weekday: 'long',
     hour: 'numeric',
     minute: 'numeric',
   })
-  response += `. This was the status from ${carName} on ${lastSeenShort}.`
+  response += t('siri.status.lastSeen', { car: carName, date: lastSeenShort })
   return response
 }
 
@@ -102,151 +117,100 @@ async function getRemoteStatus(bl: Bluelink): Promise<string> {
   bl.getStatus(true, true)
   //wait for getCar command to be completed + another 200ms to ensure the remote status command is sent
   const result = await waitForCommandSent(bl, 200)
-  if (!result)
-    return "I've issued a remote status request but it seems like the command was not sent. Please try again."
+  if (!result) return t('siri.remote.notSent')
   await sleep(200)
-  return "I've issued a remote status request. Ask me for the normal status again in 30 seconds and I will have your answer."
+  return t('siri.remote.sent')
 }
 
 async function warm(bl: Bluelink): Promise<string> {
-  const status = bl.getCachedStatus()
   const config = bl.getConfig()
-  return await blRequest(
-    bl,
-    'climate',
-    `I've issued a request to pre-warm ${status.car.nickName || `your ${status.car.modelName}`}.`,
-    {
-      enable: true,
-      frontDefrost: true,
-      rearDefrost: true,
-      steering: true,
-      temp: bl.getConfig().climateTempWarm,
-      durationMinutes: 15,
-      ...(config.climateSeatLevel !== 'Off' && {
-        seatClimateOption: {
-          driver: ClimateSeatSettingWarm[config.climateSeatLevel],
-          passenger: ClimateSeatSettingWarm[config.climateSeatLevel],
-          rearLeft: ClimateSeatSettingWarm[config.climateSeatLevel],
-          rearRight: ClimateSeatSettingWarm[config.climateSeatLevel],
-        },
-      }),
-    } as ClimateRequest,
-  )
+  return await blRequest(bl, 'climate', t('siri.warm', { car: getCarReference(bl) }), {
+    enable: true,
+    frontDefrost: true,
+    rearDefrost: true,
+    steering: true,
+    temp: bl.getConfig().climateTempWarm,
+    durationMinutes: 15,
+    ...(config.climateSeatLevel !== 'Off' && {
+      seatClimateOption: {
+        driver: ClimateSeatSettingWarm[config.climateSeatLevel],
+        passenger: ClimateSeatSettingWarm[config.climateSeatLevel],
+        rearLeft: ClimateSeatSettingWarm[config.climateSeatLevel],
+        rearRight: ClimateSeatSettingWarm[config.climateSeatLevel],
+      },
+    }),
+  } as ClimateRequest)
 }
 
 async function cool(bl: Bluelink): Promise<string> {
-  const status = bl.getCachedStatus()
   const config = bl.getConfig()
-  return await blRequest(
-    bl,
-    'climate',
-    `I've issued a request to pre-cool ${status.car.nickName || `your ${status.car.modelName}`}.`,
-    {
-      enable: true,
-      frontDefrost: false,
-      rearDefrost: false,
-      steering: false,
-      temp: config.climateTempCold,
-      durationMinutes: 15,
-      ...(config.climateSeatLevel !== 'Off' && {
-        seatClimateOption: {
-          driver: ClimateSeatSettingCool[config.climateSeatLevel],
-          passenger: ClimateSeatSettingCool[config.climateSeatLevel],
-          rearLeft: ClimateSeatSettingCool[config.climateSeatLevel],
-          rearRight: ClimateSeatSettingCool[config.climateSeatLevel],
-        },
-      }),
-    } as ClimateRequest,
-  )
+  return await blRequest(bl, 'climate', t('siri.cool', { car: getCarReference(bl) }), {
+    enable: true,
+    frontDefrost: false,
+    rearDefrost: false,
+    steering: false,
+    temp: config.climateTempCold,
+    durationMinutes: 15,
+    ...(config.climateSeatLevel !== 'Off' && {
+      seatClimateOption: {
+        driver: ClimateSeatSettingCool[config.climateSeatLevel],
+        passenger: ClimateSeatSettingCool[config.climateSeatLevel],
+        rearLeft: ClimateSeatSettingCool[config.climateSeatLevel],
+        rearRight: ClimateSeatSettingCool[config.climateSeatLevel],
+      },
+    }),
+  } as ClimateRequest)
 }
 
 async function climateOff(bl: Bluelink): Promise<string> {
-  const status = bl.getCachedStatus()
   const config = bl.getConfig()
-  return await blRequest(
-    bl,
-    'climate',
-    `I've issued a request to turn off the climate on ${status.car.nickName || `your ${status.car.modelName}`}.`,
-    {
-      enable: false,
-      frontDefrost: false,
-      rearDefrost: false,
-      steering: false,
-      temp: config.climateTempCold,
-      durationMinutes: 15,
-    } as ClimateRequest,
-  )
+  return await blRequest(bl, 'climate', t('siri.climateOff', { car: getCarReference(bl) }), {
+    enable: false,
+    frontDefrost: false,
+    rearDefrost: false,
+    steering: false,
+    temp: config.climateTempCold,
+    durationMinutes: 15,
+  } as ClimateRequest)
 }
 
 async function customClimate(bl: Bluelink, data: CustomClimateConfig): Promise<string> {
-  const status = bl.getCachedStatus()
-  return await blRequest(
-    bl,
-    'climate',
-    `I've issued a request to turn on climate setting ${data.name} on ${status.car.nickName || `your ${status.car.modelName}`}.`,
-    {
-      ...data,
-      enable: true,
-      ...(data.seatClimate &&
-        data.seatClimate !== 'Off' && {
-          seatClimateOption: {
-            driver: ClimateSeatSetting[data.seatClimate],
-            passenger: ['ALL', 'FRONT'].includes(data.seatClimateSettings) ? ClimateSeatSetting[data.seatClimate] : 0,
-            rearLeft: ['ALL'].includes(data.seatClimateSettings) ? ClimateSeatSetting[data.seatClimate] : 0,
-            rearRight: ['ALL'].includes(data.seatClimateSettings) ? ClimateSeatSetting[data.seatClimate] : 0,
-          },
-        }),
-    } as ClimateRequest,
-  )
+  return await blRequest(bl, 'climate', t('siri.customClimate', { name: data.name, car: getCarReference(bl) }), {
+    ...data,
+    enable: true,
+    ...(data.seatClimate &&
+      data.seatClimate !== 'Off' && {
+        seatClimateOption: {
+          driver: ClimateSeatSetting[data.seatClimate],
+          passenger: ['ALL', 'FRONT'].includes(data.seatClimateSettings) ? ClimateSeatSetting[data.seatClimate] : 0,
+          rearLeft: ['ALL'].includes(data.seatClimateSettings) ? ClimateSeatSetting[data.seatClimate] : 0,
+          rearRight: ['ALL'].includes(data.seatClimateSettings) ? ClimateSeatSetting[data.seatClimate] : 0,
+        },
+      }),
+  } as ClimateRequest)
 }
 
 async function lock(bl: Bluelink): Promise<string> {
-  const status = bl.getCachedStatus()
-  return await blRequest(
-    bl,
-    'lock',
-    `I've issued a request to lock ${status.car.nickName || `your ${status.car.modelName}`}.`,
-  )
+  return await blRequest(bl, 'lock', t('siri.lock', { car: getCarReference(bl) }))
 }
 
 async function unlock(bl: Bluelink): Promise<string> {
-  const status = bl.getCachedStatus()
-  return await blRequest(
-    bl,
-    'unlock',
-    `I've issued a request to unlock ${status.car.nickName || `your ${status.car.modelName}`}.`,
-  )
+  return await blRequest(bl, 'unlock', t('siri.unlock', { car: getCarReference(bl) }))
 }
 
 async function startCharge(bl: Bluelink): Promise<string> {
-  const status = bl.getCachedStatus()
-  return await blRequest(
-    bl,
-    'startCharge',
-    `I've issued a request to start charging ${status.car.nickName || `your ${status.car.modelName}`}.`,
-  )
+  return await blRequest(bl, 'startCharge', t('siri.startCharge', { car: getCarReference(bl) }))
 }
 
 async function setChargeLimit(bl: Bluelink, data: ChargeLimitConfig): Promise<string> {
-  const status = bl.getCachedStatus()
-  return await blRequest(
-    bl,
-    'chargeLimit',
-    `I've issued a request to set charge limit ${data.name} for ${status.car.nickName || `your ${status.car.modelName}`}.`,
-    {
-      acPercent: data.acPercent,
-      dcPercent: data.dcPercent,
-    } as ChargeLimit,
-  )
+  return await blRequest(bl, 'chargeLimit', t('siri.chargeLimit', { name: data.name, car: getCarReference(bl) }), {
+    acPercent: data.acPercent,
+    dcPercent: data.dcPercent,
+  } as ChargeLimit)
 }
 
 async function stopCharge(bl: Bluelink): Promise<string> {
-  const status = bl.getCachedStatus()
-  return await blRequest(
-    bl,
-    'stopCharge',
-    `I've issued a request to stop charging ${status.car.nickName || `your ${status.car.modelName}`}.`,
-  )
+  return await blRequest(bl, 'stopCharge', t('siri.stopCharge', { car: getCarReference(bl) }))
 }
 
 async function blRequest(bl: Bluelink, type: string, message: string, payload?: any): Promise<string> {

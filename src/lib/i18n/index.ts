@@ -80,6 +80,16 @@ export function t(key: TranslationKey, params?: Record<string, string | number>)
 }
 
 /**
+ * Translates a key into a specific language, whatever the current preference (English fallback included).
+ * @param language - Language to translate into
+ * @param key - Translation key, as defined in en.ts
+ * @returns The translated string
+ */
+export function tFor(language: Language, key: TranslationKey): string {
+  return translations[language][key] ?? en[key]
+}
+
+/**
  * Translates a key that is built at runtime (ex: a stored config value such as a seat level).
  * Unknown keys return the provided fallback, so stored values are always displayed even without a translation.
  * @param key - Translation key built at runtime

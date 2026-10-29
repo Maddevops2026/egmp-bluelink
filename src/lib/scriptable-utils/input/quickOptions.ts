@@ -1,9 +1,8 @@
 import { ExcludeFalsy, isString, objectFromEntries } from '../common'
 import { Falsy, LabeledValue, MapFn, NoParamFn, Omit_ } from '../types/utilTypes'
 import alert from './alert'
+import { t } from '../../i18n'
 import { AlertOpts, AlertButton } from './types'
-
-const CANCEL_BUTTON_TEXT = 'Cancel'
 
 type SharedOpts<Returns> = Pick<Partial<AlertOpts>, 'title' | 'message' | 'presentAsSheet'> & {
   onOptionSelect?: MapFn<Returns, any>
@@ -23,8 +22,16 @@ type QuickOptions = {
 
 const quickOptions: QuickOptions = async (
   listOptions: (string | LabeledValue<unknown> | Falsy)[],
-  { title = 'Select option', onOptionSelect, onCancel, presentAsSheet = true, ...otherAlertOpts }: SharedOpts<any> = {},
+  {
+    title = t('common.selectOption'),
+    onOptionSelect,
+    onCancel,
+    presentAsSheet = true,
+    ...otherAlertOpts
+  }: SharedOpts<any> = {},
 ): Promise<any> => {
+  // resolved at call time so the label follows the current language
+  const CANCEL_BUTTON_TEXT = t('common.cancel')
   const validListOptions = listOptions.filter(ExcludeFalsy)
   if (validListOptions.length === 0) return null
   const optionButtonEntries = validListOptions.map<[string, AlertButton]>((strOrLV) => [

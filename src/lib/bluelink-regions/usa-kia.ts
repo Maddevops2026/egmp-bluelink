@@ -12,6 +12,7 @@ import {
 import { Config } from '../../config'
 import { isNotEmptyObject } from '../util'
 import { textInput } from '../scriptable-utils/'
+import { t, tOptional } from '../i18n'
 import { returnMockedCarStatus, returnMockedCar } from './mock'
 
 const DEFAULT_API_DOMAIN = 'api.owners.kia.com'
@@ -125,10 +126,13 @@ export class BluelinkUSAKia extends Bluelink {
     }
 
     // prompt user for code
-    const mfaCode = await textInput(`MFA code sent via ${type.toLocaleLowerCase()}.`, {
-      submitText: 'Enter Code',
-      flavor: 'number',
-    })
+    const mfaCode = await textInput(
+      t('mfa.codeSent', { method: tOptional(`mfa.${type.toLocaleLowerCase()}`, type.toLocaleLowerCase()) }),
+      {
+        submitText: t('mfa.enterCode'),
+        flavor: 'number',
+      },
+    )
 
     if (!mfaCode) {
       //  user cancelled most likely

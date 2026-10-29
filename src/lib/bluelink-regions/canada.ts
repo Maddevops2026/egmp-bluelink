@@ -12,6 +12,7 @@ import {
 import { Config } from '../../config'
 import { isNotEmptyObject } from '../util'
 import { textInput } from '../scriptable-utils/'
+import { t } from '../i18n'
 
 const DEFAULT_API_DOMAIN = 'mybluelink.ca'
 const API_DOMAINS: Record<string, string> = {
@@ -204,8 +205,8 @@ export class BluelinkCanada extends Bluelink {
     }
     otpRequest.otpKey = otpKey
 
-    const otpCode = await textInput(`MFA code sent via ${notifyBySms ? 'sms' : 'email'}.`, {
-      submitText: 'Enter Code',
+    const otpCode = await textInput(t('mfa.codeSent', { method: notifyBySms ? t('mfa.sms') : t('mfa.email') }), {
+      submitText: t('mfa.enterCode'),
       flavor: 'number',
     })
     if (!otpCode) {

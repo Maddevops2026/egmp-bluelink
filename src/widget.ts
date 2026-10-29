@@ -11,6 +11,7 @@ import {
 import { Bluelink, Status } from './lib/bluelink-regions/base'
 import { Config } from 'config'
 import { Logger } from './lib/logger'
+import { t, getLocale } from './lib/i18n'
 
 // Widget Config
 const DARK_MODE = true // Device.isUsingDarkAppearance(); // or set manually to (true or false)
@@ -233,7 +234,7 @@ export function createErrorWidget(message: string) {
 
   // Show app icon and title
   const titleStack = mainStack.addStack()
-  const titleElement = titleStack.addText('Error')
+  const titleElement = titleStack.addText(t('common.error'))
   titleElement.textColor = DARK_MODE ? Color.red() : Color.red()
   titleElement.font = Font.boldSystemFont(25)
   titleStack.addSpacer()
@@ -396,7 +397,7 @@ export async function createMediumWidget(config: Config, bl: Bluelink) {
   footerStackLastSeen.addSpacer(3)
 
   const lastSeenElement = footerStackLastSeen.addText(
-    lastSeen.toLocaleString(undefined, dateStringOptions) || 'unknown',
+    lastSeen.toLocaleString(getLocale(), dateStringOptions) || t('common.unknown'),
   )
   lastSeenElement.font = Font.mediumSystemFont(12)
   lastSeenElement.textOpacity = 0.6
@@ -511,7 +512,9 @@ export async function createSmallWidget(config: Config, bl: Bluelink) {
   footerStack.addSpacer() // hack - dynamic spacing doesnt seem to work that well here
 
   // Add last seen indicator - use consistent date format as spacing is hard coded, hence we need to control the length
-  const lastSeenElement = footerStack.addText(lastSeen.toLocaleString(undefined, dateStringOptions) || 'unknown')
+  const lastSeenElement = footerStack.addText(
+    lastSeen.toLocaleString(getLocale(), dateStringOptions) || t('common.unknown'),
+  )
   lastSeenElement.lineLimit = 1
   lastSeenElement.font = Font.lightSystemFont(11)
   lastSeenElement.textOpacity = 0.6

@@ -1,5 +1,6 @@
 import { MapFn, NoParamFn } from '../types/utilTypes'
 import alert from './alert'
+import { t } from '../../i18n'
 import { TextFieldConfigOpts, TextFieldKeyboardFlavor } from './types'
 
 type Opts = {
@@ -14,10 +15,10 @@ type Opts = {
 } & TextFieldConfigOpts
 
 export default async (
-  title = 'Enter text',
+  title = t('common.enterText'),
   {
-    submitText = 'OK',
-    cancelText = 'Cancel',
+    submitText = t('common.ok'),
+    cancelText = t('common.cancel'),
     onSubmit = () => {},
     onCancel = () => {},
     message,

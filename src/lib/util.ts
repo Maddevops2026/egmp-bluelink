@@ -1,4 +1,5 @@
 import { Logger } from './logger'
+import { t, getLocale } from './i18n'
 
 export const APP_LOG_FILE = `${Script.name().replaceAll(' ', '')}-app.log`
 let APP_LOGGER: Logger | undefined = undefined
@@ -146,7 +147,7 @@ export function getChargeCompletionString(
   const date = new Date(dateFrom.getTime())
   date.setMinutes(date.getMinutes() + minutes)
   if (new Date().getDate() !== date.getDate()) {
-    return date.toLocaleString(undefined, {
+    return date.toLocaleString(getLocale(), {
       weekday: dayFormat,
       hour: 'numeric',
       ...(!nextDayNoMinute && {
@@ -154,7 +155,7 @@ export function getChargeCompletionString(
       }),
     })
   }
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString(getLocale(), {
     hour: 'numeric',
     minute: 'numeric',
   })
@@ -305,8 +306,8 @@ export function openLoginWebview(startUrl: string, callbackUrl: string): Promise
       webview.loadHTML(
         `<!DOCTYPE html><html><body style="background-color:#1c1c1e;">
         <center>
-        <h1 style="color: white; font-family: Arial, Helvetica; font-size: xxx-large;">Login Successful</h1>
-        <p style="color: white; font-family: Arial, Helvetica; font-size: xx-large;">This screen should auto-close, if not please close window.</p>
+        <h1 style="color: white; font-family: Arial, Helvetica; font-size: xxx-large;">${t('login.successTitle')}</h1>
+        <p style="color: white; font-family: Arial, Helvetica; font-size: xx-large;">${t('login.successMessage')}</p>
         </center>
         </body></html>`,
       )
@@ -316,7 +317,7 @@ export function openLoginWebview(startUrl: string, callbackUrl: string): Promise
     webview
       .present(false)
       .then(() => {
-        reject(new Error('Could not complete login. Please try again.'))
+        reject(new Error(t('login.incomplete')))
       })
       .catch(reject)
   })

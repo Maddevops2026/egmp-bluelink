@@ -1,6 +1,7 @@
 import { getTable, Div, P, Img, Spacer, quickOptions, OK } from 'lib/scriptable-utils'
 import { GithubRelease, Version } from 'lib/version'
 import { getAppLogger } from './lib/util'
+import { t } from './lib/i18n'
 
 const SCRIPTABLE_DIR = '/var/mobile/Library/Mobile Documents/iCloud~dk~simonbs~Scriptable/Documents'
 const logger = getAppLogger()
@@ -11,7 +12,7 @@ export function doDowngrade(appFile = `${Script.name()}.js`) {
     fm.remove(`${SCRIPTABLE_DIR}/${appFile}`)
     fm.move(`${SCRIPTABLE_DIR}/${appFile}.backup`, `${SCRIPTABLE_DIR}/${appFile}`)
   } else {
-    OK('Downgrade Dailed', { message: `There is no previous version of ${appFile}` })
+    OK(t('about.downgradeFailed'), { message: t('about.noPreviousVersion', { file: appFile }) })
   }
 }
 
@@ -31,7 +32,7 @@ async function doUpgrade(url: string, appFile = `${Script.name()}.js`) {
     }
     fm.write(`${SCRIPTABLE_DIR}/${appFile}`, data)
   } else {
-    OK('Download Error', { message: `Failed to download release: ${req.response.statusCode}` })
+    OK(t('about.downloadError'), { message: t('about.downloadFailed', { code: req.response.statusCode }) })
   }
 }
 
@@ -75,7 +76,7 @@ export async function loadAboutScreen() {
 
 const pageTitle = connect(() => {
   return Div([
-    P('e-GMP Bluelink app', {
+    P(t('about.title'), {
       font: (n) => Font.boldSystemFont(n),
       fontSize: 35,
       align: 'left',
@@ -86,7 +87,7 @@ const pageTitle = connect(() => {
 const appDescription = connect(() => {
   return Div(
     [
-      P('A scriptable app for IOS that allows you to control your Hyundai / Kia electric car using the Bluelink API.', {
+      P(t('about.description'), {
         font: (n) => Font.mediumRoundedSystemFont(n),
         fontSize: 20,
         align: 'left',
@@ -100,7 +101,7 @@ const appDescription = connect(() => {
 
 const author = connect(({ state: { coffeeImage } }) => {
   const divArray = [
-    P('Author: Andy Fase', {
+    P(t('about.author', { name: 'Andy Fase' }), {
       font: (n) => Font.mediumRoundedSystemFont(n),
       fontSize: 20,
       align: 'left',
@@ -114,7 +115,7 @@ const author = connect(({ state: { coffeeImage } }) => {
 
 const currentVersion = connect(({ state: { currentVersion } }) => {
   return Div([
-    P(`Current Version:`, {
+    P(t('about.currentVersion'), {
       font: (n) => Font.mediumRoundedSystemFont(n),
       fontSize: 20,
       align: 'left',
@@ -131,7 +132,7 @@ const latestVersion = connect(({ state: { currentVersion, release } }) => {
   if (!release) return Spacer()
 
   return Div([
-    P(`Latest Version Available:`, {
+    P(t('about.latestVersion'), {
       font: (n) => Font.mediumRoundedSystemFont(n),
       fontSize: 20,
       align: 'left',
@@ -154,7 +155,7 @@ const upgrade = connect(({ state: { currentVersion, release } }) => {
 
   return Div(
     [
-      P(`Click to Auto Install ${release.version}`, {
+      P(t('about.autoInstall', { version: release.version }), {
         font: (n) => Font.mediumRoundedSystemFont(n),
         fontSize: 20,
         color: Color.blue(),
@@ -164,8 +165,12 @@ const upgrade = connect(({ state: { currentVersion, release } }) => {
     {
       onTap: async () => {
         const appFile = `${Script.name()}.js`
-        quickOptions(['Install', 'Cancel'], {
-          title: `Confirm Install - App will update "${appFile}" and auto-close`,
+        const menuOptions = [
+          { label: t('about.install'), value: 'Install' },
+          { label: t('common.cancel'), value: 'Cancel' },
+        ]
+        quickOptions(menuOptions, {
+          title: t('about.confirmInstall', { file: appFile }),
           onOptionSelect: async (opt) => {
             if (opt === 'Install') {
               await doUpgrade(release.url, appFile)
@@ -185,7 +190,7 @@ const upgradeNotes = connect(({ state: { currentVersion, release } }) => {
 
   return Div(
     [
-      P(`Release Details:\n\n ${release.name}:\n\n ${release.notes}`, {
+      P(t('about.releaseDetails', { name: release.name, notes: release.notes }), {
         font: (n) => Font.mediumRoundedSystemFont(n),
         fontSize: 17,
         align: 'left',

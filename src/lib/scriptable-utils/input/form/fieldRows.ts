@@ -19,6 +19,7 @@ import { MultiOptionRow, StandardFieldRow } from './atoms'
 import { CommonFieldOpts, MultiOptionRowValueOpt, ValidFieldValue } from './types'
 import { TextFieldKeyboardFlavor } from '../types'
 import { getErrorMessage, getRowOpts, mapLabel } from './utils'
+import { t } from '../../../i18n'
 
 const confirmClearValue = (onChange: MapFn<undefined, any>) =>
   destructiveConfirm('Clear value?', {
@@ -328,10 +329,10 @@ type DropdownFieldType = {
   <T extends string | number>(opts: DropdownOpts<T>): ValidTableEl
 }
 
-const DROPDOWN_CUSTOM_OPTION_LABEL = `${ICONS.ADD} Custom`
-
 const onDropdownTap = async (opts: DropdownOpts<string | number>) => {
   const { onChange, options, currValue, label, allowCustom } = opts
+  // resolved at call time so the label follows the current language
+  const DROPDOWN_CUSTOM_OPTION_LABEL = `${ICONS.ADD} ${t('common.custom')}`
   const staticOptions =
     // This ensures that any custom values are included.
     [...options, currValue].filter(ExcludeFalsy).map<LabeledValue<string | number>>((value) => {
@@ -347,11 +348,11 @@ const onDropdownTap = async (opts: DropdownOpts<string | number>) => {
     : null
 
   const selectedValue = await quickOptions([...staticOptions, customOption], {
-    title: label ?? 'Select option',
+    title: label ?? t('common.selectOption'),
   })
   if (!(selectedValue && selectedValue !== currValue)) return
   if (selectedValue === DROPDOWN_CUSTOM_OPTION_LABEL) {
-    const customValue = await textInput('Custom response')
+    const customValue = await textInput(t('common.customResponse'))
     if (customValue) onChange(customValue)
     return
   }

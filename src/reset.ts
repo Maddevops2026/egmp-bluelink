@@ -1,4 +1,5 @@
 import { Spacer, getTable, Div, P, destructiveConfirm, textInput } from './lib/scriptable-utils'
+import { t } from './lib/i18n'
 
 const keychain_keys = ['egmp-bluelink-config', 'egmp-bluelink-cache', 'egmp-bluelink-widget']
 
@@ -24,7 +25,7 @@ const keychain_keys = ['egmp-bluelink-config', 'egmp-bluelink-cache', 'egmp-blue
 function reset() {
   return Div(
     [
-      P('Click me to Reset All Settings?', {
+      P(t('reset.prompt'), {
         font: (n) => Font.boldSystemFont(n),
         fontSize: 25,
         align: 'center',
@@ -32,12 +33,12 @@ function reset() {
     ],
     {
       onTap() {
-        destructiveConfirm('Confirm Setting Reset - ALL settings/data will be removed', {
-          confirmButtonTitle: 'Delete all Settings/Data',
+        destructiveConfirm(t('app.confirmReset'), {
+          confirmButtonTitle: t('app.confirmResetButton'),
           onConfirm: () => {
-            textInput('Confirm script name to reset', {
+            textInput(t('reset.confirmScriptName'), {
               initValue: 'egmp-bluelink',
-              submitText: 'Reset',
+              submitText: t('reset.reset'),
               onSubmit: (name) => {
                 if (name) {
                   name = name.replaceAll(' ', '')

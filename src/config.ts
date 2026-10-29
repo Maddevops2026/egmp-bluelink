@@ -1,9 +1,46 @@
 import { Bluelink } from 'lib/bluelink-regions/base'
 import { form, confirm, quickOptions, destructiveConfirm } from './lib/scriptable-utils'
+import { t, tFor, tOptional, TranslationKey, SUPPORTED_LANGUAGES } from './lib/i18n'
 
 const KEYCHAIN_BLUELINK_CONFIG_KEY = 'egmp-bluelink-config'
 
 export const STANDARD_CLIMATE_OPTIONS = ['Warm', 'Cool', 'Off', 'Cancel']
+
+// Translation keys of the standard climate options - the values above stay in English as they drive the logic
+const STANDARD_CLIMATE_LABEL_KEYS: Record<string, TranslationKey> = {
+  Warm: 'app.climate.warm',
+  Cool: 'app.climate.cool',
+  Off: 'app.climate.off',
+  Cancel: 'common.cancel',
+}
+
+/**
+ * Display label of a climate option. Standard options are translated, custom climate names are shown as typed.
+ * @param name - Standard climate option or custom climate name
+ * @returns The label to display
+ */
+export function getClimateOptionLabel(name: string): string {
+  const key = STANDARD_CLIMATE_LABEL_KEYS[name]
+  return key ? t(key) : name
+}
+
+/**
+ * @returns The standard climate labels in every supported language - custom climate names must not collide with them
+ */
+function getAllStandardClimateLabels(): string[] {
+  return Object.values(STANDARD_CLIMATE_LABEL_KEYS).flatMap((key) =>
+    SUPPORTED_LANGUAGES.map((language) => tFor(language, key)),
+  )
+}
+
+/**
+ * Converts plain names (user defined, never translated) into quickOptions labeled values.
+ * @param names - Names to display as typed
+ * @returns Labeled values where label and value are the name
+ */
+function toLabeledValues(names: string[]): { label: string; value: string }[] {
+  return names.map((name) => ({ label: name, value: name }))
+}
 
 export interface Auth {
   username: string
@@ -226,8 +263,8 @@ function configValid(config: Config): boolean {
 
 export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
   return await form<FlattenedConfig>({
-    title: 'Bluelink Configuration settings',
-    subtitle: 'Saved within IOS keychain and never exposed beyond your device(s)',
+    title: t('config.title'),
+    subtitle: t('config.subtitle'),
     onSubmit: ({
       username,
       password,
@@ -291,8 +328,8 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
         }
       }
       if (state.allowWidgetRemoteRefresh && !previousState.allowWidgetRemoteRefresh) {
-        confirm('Enabling background remote refresh may impact your 12v battery ', {
-          confirmButtonTitle: 'I understand',
+        confirm(t('config.remoteRefreshWarning'), {
+          confirmButtonTitle: t('config.iUnderstand'),
           includeCancel: false,
         })
       }
@@ -307,122 +344,125 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
       if (climateTempWarm.toString().includes('.') && climateTempWarm % 1 !== 0.5) return false
       return true
     },
-    submitButtonText: 'Save',
+    submitButtonText: t('common.save'),
     fields: {
       region: {
         type: 'dropdown',
-        label: 'Choose your Bluelink region',
+        label: t('config.region'),
         options: SUPPORTED_REGIONS,
         allowCustom: false,
         isRequired: true,
       },
       manufacturer: {
         type: 'dropdown',
-        label: 'Choose your Car Manufacturer',
+        label: t('config.manufacturer'),
         options: SUPPORTED_MANUFACTURERS,
         allowCustom: false,
         isRequired: true,
       },
       username: {
         type: 'textInput',
-        label: 'Bluelink Username',
+        label: t('config.username'),
         isRequired: true,
       },
       password: {
         type: 'textInput',
-        label: 'Bluelink Password',
+        label: t('config.password'),
         isRequired: true,
         secure: true,
       },
       pin: {
         type: 'textInput',
-        label: 'Bluelink PIN',
+        label: t('config.pin'),
         isRequired: true,
         secure: true,
         flavor: 'number',
       },
       vin: {
         type: 'textInput',
-        label: 'Optional VIN of car',
+        label: t('config.vin'),
         isRequired: false,
       },
       tempType: {
         type: 'dropdown',
-        label: 'Choose your preferred temperature scale',
+        label: t('config.tempType'),
         options: ['C', 'F'],
         allowCustom: false,
         isRequired: true,
       },
       distanceUnit: {
         type: 'dropdown',
-        label: 'Choose your preferred distance unit',
+        label: t('config.distanceUnit'),
         options: ['km', 'mi'],
         allowCustom: false,
         isRequired: true,
       },
       mfaPreference: {
         type: 'dropdown',
-        label: 'Choose your preferred MFA method for login',
+        label: t('config.mfaPreference'),
         options: ['sms', 'email'],
+        mapDisplayValue: (value) => tOptional(`config.option.${value}`, value),
         allowCustom: false,
         isRequired: true,
       },
       climateTempWarm: {
         type: 'numberValue',
-        label: 'Climate temp when pre-heating (whole number or .5)',
+        label: t('config.climateTempWarm'),
         isRequired: true,
       },
       climateTempCold: {
         type: 'numberValue',
-        label: 'Climate temp when pre-cooling (whole number or .5)',
+        label: t('config.climateTempCold'),
         isRequired: true,
       },
       climateSeatLevel: {
         type: 'dropdown',
-        label: 'Seat Climate Level',
+        label: t('config.seatClimateLevel'),
         isRequired: true,
         options: Object.keys(ClimateSeatSettingCool),
+        mapDisplayValue: (value) => tOptional(`config.seat.${value}`, value),
       },
       carColor: {
         type: 'dropdown',
-        label: 'Car Color (Will default to white if not available)',
+        label: t('config.carColor'),
         options: CAR_COLORS,
+        mapDisplayValue: (value) => tOptional(`config.color.${value}`, value),
         allowCustom: false,
         isRequired: true,
       },
       allowWidgetRemoteRefresh: {
         type: 'checkbox',
-        label: 'Enable widget remote refresh',
+        label: t('config.widgetRemoteRefresh'),
         isRequired: false,
       },
       debugLogging: {
         type: 'checkbox',
-        label: 'Enable debug logging',
+        label: t('config.debugLogging'),
         isRequired: false,
       },
       promptForUpdate: {
         type: 'checkbox',
-        label: 'Enable prompting for app updates',
+        label: t('config.promptForUpdate'),
         isRequired: false,
       },
       widgetConfig: {
         type: 'clickable',
-        label: 'Optional Advanced Widget Settings',
+        label: t('config.widgetSettings'),
         customIcon: 'gear',
         faded: true,
         onClickFunction: loadWidgetConfigScreen,
       },
       chargeLimits: {
         type: 'clickable',
-        label: 'Charge Limit Profiles',
+        label: t('config.chargeLimitProfiles'),
         // charge_limit icon IOS 16 and above
         customIcon: parseFloat(Device.systemVersion()) >= 16 ? 'charge_limit' : 'charge_limit2',
         faded: true,
         onClickFunction: () => {
           const config = getConfig()
           const chargeLimitNames = Object.values(config.chargeLimits).map((x) => x.name)
-          quickOptions(['New'].concat(chargeLimitNames), {
-            title: 'Create New Custom Climate or Edit Existing',
+          quickOptions([{ label: t('common.new'), value: 'New' }].concat(toLabeledValues(chargeLimitNames)), {
+            title: t('config.createOrEdit'),
             onOptionSelect: (opt) => {
               loadChargeLimitConfig(
                 opt !== 'New' ? Object.values(config.chargeLimits).filter((x) => x.name === opt)[0] : undefined,
@@ -433,14 +473,14 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
       },
       customClimates: {
         type: 'clickable',
-        label: 'Optional Custom Climates',
+        label: t('config.customClimates'),
         customIcon: 'gear',
         faded: true,
         onClickFunction: () => {
           const config = getConfig()
           const customClimateNames = Object.values(config.customClimates).map((x) => x.name)
-          quickOptions(['New'].concat(customClimateNames), {
-            title: 'Create New Custom Climate or Edit Existing',
+          quickOptions([{ label: t('common.new'), value: 'New' }].concat(toLabeledValues(customClimateNames)), {
+            title: t('config.createOrEdit'),
             onOptionSelect: (opt) => {
               loadCustomClimateConfig(
                 opt !== 'New' ? Object.values(config.customClimates).filter((x) => x.name === opt)[0] : undefined,
@@ -451,12 +491,12 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
       },
       hideDefaultClimates: {
         type: 'checkbox',
-        label: 'Hide default climate options',
+        label: t('config.hideDefaultClimates'),
         isRequired: false,
       },
       multiCar: {
         type: 'checkbox',
-        label: 'Enable Multi Car Support',
+        label: t('config.multiCar'),
         isRequired: false,
       },
     },
@@ -465,8 +505,8 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
 
 export async function loadWidgetConfigScreen() {
   return await form<WidgetConfig>({
-    title: 'Widget Poll Periods',
-    subtitle: 'All periods are measured in hours',
+    title: t('config.widget.title'),
+    subtitle: t('config.widget.subtitle'),
     onSubmit: ({
       standardPollPeriod,
       remotePollPeriod,
@@ -510,36 +550,36 @@ export async function loadWidgetConfigScreen() {
       }
       return true
     },
-    submitButtonText: 'Save',
+    submitButtonText: t('common.save'),
     fields: {
       standardPollPeriod: {
         type: 'numberValue',
-        label: 'API Poll Period',
+        label: t('config.widget.standardPollPeriod'),
         isRequired: true,
       },
       remotePollPeriod: {
         type: 'numberValue',
-        label: 'Remote Car Poll Period',
+        label: t('config.widget.remotePollPeriod'),
         isRequired: true,
       },
       chargingRemotePollPeriod: {
         type: 'numberValue',
-        label: 'Remote Car Charging Poll Period',
+        label: t('config.widget.chargingRemotePollPeriod'),
         isRequired: true,
       },
       nightStandardPollPeriod: {
         type: 'numberValue',
-        label: 'Night API Poll Period',
+        label: t('config.widget.nightStandardPollPeriod'),
         isRequired: true,
       },
       nightRemotePollPeriod: {
         type: 'numberValue',
-        label: 'Night Remote Car Poll Period',
+        label: t('config.widget.nightRemotePollPeriod'),
         isRequired: true,
       },
       nightChargingRemotePollPeriod: {
         type: 'numberValue',
-        label: 'Night Remote Car Charging Poll Period',
+        label: t('config.widget.nightChargingRemotePollPeriod'),
         isRequired: true,
       },
     },
@@ -563,8 +603,8 @@ export async function loadCustomClimateConfig(climateConfig: CustomClimateConfig
   else climateConfig = { ...defaultClimateConfig, ...climateConfig } // merge with default config
 
   return await form<CustomClimateConfig & { delete: boolean }>({
-    title: 'Custom Climate Configuration',
-    subtitle: previousName ? `Editing configuration: ${previousName}` : 'Create new configuration',
+    title: t('config.climate.title'),
+    subtitle: previousName ? t('config.editing', { name: previousName }) : t('config.createNew'),
     onSubmit: ({
       name,
       tempType,
@@ -613,8 +653,9 @@ export async function loadCustomClimateConfig(climateConfig: CustomClimateConfig
       if (temp.toString().includes('.') && temp % 1 !== 0.5) return false
       if (temp.toString().includes('.') && temp % 1 !== 0.5) return false
 
-      // check for name collision on our default options
+      // check for name collision on our default options (including their translated labels)
       if (STANDARD_CLIMATE_OPTIONS.includes(name)) return false
+      if (getAllStandardClimateLabels().includes(name)) return false
 
       // check for name collision on other custom options
       const config = getConfig()
@@ -623,66 +664,68 @@ export async function loadCustomClimateConfig(climateConfig: CustomClimateConfig
       if (customClimateNames.includes(name)) return false
       return true
     },
-    submitButtonText: 'Save',
+    submitButtonText: t('common.save'),
     fields: {
       name: {
         type: 'textInput',
-        label: 'Name',
+        label: t('config.name'),
         isRequired: true,
       },
       tempType: {
         type: 'dropdown',
-        label: 'Choose your preferred temperature scale',
+        label: t('config.tempType'),
         options: ['C', 'F'],
         allowCustom: false,
         isRequired: true,
       },
       temp: {
         type: 'numberValue',
-        label: 'Desired climate temp (whole number or .5)',
+        label: t('config.climate.temp'),
         isRequired: true,
       },
       frontDefrost: {
         type: 'checkbox',
-        label: 'Enable front defrost?',
+        label: t('config.climate.frontDefrost'),
         isRequired: false,
       },
       rearDefrost: {
         type: 'checkbox',
-        label: 'Enable rear/side defrost?',
+        label: t('config.climate.rearDefrost'),
         isRequired: false,
       },
       steering: {
         type: 'checkbox',
-        label: 'Enable heated steering?',
+        label: t('config.climate.steering'),
         isRequired: false,
       },
       durationMinutes: {
         type: 'numberValue',
-        label: 'Number of Minutes to run climate',
+        label: t('config.climate.duration'),
         isRequired: true,
       },
       seatClimate: {
         type: 'dropdown',
-        label: 'Seat Climate Level',
+        label: t('config.seatClimateLevel'),
         isRequired: true,
         options: Object.keys(ClimateSeatSetting),
+        mapDisplayValue: (value) => tOptional(`config.seat.${value}`, value),
       },
       seatClimateSettings: {
         type: 'dropdown',
-        label: 'Seat Climate "Seat Selection"',
+        label: t('config.climate.seatSelection'),
         isRequired: true,
         options: ['DRIVER', 'FRONT', 'ALL'],
+        mapDisplayValue: (value) => tOptional(`config.seats.${value}`, value),
       },
       delete: {
         type: 'clickable',
-        label: 'Delete Climate Configuration',
+        label: t('config.climate.delete'),
         customIcon: 'delete',
         faded: true,
         dismissOnTap: true,
         onClickFunction: () => {
           if (!previousName) return
-          destructiveConfirm(`Delete Climate Configuration ${previousName}?`, {
+          destructiveConfirm(t('config.climate.confirmDelete', { name: previousName }), {
             onConfirm: () => {
               const config = getConfig()
               const customClimateNames = Object.values(config.customClimates).map((x) => x.name)
@@ -708,8 +751,8 @@ export async function loadChargeLimitConfig(chargeLimit: ChargeLimitConfig | und
   }
 
   return await form<ChargeLimitConfig & { delete: boolean }>({
-    title: 'Charge Limit Configuration',
-    subtitle: previousName ? `Editing configuration: ${previousName}` : 'Create new configuration',
+    title: t('config.chargeLimit.title'),
+    subtitle: previousName ? t('config.editing', { name: previousName }) : t('config.createNew'),
     onSubmit: ({ name, acPercent, dcPercent }) => {
       const config = getConfig()
       const newConfig = {
@@ -739,32 +782,32 @@ export async function loadChargeLimitConfig(chargeLimit: ChargeLimitConfig | und
       if (chargeLimitNames.includes(name)) return false
       return true
     },
-    submitButtonText: 'Save',
+    submitButtonText: t('common.save'),
     fields: {
       name: {
         type: 'textInput',
-        label: 'Name',
+        label: t('config.name'),
         isRequired: true,
       },
       acPercent: {
         type: 'numberValue',
-        label: 'Desired AC (Slow) charge limit (0-100 in 10% increments)',
+        label: t('config.chargeLimit.ac'),
         isRequired: true,
       },
       dcPercent: {
         type: 'numberValue',
-        label: 'Desired DC (Fast) charge limit (0-100 in 10% increments)',
+        label: t('config.chargeLimit.dc'),
         isRequired: true,
       },
       delete: {
         type: 'clickable',
-        label: 'Delete Charge Limit Configuration',
+        label: t('config.chargeLimit.delete'),
         customIcon: 'delete',
         faded: true,
         dismissOnTap: true,
         onClickFunction: () => {
           if (!previousName) return
-          destructiveConfirm(`Delete Charge Limit ${previousName}?`, {
+          destructiveConfirm(t('config.chargeLimit.confirmDelete', { name: previousName }), {
             onConfirm: () => {
               const config = getConfig()
               const chargeLimitNames = Object.values(config.chargeLimits).map((x) => x.name)

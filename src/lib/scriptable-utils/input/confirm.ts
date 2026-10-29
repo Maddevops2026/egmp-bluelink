@@ -1,9 +1,8 @@
 import { NoParamFn } from '../types/utilTypes'
 import alert from './alert'
+import { t } from '../../i18n'
 
 const DEFAULT_CONFIRM_DIALOG_TITLE = 'Confirm action?'
-const DEFAULT_CONFIRM_BUTTON_TEXT = 'OK'
-const DEFAULT_CANCEL_BUTTON_TEXT = 'Cancel'
 
 const dontShowAgainMap: Record<string, boolean> = {}
 const setDontShowAgain = (key: string, val: boolean) => (dontShowAgainMap[key] = val)
@@ -25,8 +24,8 @@ export const confirm = async (
   title = DEFAULT_CONFIRM_DIALOG_TITLE,
   {
     message,
-    confirmButtonTitle = DEFAULT_CONFIRM_BUTTON_TEXT,
-    cancelButtonTitle = DEFAULT_CANCEL_BUTTON_TEXT,
+    confirmButtonTitle = t('common.ok'),
+    cancelButtonTitle = t('common.cancel'),
     includeCancel = true,
     presentAsSheet = true,
     isSubmitRed = false,
@@ -41,7 +40,7 @@ export const confirm = async (
     return true
   }
 
-  const DONT_SHOW_AGAIN_LABEL = `${confirmButtonTitle} (stop asking)`
+  const DONT_SHOW_AGAIN_LABEL = t('common.stopAsking', { label: confirmButtonTitle })
   const { tappedButtonText } = await alert({
     title,
     message,
@@ -84,7 +83,7 @@ type DestructiveConfirmOpts = Pick<
 
 export const destructiveConfirm = (
   title: string,
-  { confirmButtonTitle = 'Delete', ...restOpts }: DestructiveConfirmOpts = {},
+  { confirmButtonTitle = t('common.delete'), ...restOpts }: DestructiveConfirmOpts = {},
 ) => confirm(title, { isSubmitRed: true, confirmButtonTitle, ...restOpts })
 
 //

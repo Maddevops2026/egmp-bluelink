@@ -14,6 +14,7 @@ import { getAppLogger } from './lib/util'
 import { processSiriRequest } from 'siri'
 import { getConfig, loadConfigScreen, configExists, setConfig } from 'config'
 import { confirm, quickOptions } from './lib/scriptable-utils'
+import { t } from './lib/i18n'
 ;(async () => {
   // load config on first run if not configured
   if (!configExists() && (config.runsWithSiri || config.runsInWidget)) return
@@ -32,11 +33,17 @@ import { confirm, quickOptions } from './lib/scriptable-utils'
     bl = await initRegionalBluelink(blConfig, config.runsWithSiri || config.runsInWidget ? true : false)
   } catch (e) {
     const error = e instanceof Error ? e.message : e
-    const errorMessage = `Error Initalizing Bluelink: ${error}`
+    const errorMessage = t('index.initError', { error: String(error) })
     const errorMessageShort = errorMessage.replace(/\{.*\}/, '')
     logger.log(errorMessage)
     if (!config.runsWithSiri && !config.runsInWidget) {
-      await quickOptions(['Ok', 'Settings', 'Share Debug Logs'], {
+      // labels are translated, values stay in English so the logic below is unchanged
+      const menuOptions = [
+        { label: t('common.ok'), value: 'Ok' },
+        { label: t('index.settings'), value: 'Settings' },
+        { label: t('index.shareDebugLogs'), value: 'Share Debug Logs' },
+      ]
+      await quickOptions(menuOptions, {
         title: errorMessageShort,
         onOptionSelect: async (opt) => {
           if (opt === 'Ok') return
@@ -89,7 +96,7 @@ import { confirm, quickOptions } from './lib/scriptable-utils'
         await quickOptions(
           carOptionsNames.map((car) => car.name),
           {
-            title: 'Multiple cars found, choose your EV',
+            title: t('index.multipleCars'),
             onOptionSelect: (opt) => {
               const selectedCar = carOptionsNames.find((car) => car.name === opt)
               if (selectedCar) {
@@ -100,8 +107,8 @@ import { confirm, quickOptions } from './lib/scriptable-utils'
           },
         )
       } else {
-        await confirm('Login Failed - please re-check your credentials', {
-          confirmButtonTitle: 'Ok',
+        await confirm(t('index.loginFailed'), {
+          confirmButtonTitle: t('common.ok'),
           includeCancel: false,
         })
         await loadConfigScreen()
@@ -111,8 +118,8 @@ import { confirm, quickOptions } from './lib/scriptable-utils'
 
     if (!bl) {
       logger.log('Bluelink instance is undefined')
-      await confirm('Something went wrong initalizing Bluelink - try again later', {
-        confirmButtonTitle: 'Ok',
+      await confirm(t('index.initFailed'), {
+        confirmButtonTitle: t('common.ok'),
         includeCancel: false,
       })
       return

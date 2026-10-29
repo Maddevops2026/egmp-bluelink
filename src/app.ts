@@ -1,4 +1,4 @@
-import { Config, getConfig, STANDARD_CLIMATE_OPTIONS } from 'config'
+import { Config, getConfig, STANDARD_CLIMATE_OPTIONS, getClimateOptionLabel } from 'config'
 import { Bluelink, Status, ClimateRequest, ChargeLimit } from './lib/bluelink-regions/base'
 import { getTable, Div, P, Img, quickOptions, DivChild, Spacer, destructiveConfirm } from 'lib/scriptable-utils'
 import {
@@ -25,6 +25,7 @@ import {
   getChargeCompletionString,
   getChargingPowerString,
 } from 'lib/util'
+import { t, getLocale } from 'lib/i18n'
 
 interface updatingActions {
   status?: {
@@ -98,8 +99,14 @@ export async function createApp(config: Config, bl: Bluelink) {
     const version = new Version('andyfase', 'egmp-bluelink-scriptable')
     version.promptForUpdate().then((updateRequired: boolean) => {
       if (updateRequired) {
-        quickOptions(['See Details', 'Cancel', 'Never Ask Again'], {
-          title: 'Update Available',
+        // labels are translated, values stay in English so the logic below is unchanged
+        const menuOptions = [
+          { label: t('app.seeDetails'), value: 'See Details' },
+          { label: t('common.cancel'), value: 'Cancel' },
+          { label: t('app.neverAskAgain'), value: 'Never Ask Again' },
+        ]
+        quickOptions(menuOptions, {
+          title: t('app.updateAvailable'),
           onOptionSelect: (opt) => {
             if (opt === 'See Details') {
               loadAboutScreen()
@@ -165,7 +172,7 @@ const settings = (bl: Bluelink) => {
   return Div(
     [
       Img(getTintedIcon('settings'), { align: 'left' }),
-      P('Settings', {
+      P(t('app.settings'), {
         font: (n) => Font.boldSystemFont(n),
         fontSize: 20,
         align: 'left',
@@ -177,8 +184,14 @@ const settings = (bl: Bluelink) => {
         loadConfigScreen(bl)
       },
       onTripleTap() {
-        quickOptions(['Share Debug Logs', 'Reset All Settings', 'Downgrade to Previous Version', 'Cancel'], {
-          title: 'Choose Debug Option:',
+        const menuOptions = [
+          { label: t('index.shareDebugLogs'), value: 'Share Debug Logs' },
+          { label: t('app.resetAllSettings'), value: 'Reset All Settings' },
+          { label: t('app.downgrade'), value: 'Downgrade to Previous Version' },
+          { label: t('common.cancel'), value: 'Cancel' },
+        ]
+        quickOptions(menuOptions, {
+          title: t('app.debugTitle'),
           onOptionSelect: (opt) => {
             if (opt === 'Cancel') return
             switch (opt) {
@@ -197,8 +210,8 @@ const settings = (bl: Bluelink) => {
                 break
               }
               case 'Reset All Settings': {
-                destructiveConfirm('Confirm Setting Reset - ALL settings/data will be removed', {
-                  confirmButtonTitle: 'Delete all Settings/Data',
+                destructiveConfirm(t('app.confirmReset'), {
+                  confirmButtonTitle: t('app.confirmResetButton'),
                   onConfirm: () => {
                     bl.deleteCache()
                     deleteConfig()
@@ -210,8 +223,8 @@ const settings = (bl: Bluelink) => {
                 break
               }
               case 'Downgrade to Previous Version': {
-                destructiveConfirm('Confirm downgrade to saved older app version?', {
-                  confirmButtonTitle: 'Yes, downgrade',
+                destructiveConfirm(t('app.confirmDowngrade'), {
+                  confirmButtonTitle: t('app.confirmDowngradeButton'),
                   onConfirm: () => {
                     doDowngrade()
                     // @ts-ignore - undocumented api
@@ -274,7 +287,7 @@ const pageIcons = connect(
   ) => {
     const lastSeen = new Date(lastUpdated)
     const batteryIcon = isCharging ? 'charging' : 'not-charging'
-    const batteryText = 'Not Charging'
+    const batteryText = t('app.notCharging')
     const chargingPowerText = getChargingPowerString(chargingPower)
     let chargingPowerTextRowPercentage = '25%'
 
@@ -299,13 +312,13 @@ const pageIcons = connect(
       chargingRow.push(P(batteryText, { align: 'left', width: '70%' }))
     }
 
-    const conditioningText = isClimateOn ? 'Climate On' : 'Climate Off'
+    const conditioningText = isClimateOn ? t('app.climateOn') : t('app.climateOff')
     const conditioningIcon = isClimateOn ? 'climate-on' : 'climate-off'
 
-    const lockedText = locked ? 'Car Locked' : 'Car Unlocked'
+    const lockedText = locked ? t('app.carLocked') : t('app.carUnlocked')
     const lockedIcon = locked ? 'locked' : 'unlocked'
 
-    const twelveSocText = twelveSoc > 0 ? `12v battery at ${twelveSoc}%` : '12v battery status unknown'
+    const twelveSocText = twelveSoc > 0 ? t('app.twelveVolt', { percent: twelveSoc }) : t('app.twelveVoltUnknown')
 
     // find charge limit name based on current values
     let chargeLimitName = undefined
@@ -319,9 +332,9 @@ const pageIcons = connect(
     const chargeLimitPercentText = chargeLimit ? `${chargeLimit.acPercent}% / ${chargeLimit.dcPercent}%` : undefined
     const chargeLimitText = chargeLimitPercentText
       ? chargeLimitName
-        ? `${chargeLimitName} Charge Limit`
-        : `Charge Limit: ${chargeLimitPercentText}`
-      : 'Set Charge Limit'
+        ? t('app.chargeLimitNamed', { name: chargeLimitName })
+        : t('app.chargeLimitValues', { limits: chargeLimitPercentText })
+      : t('app.setChargeLimit')
 
     return Div([
       Div(
@@ -339,8 +352,13 @@ const pageIcons = connect(
             if (isUpdating) {
               return
             }
-            quickOptions(['Charge', 'Stop Charging', 'Cancel'], {
-              title: 'Confirm charge action',
+            const menuOptions = [
+              { label: t('app.charge.start'), value: 'Charge' },
+              { label: t('app.charge.stop'), value: 'Stop Charging' },
+              { label: t('common.cancel'), value: 'Cancel' },
+            ]
+            quickOptions(menuOptions, {
+              title: t('app.charge.title'),
               onOptionSelect: (opt) => {
                 if (opt === 'Cancel') return
                 doAsyncUpdate({
@@ -348,9 +366,9 @@ const pageIcons = connect(
                   bl: bl,
                   actions: updatingActions,
                   actionKey: 'charge',
-                  updatingText: opt === 'Charge' ? 'Starting charging ...' : 'Stopping charging ...',
-                  successText: opt === 'Charge' ? 'Car charging started!' : 'Car charging stopped!',
-                  failureText: `Failed to ${opt === 'Charge' ? 'start charging' : 'stop charging'} car!!!`,
+                  updatingText: opt === 'Charge' ? t('app.charge.starting') : t('app.charge.stopping'),
+                  successText: opt === 'Charge' ? t('app.charge.started') : t('app.charge.stopped'),
+                  failureText: opt === 'Charge' ? t('app.charge.startFailed') : t('app.charge.stopFailed'),
                   successCallback: (data) => {
                     updateStatus({
                       ...bl.getCachedStatus(),
@@ -387,95 +405,95 @@ const pageIcons = connect(
             }
             const config = getConfig() // always re-read in case config has been mutated by config screens, and app page is not refreshed
             const customClimates = Object.values(config.customClimates).map((x) => x.name)
-            quickOptions(
+            const climateOptions = (
               config.hideDefaultClimates && customClimates.length > 0
                 ? customClimates
-                : customClimates.concat(STANDARD_CLIMATE_OPTIONS),
-              {
-                title: 'Confirm climate action',
-                onOptionSelect: (opt) => {
-                  if (opt === 'Cancel') return
-                  let payload = undefined
-                  if (!STANDARD_CLIMATE_OPTIONS.includes(opt)) {
-                    payload = Object.values(config.customClimates).filter((x) => x.name === opt)[0]
-                  }
-                  doAsyncUpdate({
-                    command: 'climate',
-                    bl: bl,
-                    payload: payload
-                      ? ({
-                          ...payload,
-                          enable: true,
-                          ...(payload.seatClimate &&
-                            payload.seatClimate !== 'Off' && {
-                              seatClimateOption: {
-                                driver: ClimateSeatSetting[payload.seatClimate],
-                                passenger: ['ALL', 'FRONT'].includes(payload.seatClimateSettings)
-                                  ? ClimateSeatSetting[payload.seatClimate]
-                                  : 0,
-                                rearLeft: ['ALL'].includes(payload.seatClimateSettings)
-                                  ? ClimateSeatSetting[payload.seatClimate]
-                                  : 0,
-                                rearRight: ['ALL'].includes(payload.seatClimateSettings)
-                                  ? ClimateSeatSetting[payload.seatClimate]
-                                  : 0,
-                              },
-                            }),
-                        } as ClimateRequest)
-                      : ({
-                          enable: opt !== 'Off' ? true : false,
-                          frontDefrost: opt === 'Warm' ? true : false,
-                          rearDefrost: opt === 'Warm' ? true : false,
-                          steering: opt === 'Warm' ? true : false,
-                          temp: opt === 'Warm' ? config.climateTempWarm : config.climateTempCold,
-                          durationMinutes: 15,
-                          ...(config.climateSeatLevel !== 'Off' && {
-                            seatClimateOption:
-                              opt === 'Warm'
-                                ? {
-                                    driver: ClimateSeatSettingWarm[config.climateSeatLevel],
-                                    passenger: ClimateSeatSettingWarm[config.climateSeatLevel],
-                                    rearLeft: 0,
-                                    rearRight: 0,
-                                  }
-                                : {
-                                    driver: ClimateSeatSettingCool[config.climateSeatLevel],
-                                    passenger: ClimateSeatSettingCool[config.climateSeatLevel],
-                                    rearLeft: 0,
-                                    rearRight: 0,
-                                  },
+                : customClimates.concat(STANDARD_CLIMATE_OPTIONS)
+            ).map((name) => ({ label: getClimateOptionLabel(name), value: name }))
+            quickOptions(climateOptions, {
+              title: t('app.climate.title'),
+              onOptionSelect: (opt) => {
+                if (opt === 'Cancel') return
+                let payload = undefined
+                if (!STANDARD_CLIMATE_OPTIONS.includes(opt)) {
+                  payload = Object.values(config.customClimates).filter((x) => x.name === opt)[0]
+                }
+                doAsyncUpdate({
+                  command: 'climate',
+                  bl: bl,
+                  payload: payload
+                    ? ({
+                        ...payload,
+                        enable: true,
+                        ...(payload.seatClimate &&
+                          payload.seatClimate !== 'Off' && {
+                            seatClimateOption: {
+                              driver: ClimateSeatSetting[payload.seatClimate],
+                              passenger: ['ALL', 'FRONT'].includes(payload.seatClimateSettings)
+                                ? ClimateSeatSetting[payload.seatClimate]
+                                : 0,
+                              rearLeft: ['ALL'].includes(payload.seatClimateSettings)
+                                ? ClimateSeatSetting[payload.seatClimate]
+                                : 0,
+                              rearRight: ['ALL'].includes(payload.seatClimateSettings)
+                                ? ClimateSeatSetting[payload.seatClimate]
+                                : 0,
+                            },
                           }),
-                        } as ClimateRequest),
-                    actions: updatingActions,
-                    actionKey: 'climate',
-                    updatingText: payload
-                      ? `Starting custom climate ...`
-                      : opt === 'Warm'
-                        ? 'Starting pre-heat ...'
-                        : opt === 'Cool'
-                          ? 'Starting cool ...'
-                          : 'Stopping climate ...',
-                    successText: payload
-                      ? `Custom climate Started!`
-                      : opt === 'Warm'
-                        ? 'Climate heating!'
-                        : opt === 'Cool'
-                          ? 'Climate cooling!'
-                          : 'Climate stopped!',
-                    failureText: `Failed to ${opt === 'Off' ? 'Stop' : 'Start'} climate!!!`,
-                    successCallback: (data) => {
-                      updateStatus({
-                        ...bl.getCachedStatus(),
-                        status: {
-                          ...data,
-                          isClimateOn: opt !== 'Off' ? true : false,
-                        },
-                      } as Status)
-                    },
-                  })
-                },
+                      } as ClimateRequest)
+                    : ({
+                        enable: opt !== 'Off' ? true : false,
+                        frontDefrost: opt === 'Warm' ? true : false,
+                        rearDefrost: opt === 'Warm' ? true : false,
+                        steering: opt === 'Warm' ? true : false,
+                        temp: opt === 'Warm' ? config.climateTempWarm : config.climateTempCold,
+                        durationMinutes: 15,
+                        ...(config.climateSeatLevel !== 'Off' && {
+                          seatClimateOption:
+                            opt === 'Warm'
+                              ? {
+                                  driver: ClimateSeatSettingWarm[config.climateSeatLevel],
+                                  passenger: ClimateSeatSettingWarm[config.climateSeatLevel],
+                                  rearLeft: 0,
+                                  rearRight: 0,
+                                }
+                              : {
+                                  driver: ClimateSeatSettingCool[config.climateSeatLevel],
+                                  passenger: ClimateSeatSettingCool[config.climateSeatLevel],
+                                  rearLeft: 0,
+                                  rearRight: 0,
+                                },
+                        }),
+                      } as ClimateRequest),
+                  actions: updatingActions,
+                  actionKey: 'climate',
+                  updatingText: payload
+                    ? t('app.climate.startingCustom')
+                    : opt === 'Warm'
+                      ? t('app.climate.startingWarm')
+                      : opt === 'Cool'
+                        ? t('app.climate.startingCool')
+                        : t('app.climate.stopping'),
+                  successText: payload
+                    ? t('app.climate.startedCustom')
+                    : opt === 'Warm'
+                      ? t('app.climate.startedWarm')
+                      : opt === 'Cool'
+                        ? t('app.climate.startedCool')
+                        : t('app.climate.stopped'),
+                  failureText: opt === 'Off' ? t('app.climate.stopFailed') : t('app.climate.startFailed'),
+                  successCallback: (data) => {
+                    updateStatus({
+                      ...bl.getCachedStatus(),
+                      status: {
+                        ...data,
+                        isClimateOn: opt !== 'Off' ? true : false,
+                      },
+                    } as Status)
+                  },
+                })
               },
-            )
+            })
           },
         },
       ),
@@ -495,8 +513,13 @@ const pageIcons = connect(
             if (isUpdating) {
               return
             }
-            quickOptions(['Lock', 'Unlock', 'Cancel'], {
-              title: 'Confirm lock action',
+            const menuOptions = [
+              { label: t('app.lock.lock'), value: 'Lock' },
+              { label: t('app.lock.unlock'), value: 'Unlock' },
+              { label: t('common.cancel'), value: 'Cancel' },
+            ]
+            quickOptions(menuOptions, {
+              title: t('app.lock.title'),
               onOptionSelect: (opt) => {
                 if (opt === 'Cancel') return
                 doAsyncUpdate({
@@ -504,9 +527,9 @@ const pageIcons = connect(
                   bl: bl,
                   actions: updatingActions,
                   actionKey: 'lock',
-                  updatingText: opt === 'Lock' ? 'Locking car ...' : 'Unlocking car ...',
-                  successText: opt === 'Lock' ? 'Car locked!' : 'Car unlocked!',
-                  failureText: `Failed to ${opt === 'Lock' ? 'lock' : 'unlock'} car!!!`,
+                  updatingText: opt === 'Lock' ? t('app.lock.locking') : t('app.lock.unlocking'),
+                  successText: opt === 'Lock' ? t('app.lock.locked') : t('app.lock.unlocked'),
+                  failureText: opt === 'Lock' ? t('app.lock.lockFailed') : t('app.lock.unlockFailed'),
                   successCallback: (data) => {
                     updateStatus({
                       ...bl.getCachedStatus(),
@@ -545,8 +568,11 @@ const pageIcons = connect(
             }
             const config = getConfig() // always re-read in case config has been mutated by config screens, and app page is not refreshed
             const chargeLimits = Object.values(config.chargeLimits).map((x) => x.name)
-            quickOptions(chargeLimits.concat(['Cancel']), {
-              title: 'Confirm charge limit to set',
+            const menuOptions = chargeLimits
+              .map((name) => ({ label: name, value: name }))
+              .concat([{ label: t('common.cancel'), value: 'Cancel' }])
+            quickOptions(menuOptions, {
+              title: t('app.chargeLimit.title'),
               onOptionSelect: (opt) => {
                 if (opt === 'Cancel') return
                 const payload = Object.values(config.chargeLimits).filter((x) => x.name === opt)[0]
@@ -557,9 +583,9 @@ const pageIcons = connect(
                   payload: payload,
                   actions: updatingActions,
                   actionKey: 'chargeLimit',
-                  updatingText: `Setting charge limit ...`,
-                  successText: `Charge limit ${payload.name} set!`,
-                  failureText: `Failed to set charge limit!!!`,
+                  updatingText: t('app.chargeLimit.setting'),
+                  successText: t('app.chargeLimit.set', { name: payload.name }),
+                  failureText: t('app.chargeLimit.failed'),
                   successCallback: (data) => {
                     updateStatus({
                       ...bl.getCachedStatus(),
@@ -582,7 +608,7 @@ const pageIcons = connect(
           P(
             updatingActions && updatingActions.status
               ? updatingActions.status.text
-              : `${lastSeen.toLocaleString(undefined, dateStringOptions)}`,
+              : `${lastSeen.toLocaleString(getLocale(), dateStringOptions)}`,
             {
               align: 'left',
               width: '70%',
@@ -598,9 +624,9 @@ const pageIcons = connect(
                 bl: bl,
                 actions: updatingActions,
                 actionKey: 'status',
-                updatingText: 'Updating Status...',
-                successText: 'Status Updated!',
-                failureText: 'Status Failed to Update!!!',
+                updatingText: t('app.status.updating'),
+                successText: t('app.status.updated'),
+                failureText: t('app.status.failed'),
                 successCallback: (data) => {
                   updateStatus({
                     ...data,
@@ -627,8 +653,13 @@ const pageImage = connect(({ state: { appIcon, updatingActions } }, bl: Bluelink
     },
     onTap() {
       if (!isUpdating) {
-        quickOptions(['On Google Maps', 'On Apple Maps', 'Cancel'], {
-          title: 'Get Location of Car?',
+        const menuOptions = [
+          { label: t('app.location.google'), value: 'On Google Maps' },
+          { label: t('app.location.apple'), value: 'On Apple Maps' },
+          { label: t('common.cancel'), value: 'Cancel' },
+        ]
+        quickOptions(menuOptions, {
+          title: t('app.location.title'),
           onOptionSelect: (opt) => {
             if (opt === 'Cancel') return
             doAsyncUpdate({
@@ -636,9 +667,9 @@ const pageImage = connect(({ state: { appIcon, updatingActions } }, bl: Bluelink
               bl: bl,
               actions: updatingActions,
               actionKey: 'status',
-              updatingText: 'Getting Location...',
-              successText: 'Got Location!',
-              failureText: 'Failed to get location!!!',
+              updatingText: t('app.location.getting'),
+              successText: t('app.location.got'),
+              failureText: t('app.location.failed'),
               successCallback: (status: Status) => {
                 updateStatus(status)
                 if (status.status.location) {

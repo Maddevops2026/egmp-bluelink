@@ -159,6 +159,14 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.winter.plugReminderThreshold': 'Rappeler si la nuit descend à',
   'config.winter.stormDuration': 'Durée du mode tempête',
   'config.minutes': '{minutes} min',
+  'config.preconditionSettings': 'Préconditionnement des départs',
+  'config.precondition.title': 'Préconditionnement des départs',
+  'config.precondition.subtitle':
+    'Lance la climatisation avant vos événements du calendrier, selon la météo prévue au départ',
+  'config.precondition.enabled': 'Préconditionner avant les départs du calendrier',
+  'config.precondition.calendars': 'Calendriers (aucun choisi = tous)',
+  'config.precondition.onlyWithLocation': 'Seulement les événements avec un lieu',
+  'config.precondition.onlyWhenPlugged': "Seulement si l'auto est branchée",
   'config.language': 'Langue',
   'config.theme': 'Thème des widgets (clair / sombre)',
   'config.option.auto': 'Automatique (système)',
@@ -231,6 +239,18 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'plugReminder.warm':
     'La minimale prévue cette nuit est de {temp}, au-dessus de votre seuil de {threshold} : aucun rappel nécessaire.',
   'plugReminder.noForecast': "Je n'ai pas pu obtenir la prévision de cette nuit, la vérification est impossible.",
+
+  // Departure preconditioning
+  'precondition.startedTitle': 'Préconditionnement lancé',
+  'precondition.started': '« {event} » à {time} : {temp} prévus. Climatisation lancée pour {minutes} minutes.',
+  'precondition.notYet':
+    'Prochain départ : « {event} » à {time} ({temp} prévus). Le préconditionnement démarrera vers {start}.',
+  'precondition.noEvent': 'Aucun départ dans votre calendrier au cours des 2 prochaines heures.',
+  'precondition.noNeed': '« {event} » à {time} : {temp} prévus, aucun préconditionnement nécessaire.',
+  'precondition.alreadyDone': 'Le préconditionnement a déjà été lancé pour « {event} ».',
+  'precondition.notPlugged': "L'auto n'est pas branchée : préconditionnement ignoré (voir les réglages).",
+  'precondition.noForecast': "Je n'ai pas pu obtenir la météo prévue pour votre départ.",
+  'precondition.failed': "Je n'ai pas pu envoyer la commande de climatisation. Veuillez réessayer.",
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

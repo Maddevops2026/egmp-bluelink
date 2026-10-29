@@ -124,6 +124,22 @@ export function getMinimumTemperature(weather: WeatherData, until: number): numb
 }
 
 /**
+ * Forecast temperature at a given time (the closest hourly value).
+ * @param weather - Weather data
+ * @param time - Time of interest (epoch milliseconds)
+ * @returns The temperature in Celsius - the current temperature when the forecast does not cover that time
+ */
+export function getTemperatureAt(weather: WeatherData, time: number): number {
+  const ONE_HOUR = 60 * 60 * 1000
+  let closest: { time: number; tempC: number } | undefined = undefined
+  for (const hour of weather.hourly) {
+    if (isNaN(hour.tempC)) continue
+    if (!closest || Math.abs(hour.time - time) < Math.abs(closest.time - time)) closest = hour
+  }
+  return closest && Math.abs(closest.time - time) <= ONE_HOUR ? closest.tempC : weather.currentC
+}
+
+/**
  * Converts a Celsius temperature to the user unit.
  * @param celsius - Temperature in Celsius
  * @param unit - 'C' or 'F' (config.tempType)

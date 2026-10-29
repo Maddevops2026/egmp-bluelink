@@ -89,3 +89,25 @@ Par temps froid, l'app peut vous rappeler en soirée que l'auto n'est pas branch
 
 La vérification se fait à chaque rafraîchissement d'un widget après l'heure du rappel, avec au plus une notification par soir. C'est iOS qui décide du moment exact où les widgets se rafraîchissent : pour un rappel à l'heure, ajoutez une **automatisation personnelle** dans Raccourcis : « Heure de la journée » à l'heure du rappel, « Exécuter immédiatement », avec l'action « Exécuter le script » (Scriptable, cette app) et le paramètre **rappel**. Le rappel se base sur le dernier état connu des serveurs Bluelink.
 {: .fs-5 .fw-300 }
+
+## Departure Preconditioning
+
+The app can start the climate before your calendar departures. Turn it on in Settings > Departure Preconditioning, and optionally choose the calendars to read (none selected = all), whether only events with a location count (on by default), and whether the car must be plugged in.
+{: .fs-5 .fw-300 }
+
+The next event in the coming 2 hours is the departure. Depending on the forecast temperature at that time, the climate starts 30 minutes before (-15 °C or colder), 20 minutes (-5 °C or colder), 15 minutes (5 °C or colder), or 10 minutes to cool the car (27 °C or warmer). Between 5 °C and 27 °C nothing is started. Each event is preconditioned once, and a notification tells you when it starts.
+{: .fs-5 .fw-300 }
+
+Scriptable cannot schedule an action in the future, so the check runs on widget refreshes (the widget asks iOS to refresh at the planned start time) and from Shortcuts. For reliable timing add a Shortcuts **personal automation** such as "Alarm is stopped" or "Time of Day", with "Run Script" (Scriptable, this app) and the parameter **departure** (or **départ**). Saying "Hey Siri, ask the car... prepare the car for my departure" starts it right away when the departure is within 30 minutes.
+{: .fs-5 .fw-300 }
+
+### Préconditionnement des départs
+
+L'app peut lancer la climatisation avant vos départs inscrits au calendrier. Activez-le dans Réglages > Préconditionnement des départs, puis choisissez au besoin les calendriers à lire (aucun = tous), si seuls les événements avec un lieu comptent (activé par défaut) et si l'auto doit être branchée.
+{: .fs-5 .fw-300 }
+
+Le prochain événement des 2 prochaines heures est le départ. Selon la température prévue à ce moment, la climatisation démarre 30 minutes avant (-15 °C ou moins), 20 minutes (-5 °C ou moins), 15 minutes (5 °C ou moins), ou 10 minutes pour rafraîchir l'auto (27 °C ou plus). Entre 5 °C et 27 °C, rien n'est lancé. Chaque événement n'est préconditionné qu'une fois, et une notification vous avertit du lancement.
+{: .fs-5 .fw-300 }
+
+Scriptable ne peut pas programmer une action à l'avance : la vérification se fait aux rafraîchissements du widget (qui demande à iOS de se rafraîchir à l'heure de démarrage prévue) et depuis Raccourcis. Pour un démarrage fiable, ajoutez une **automatisation personnelle** dans Raccourcis, par exemple « L'alarme est arrêtée » ou « Heure de la journée », avec « Exécuter le script » (Scriptable, cette app) et le paramètre **départ**. Dire « Dis Siri, demande à l'auto… prépare l'auto pour mon départ » la lance tout de suite si le départ est dans 30 minutes ou moins.
+{: .fs-5 .fw-300 }

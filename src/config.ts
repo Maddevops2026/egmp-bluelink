@@ -126,6 +126,7 @@ export interface Config {
   theme: ThemePreference
   siriConfirmUnlock: boolean
   winterConfig: WinterConfig
+  preconditionConfig: PreconditionConfig
 }
 
 /** Winter features. Temperatures are always stored in Celsius and displayed in the user unit. */
@@ -140,6 +141,15 @@ export interface WinterConfig {
   plugReminderThresholdC: number
   /** How long storm mode runs the climate, in minutes */
   stormDurationMinutes: number
+}
+
+/** Departure preconditioning from the calendar (see lib/precondition.ts) */
+export interface PreconditionConfig {
+  enabled: boolean
+  /** Calendar titles to read departures from - empty means all calendars */
+  calendars: string[]
+  onlyWithLocation: boolean
+  onlyWhenPlugged: boolean
 }
 
 export interface WidgetConfig {
@@ -177,6 +187,7 @@ export interface FlattenedConfig {
   theme: ThemePreference
   siriConfirmUnlock: boolean
   winterConfig: WinterConfig
+  preconditionConfig: PreconditionConfig
 }
 
 // const SUPPORTED_REGIONS = ['canada']
@@ -226,6 +237,12 @@ const DEFAULT_CONFIG = {
     plugReminderThresholdC: -15,
     stormDurationMinutes: 15,
   },
+  preconditionConfig: {
+    enabled: false,
+    calendars: [],
+    onlyWithLocation: true,
+    onlyWhenPlugged: false,
+  },
   customClimates: [],
   chargeLimits: [
     {
@@ -256,6 +273,15 @@ const DEFAULT_CONFIG = {
  */
 export function getWinterConfig(config: Config): WinterConfig {
   return { ...DEFAULT_CONFIG.winterConfig, ...(config.winterConfig || {}) }
+}
+
+/**
+ * Preconditioning settings merged with their defaults (older configs may miss some or all of them).
+ * @param config - The loaded config
+ * @returns Complete preconditioning settings
+ */
+export function getPreconditionConfig(config: Config): PreconditionConfig {
+  return { ...DEFAULT_CONFIG.preconditionConfig, ...(config.preconditionConfig || {}) }
 }
 
 // Threshold choices offered in the winter settings (Celsius) - a list avoids typing negative numbers on the
@@ -564,6 +590,13 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
         faded: true,
         onClickFunction: loadWinterConfigScreen,
       },
+      preconditionConfig: {
+        type: 'clickable',
+        label: t('config.preconditionSettings'),
+        customIcon: 'gear',
+        faded: true,
+        onClickFunction: loadPreconditionConfigScreen,
+      },
       chargeLimits: {
         type: 'clickable',
         label: t('config.chargeLimitProfiles'),
@@ -757,6 +790,52 @@ export async function loadWinterConfigScreen() {
       },
     },
   })(getWinterConfig(getConfig()))
+}
+
+export async function loadPreconditionConfigScreen() {
+  // calendar titles are read before building the form (the form options are static)
+  let calendarTitles: string[] = []
+  try {
+    calendarTitles = (await Calendar.forEvents()).map((calendar) => calendar.title)
+  } catch (_error) {
+    calendarTitles = [] // calendar access not granted
+  }
+  return await form<PreconditionConfig>({
+    title: t('config.precondition.title'),
+    subtitle: t('config.precondition.subtitle'),
+    onSubmit: (preconditionConfig) => {
+      const config = getConfig()
+      config.preconditionConfig = { ...getPreconditionConfig(config), ...preconditionConfig }
+      setConfig(config)
+    },
+    onStateChange: (state, _previousState): Partial<PreconditionConfig> => {
+      return state
+    },
+    submitButtonText: t('common.save'),
+    fields: {
+      enabled: {
+        type: 'checkbox',
+        label: t('config.precondition.enabled'),
+        isRequired: false,
+      },
+      calendars: {
+        type: 'selectMulti',
+        label: t('config.precondition.calendars'),
+        options: calendarTitles,
+        isRequired: false,
+      },
+      onlyWithLocation: {
+        type: 'checkbox',
+        label: t('config.precondition.onlyWithLocation'),
+        isRequired: false,
+      },
+      onlyWhenPlugged: {
+        type: 'checkbox',
+        label: t('config.precondition.onlyWhenPlugged'),
+        isRequired: false,
+      },
+    },
+  })(getPreconditionConfig(getConfig()))
 }
 
 export async function loadCustomClimateConfig(climateConfig: CustomClimateConfig | undefined) {

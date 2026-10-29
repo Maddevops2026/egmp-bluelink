@@ -157,6 +157,13 @@ const en = {
   'config.winter.plugReminderThreshold': 'Remind when tonight drops to or below',
   'config.winter.stormDuration': 'Storm mode duration',
   'config.minutes': '{minutes} min',
+  'config.preconditionSettings': 'Departure Preconditioning',
+  'config.precondition.title': 'Departure Preconditioning',
+  'config.precondition.subtitle': 'Starts the climate before your calendar events, based on the forecast at departure',
+  'config.precondition.enabled': 'Precondition before calendar departures',
+  'config.precondition.calendars': 'Calendars (none selected = all)',
+  'config.precondition.onlyWithLocation': 'Only events with a location',
+  'config.precondition.onlyWhenPlugged': 'Only when the car is plugged in',
   'config.language': 'Language',
   'config.theme': 'Widget theme (light / dark)',
   'config.option.auto': 'Automatic (system)',
@@ -228,6 +235,18 @@ const en = {
   'plugReminder.plugged': 'The car is plugged in, no reminder needed.',
   'plugReminder.warm': "Tonight's low is {temp}, above your {threshold} threshold, no reminder needed.",
   'plugReminder.noForecast': "I could not get tonight's forecast, so I could not check.",
+
+  // Departure preconditioning (lib/precondition.ts)
+  'precondition.startedTitle': 'Preconditioning started',
+  'precondition.started': '{event} at {time}: {temp} expected. Climate started for {minutes} minutes.',
+  'precondition.notYet':
+    'Next departure: {event} at {time} ({temp} expected). Preconditioning will start around {start}.',
+  'precondition.noEvent': 'No departure in your calendar in the next 2 hours.',
+  'precondition.noNeed': '{event} at {time}: {temp} expected, no preconditioning needed.',
+  'precondition.alreadyDone': 'Preconditioning was already started for {event}.',
+  'precondition.notPlugged': 'The car is not plugged in, preconditioning skipped (see the settings).',
+  'precondition.noForecast': 'I could not get the forecast for your departure.',
+  'precondition.failed': 'I could not send the climate command, please try again.',
 
   // Language names - always shown in their own language
   'language.en': 'English',

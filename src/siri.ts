@@ -1,17 +1,12 @@
-import {
-  Config,
-  CustomClimateConfig,
-  ChargeLimitConfig,
-  ClimateSeatSetting,
-  ClimateSeatSettingCool,
-  ClimateSeatSettingWarm,
-} from 'config'
+import { Config, CustomClimateConfig, ChargeLimitConfig, ClimateSeatSetting } from 'config'
 import { Logger } from 'lib/logger'
 import { Bluelink, ClimateRequest, ChargeLimit } from 'lib/bluelink-regions/base'
 import { getChargeCompletionString, sleep } from 'lib/util'
 import { t, getLocale } from 'lib/i18n'
 import { checkPlugReminder } from 'lib/plugReminder'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
+import { getWarmClimateRequest, getCoolClimateRequest } from 'lib/climate'
+import { runPreconditionCheck } from 'lib/precondition'
 
 const SIRI_LOG_FILE = 'egmp-bluelink-siri.log'
 
@@ -182,43 +177,21 @@ async function getRemoteStatus(bl: Bluelink): Promise<string> {
 }
 
 async function warm(bl: Bluelink): Promise<string> {
-  const config = bl.getConfig()
-  return await blRequest(bl, 'climate', t('siri.warm', { car: getCarReference(bl) }), {
-    enable: true,
-    frontDefrost: true,
-    rearDefrost: true,
-    steering: true,
-    temp: bl.getConfig().climateTempWarm,
-    durationMinutes: 15,
-    ...(config.climateSeatLevel !== 'Off' && {
-      seatClimateOption: {
-        driver: ClimateSeatSettingWarm[config.climateSeatLevel],
-        passenger: ClimateSeatSettingWarm[config.climateSeatLevel],
-        rearLeft: ClimateSeatSettingWarm[config.climateSeatLevel],
-        rearRight: ClimateSeatSettingWarm[config.climateSeatLevel],
-      },
-    }),
-  } as ClimateRequest)
+  return await blRequest(
+    bl,
+    'climate',
+    t('siri.warm', { car: getCarReference(bl) }),
+    getWarmClimateRequest(bl.getConfig()),
+  )
 }
 
 async function cool(bl: Bluelink): Promise<string> {
-  const config = bl.getConfig()
-  return await blRequest(bl, 'climate', t('siri.cool', { car: getCarReference(bl) }), {
-    enable: true,
-    frontDefrost: false,
-    rearDefrost: false,
-    steering: false,
-    temp: config.climateTempCold,
-    durationMinutes: 15,
-    ...(config.climateSeatLevel !== 'Off' && {
-      seatClimateOption: {
-        driver: ClimateSeatSettingCool[config.climateSeatLevel],
-        passenger: ClimateSeatSettingCool[config.climateSeatLevel],
-        rearLeft: ClimateSeatSettingCool[config.climateSeatLevel],
-        rearRight: ClimateSeatSettingCool[config.climateSeatLevel],
-      },
-    }),
-  } as ClimateRequest)
+  return await blRequest(
+    bl,
+    'climate',
+    t('siri.cool', { car: getCarReference(bl) }),
+    getCoolClimateRequest(bl.getConfig()),
+  )
 }
 
 /**
@@ -346,6 +319,17 @@ async function plugReminderCheck(bl: Bluelink): Promise<string> {
   return (await checkPlugReminder(bl.getConfig(), status, true)).message
 }
 
+/**
+ * Departure preconditioning on demand (ex: a Shortcuts automation when the alarm stops, or "prépare l'auto pour mon
+ * départ"). Starts the climate when the next calendar departure is close, otherwise says when it will start.
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function preconditionCheck(bl: Bluelink): Promise<string> {
+  const status = await bl.getStatus(false, true)
+  return (await runPreconditionCheck(bl.getConfig(), bl, status, true)).message
+}
+
 interface commandDetection {
   words: string[]
   function: (bl: Bluelink, data?: any) => Promise<string>
@@ -371,6 +355,10 @@ const commandMap: commandDetection[] = [
   { words: ['plug'], function: plugReminderCheck },
   { words: ['rappel'], function: plugReminderCheck },
   { words: ['branche'], function: plugReminderCheck },
+  // departure preconditioning ("prépare l'auto pour mon départ", "departure")
+  { words: ['depart'], function: preconditionCheck },
+  { words: ['departure'], function: preconditionCheck },
+  { words: ['precondition'], function: preconditionCheck },
   // storm mode ("mode tempête", "storm mode")
   { words: ['storm'], function: storm },
   { words: ['tempete'], function: storm },

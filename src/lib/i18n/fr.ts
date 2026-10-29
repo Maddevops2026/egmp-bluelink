@@ -173,6 +173,16 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.chargeAlert.minutesBefore': '{minutes} min avant la fin',
   'config.chargeAlert.progressEnabled': 'Avertir aux paliers de recharge (estimation)',
   'config.chargeAlert.progressThresholds': 'Paliers',
+  'config.geofenceSettings': "Vérification en s'éloignant",
+  'config.geofence.title': "Vérification en s'éloignant",
+  'config.geofence.subtitle':
+    "Utilisée par les commandes Raccourcis « stationné » et « éloigné » : l'auto n'est jamais déverrouillée",
+  'config.geofence.action': "Si vous vous éloignez d'une auto non verrouillée",
+  'config.geofence.action.alert': 'Envoyer une alerte',
+  'config.geofence.action.lock': "Verrouiller l'auto",
+  'config.geofence.distance': "Distance de l'auto",
+  'config.geofence.lockWarning':
+    "Bluelink verrouille l'auto même si une clé est à l'intérieur : ne vous éloignez jamais sans une clé ou cet iPhone, sinon vous pourriez rester enfermé dehors.",
   'config.healthSettings': 'Santé du véhicule',
   'config.health.title': 'Santé du véhicule',
   'config.health.subtitle':
@@ -323,6 +333,19 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'health.age.minutes': 'il y a {n} min',
   'health.age.hours': 'il y a {n} h',
   'health.age.days': 'il y a {n} jours',
+
+  // Walk away check
+  'geofence.parkedSaved': 'Position de stationnement enregistrée.',
+  'geofence.noPhoneLocation': "Je n'ai pas pu obtenir la position de l'iPhone.",
+  'geofence.noCarLocation':
+    "Je ne sais pas où est l'auto : enregistrez d'abord la position de stationnement (commande « stationné »).",
+  'geofence.near': "Vous êtes encore près de l'auto ({distance}).",
+  'geofence.locked': "Vous êtes à {distance} de l'auto et elle est verrouillée.",
+  'geofence.alertTitle': 'Auto non verrouillée',
+  'geofence.alert': "Vous êtes à {distance} de l'auto et elle n'est pas verrouillée.",
+  'geofence.lockedNow':
+    "Vous étiez à {distance} de l'auto et elle n'était pas verrouillée : j'ai envoyé une demande de verrouillage.",
+  'geofence.lockFailed': "Je n'ai pas pu envoyer la commande de verrouillage. Veuillez réessayer.",
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

@@ -221,6 +221,8 @@ Quand l'iPhone est en français, l'app reconnaît aussi les phrases françaises 
 | « Prépare l'auto pour mon **départ** » | départ | Préconditionnement du prochain départ du calendrier |
 | « Va-t-il **neig**er cette nuit? » | neige | Vérifie la neige prévue cette nuit (alerte de déneigement) |
 | « **Santé** de l'auto », « Pression des **pneu**s » | santé, pneu | Résumé des avertissements du véhicule |
+| « **Stationné** » | stationn | Enregistre la position de l'iPhone comme position de l'auto |
+| « **Éloigné** » | éloign | Alerte ou verrouille si l'auto n'est pas verrouillée et que vous êtes loin (jamais de déverrouillage) |
 | « **Mode tempête** » | tempête | Dégivrage maximal, volant, sièges et rétroviseurs chauffants |
 | « **Rappel** », « Est-ce que l'auto est **branché**e? » | rappel, branché | Vérification du rappel « oubli de brancher » |
 | « **Données** » | données | Données brutes (pour Raccourcis) |

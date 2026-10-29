@@ -39,6 +39,17 @@ To setup the automation, perform the following:
 - Choose either "Bluetooth" or "Carplay"
 - Select "Is Disconnected" as the trigger (not connected), select the device (i.e. the cars bluetooth or Carplay name). Finally select "Run Immediately"
 
+### Smart Walk Away Check
+
+A safer variant of the automation above: instead of always locking, the app checks whether you are actually away from the car and whether it is still unlocked, then alerts you (default) or locks it (Settings > Walk Away Check, distance 100 m by default). It never unlocks. The lock-out warning above applies when you choose "Lock the car".
+{: .fs-5 .fw-300 }
+
+Create a Shortcut, triggered by "Bluetooth" or "CarPlay" "Is Disconnected", with three actions: "Run Script" (this app) with the parameter **parked** (saves the iPhone position as the car position), "Wait" 120 seconds, then "Run Script" with the parameter **walk away**. Without a recent parked position, the last location known by Bluelink is used.
+{: .fs-5 .fw-300 }
+
+Variante plus sûre de l'automatisation ci-dessus : au lieu de toujours verrouiller, l'app vérifie que vous êtes bien loin de l'auto et qu'elle n'est pas verrouillée, puis vous alerte (par défaut) ou la verrouille (Réglages > Vérification en s'éloignant, 100 m par défaut). Elle ne déverrouille jamais. L'avertissement ci-dessus (risque de rester enfermé dehors) s'applique si vous choisissez « Verrouiller l'auto ». Raccourci : déclencheur « Bluetooth » ou « CarPlay » « Est déconnecté », puis « Exécuter le script » avec **stationné**, « Attendre » 120 secondes, et « Exécuter le script » avec **éloigné**.
+{: .fs-5 .fw-300 }
+
 ### Work Day, Auto Warm the Car If its cold
 
 This automation will send a warm command to the car, on a defined schedule (7am, on a weekday), if the outside temperature is below a given value. 

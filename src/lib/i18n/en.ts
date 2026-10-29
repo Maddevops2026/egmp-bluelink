@@ -171,6 +171,15 @@ const en = {
   'config.chargeAlert.minutesBefore': '{minutes} min before the end',
   'config.chargeAlert.progressEnabled': 'Notify at charging milestones (estimate)',
   'config.chargeAlert.progressThresholds': 'Milestones',
+  'config.geofenceSettings': 'Walk Away Check',
+  'config.geofence.title': 'Walk Away Check',
+  'config.geofence.subtitle': 'Used by the Shortcuts commands "parked" and "walk away" - the car is never unlocked',
+  'config.geofence.action': 'When you walk away from an unlocked car',
+  'config.geofence.action.alert': 'Send an alert',
+  'config.geofence.action.lock': 'Lock the car',
+  'config.geofence.distance': 'Distance from the car',
+  'config.geofence.lockWarning':
+    'Bluelink locks the car even if a key is inside: never walk away without a key or this iPhone, or you can be locked out.',
   'config.healthSettings': 'Vehicle Health',
   'config.health.title': 'Vehicle Health',
   'config.health.subtitle': 'Warnings reported by Bluelink (tire pressure warning light, fluids, 12V battery...)',
@@ -315,6 +324,17 @@ const en = {
   'health.age.minutes': '{n} min ago',
   'health.age.hours': '{n} h ago',
   'health.age.days': '{n} days ago',
+
+  // Walk away check (lib/geofence.ts)
+  'geofence.parkedSaved': 'Parking position saved.',
+  'geofence.noPhoneLocation': 'I could not get the iPhone location.',
+  'geofence.noCarLocation': 'I do not know where the car is: save the parking position first (command "parked").',
+  'geofence.near': 'You are still near the car ({distance}).',
+  'geofence.locked': 'You are {distance} from the car and it is locked.',
+  'geofence.alertTitle': 'Car not locked',
+  'geofence.alert': 'You are {distance} from the car and it is not locked.',
+  'geofence.lockedNow': 'You were {distance} from the car and it was not locked: I sent a lock request.',
+  'geofence.lockFailed': 'I could not send the lock command, please try again.',
 
   // Language names - always shown in their own language
   'language.en': 'English',

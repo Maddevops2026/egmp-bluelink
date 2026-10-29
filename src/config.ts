@@ -12,6 +12,7 @@ import {
 } from './lib/i18n'
 import { ThemePreference, THEME_OPTIONS, setThemePreference } from './lib/theme'
 import { formatTemperature, formatSnowfall } from './lib/weather'
+import { formatDistance } from './lib/format'
 
 const KEYCHAIN_BLUELINK_CONFIG_KEY = 'egmp-bluelink-config'
 
@@ -129,6 +130,7 @@ export interface Config {
   preconditionConfig: PreconditionConfig
   chargeAlertConfig: ChargeAlertConfig
   healthConfig: HealthConfig
+  geofenceConfig: GeofenceConfig
 }
 
 /** Winter features. Temperatures are always stored in Celsius and displayed in the user unit. */
@@ -149,6 +151,14 @@ export interface WinterConfig {
   snowAlertHour: number
   /** Overnight snowfall (centimetres) that triggers the alert - also makes departure preconditioning start earlier */
   snowAlertThresholdCm: number
+}
+
+/** Walk away check (see lib/geofence.ts) - never unlocks */
+export interface GeofenceConfig {
+  /** 'alert': notification only (default), 'lock': send a lock command */
+  action: 'alert' | 'lock'
+  /** Beyond this distance from the car, an unlocked car is reported / locked */
+  distanceMeters: number
 }
 
 /** Vehicle health warnings (see lib/vehicleHealth.ts) */
@@ -220,6 +230,7 @@ export interface FlattenedConfig {
   preconditionConfig: PreconditionConfig
   chargeAlertConfig: ChargeAlertConfig
   healthConfig: HealthConfig
+  geofenceConfig: GeofenceConfig
 }
 
 // const SUPPORTED_REGIONS = ['canada']
@@ -271,6 +282,10 @@ const DEFAULT_CONFIG = {
     snowAlertEnabled: false,
     snowAlertHour: 20,
     snowAlertThresholdCm: 2,
+  },
+  geofenceConfig: {
+    action: 'alert',
+    distanceMeters: 100,
   },
   healthConfig: {
     alertsEnabled: false,
@@ -349,6 +364,16 @@ export function getHealthConfig(config: Config): HealthConfig {
 }
 
 const TWELVE_VOLT_THRESHOLD_OPTIONS = [40, 50, 60, 70, 80]
+const GEOFENCE_DISTANCE_OPTIONS = [50, 100, 200, 500]
+
+/**
+ * Walk away settings merged with their defaults (older configs may miss some or all of them).
+ * @param config - The loaded config
+ * @returns Complete walk away settings
+ */
+export function getGeofenceConfig(config: Config): GeofenceConfig {
+  return { ...DEFAULT_CONFIG.geofenceConfig, ...(config.geofenceConfig || {}) }
+}
 const IDLE_REMINDER_OPTIONS = [2, 5, 10, 15]
 // Charging milestones offered in the settings (percent)
 export const PROGRESS_THRESHOLD_OPTIONS = [50, 60, 70, 80, 90]
@@ -660,6 +685,13 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
         faded: true,
         onClickFunction: loadWinterConfigScreen,
       },
+      geofenceConfig: {
+        type: 'clickable',
+        label: t('config.geofenceSettings'),
+        customIcon: 'gear',
+        faded: true,
+        onClickFunction: loadGeofenceConfigScreen,
+      },
       healthConfig: {
         type: 'clickable',
         label: t('config.healthSettings'),
@@ -896,6 +928,48 @@ export async function loadWinterConfigScreen() {
       },
     },
   })(getWinterConfig(getConfig()))
+}
+
+export async function loadGeofenceConfigScreen() {
+  const distanceUnit = getConfig().distanceUnit
+  return await form<GeofenceConfig>({
+    title: t('config.geofence.title'),
+    subtitle: t('config.geofence.subtitle'),
+    onSubmit: (geofenceConfig) => {
+      const config = getConfig()
+      config.geofenceConfig = { ...getGeofenceConfig(config), ...geofenceConfig }
+      setConfig(config)
+    },
+    onStateChange: (state, previousState): Partial<GeofenceConfig> => {
+      if (state.action === 'lock' && previousState.action !== 'lock') {
+        // same warning as the documented walk away lock automation
+        confirm(t('config.geofence.lockWarning'), {
+          confirmButtonTitle: t('config.iUnderstand'),
+          includeCancel: false,
+        })
+      }
+      return state
+    },
+    submitButtonText: t('common.save'),
+    fields: {
+      action: {
+        type: 'dropdown',
+        label: t('config.geofence.action'),
+        options: ['alert', 'lock'],
+        mapDisplayValue: (value) => tOptional(`config.geofence.action.${value}`, value),
+        allowCustom: false,
+        isRequired: true,
+      },
+      distanceMeters: {
+        type: 'dropdown',
+        label: t('config.geofence.distance'),
+        options: GEOFENCE_DISTANCE_OPTIONS,
+        mapDisplayValue: (value) => formatDistance(Number(value), distanceUnit),
+        allowCustom: false,
+        isRequired: true,
+      },
+    },
+  })(getGeofenceConfig(getConfig()))
 }
 
 export async function loadHealthConfigScreen() {

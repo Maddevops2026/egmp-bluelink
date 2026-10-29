@@ -6,6 +6,7 @@ import { t, getLocale } from 'lib/i18n'
 import { checkPlugReminder } from 'lib/plugReminder'
 import { checkSnowAlert } from 'lib/snowAlert'
 import { getHealthSummary } from 'lib/vehicleHealth'
+import { saveParkedPosition, runWalkAwayCheck } from 'lib/geofence'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getWarmClimateRequest, getCoolClimateRequest } from 'lib/climate'
 import { runPreconditionCheck, setManualDeparture, MAX_MANUAL_DEPARTURE } from 'lib/precondition'
@@ -430,6 +431,23 @@ async function healthCheck(bl: Bluelink): Promise<string> {
   return getHealthSummary(bl.getConfig(), status).replace(/\n• /g, '. ').replace(/\n/g, '. ').replace(/^• /, '')
 }
 
+/**
+ * "Stationné" / "parked": saves the iPhone position as the car position (ex: on Bluetooth disconnection).
+ * @returns The Siri response
+ */
+async function parked(): Promise<string> {
+  return await saveParkedPosition()
+}
+
+/**
+ * "Éloigné" / "walk away": alerts or locks when the iPhone is away from an unlocked car. Never unlocks.
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function walkAway(bl: Bluelink): Promise<string> {
+  return await runWalkAwayCheck(bl.getConfig(), bl)
+}
+
 interface commandDetection {
   words: string[]
   function: (bl: Bluelink, data?: any, request?: string) => Promise<string>
@@ -468,6 +486,12 @@ const commandMap: commandDetection[] = [
   // storm mode ("mode tempête", "storm mode") - before snow: "tempête de neige" is storm mode
   { words: ['storm'], function: storm },
   { words: ['tempete'], function: storm },
+  // walk away check: "stationné" saves the parking position, "éloigné" checks the lock state from afar
+  { words: ['stationn'], function: parked },
+  { words: ['parked'], function: parked },
+  { words: ['eloign'], function: walkAway },
+  { words: ['walk', 'away'], function: walkAway },
+  { words: ['georep'], function: walkAway },
   // vehicle health ("santé de l'auto", "pression des pneus", "vehicle health", "tires")
   { words: ['sante'], function: healthCheck },
   { words: ['pneu'], function: healthCheck },

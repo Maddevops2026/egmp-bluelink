@@ -1,6 +1,16 @@
 import { Config, getConfig, STANDARD_CLIMATE_OPTIONS, getClimateOptionLabel } from 'config'
 import { Bluelink, Status, ClimateRequest, ChargeLimit } from './lib/bluelink-regions/base'
-import { getTable, Div, P, Img, quickOptions, DivChild, Spacer, destructiveConfirm } from 'lib/scriptable-utils'
+import {
+  getTable,
+  Div,
+  P,
+  Img,
+  quickOptions,
+  DivChild,
+  Spacer,
+  destructiveConfirm,
+  confirm,
+} from 'lib/scriptable-utils'
 import {
   loadConfigScreen,
   deleteConfig,
@@ -27,6 +37,7 @@ import {
 } from 'lib/util'
 import { t, getLocale } from 'lib/i18n'
 import { statusColor } from 'lib/theme'
+import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 
 interface updatingActions {
   status?: {
@@ -415,6 +426,10 @@ const pageIcons = connect(
               title: t('app.climate.title'),
               onOptionSelect: (opt) => {
                 if (opt === 'Cancel') return
+                if (opt === 'Storm') {
+                  startStormMode(bl, updatingActions)
+                  return
+                }
                 let payload = undefined
                 if (!STANDARD_CLIMATE_OPTIONS.includes(opt)) {
                   payload = Object.values(config.customClimates).filter((x) => x.name === opt)[0]
@@ -686,6 +701,39 @@ const pageImage = connect(({ state: { appIcon, updatingActions } }, bl: Bluelink
     },
   })
 })
+
+/**
+ * Storm mode (max defrost, heated steering wheel, seats and mirrors), after a confirmation.
+ * @param bl - Bluelink instance
+ * @param updatingActions - Current updating state of the screen
+ */
+function startStormMode(bl: Bluelink, updatingActions: updatingActions | undefined) {
+  const config = getConfig()
+  confirm(t('app.climate.confirmStorm', { minutes: getStormDuration(config) }), {
+    confirmButtonTitle: t('app.climate.startStorm'),
+    onConfirm: () => {
+      doAsyncUpdate({
+        command: 'climate',
+        bl: bl,
+        payload: getStormClimateRequest(config),
+        actions: updatingActions,
+        actionKey: 'climate',
+        updatingText: t('app.climate.startingStorm'),
+        successText: t('app.climate.startedStorm'),
+        failureText: t('app.climate.startFailed'),
+        successCallback: (data) => {
+          updateStatus({
+            ...bl.getCachedStatus(),
+            status: {
+              ...data,
+              isClimateOn: true,
+            },
+          } as Status)
+        },
+      })
+    },
+  })
+}
 
 function updateStatus(status: Status) {
   setState({

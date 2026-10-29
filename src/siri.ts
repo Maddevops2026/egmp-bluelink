@@ -11,6 +11,7 @@ import { Bluelink, ClimateRequest, ChargeLimit } from 'lib/bluelink-regions/base
 import { getChargeCompletionString, sleep } from 'lib/util'
 import { t, getLocale } from 'lib/i18n'
 import { checkPlugReminder } from 'lib/plugReminder'
+import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 
 const SIRI_LOG_FILE = 'egmp-bluelink-siri.log'
 
@@ -220,6 +221,21 @@ async function cool(bl: Bluelink): Promise<string> {
   } as ClimateRequest)
 }
 
+/**
+ * Storm mode: saying the command is the confirmation (the app button asks for one).
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function storm(bl: Bluelink): Promise<string> {
+  const config = bl.getConfig()
+  return await blRequest(
+    bl,
+    'climate',
+    t('siri.storm', { car: getCarReference(bl), minutes: getStormDuration(config) }),
+    getStormClimateRequest(config),
+  )
+}
+
 async function climateOff(bl: Bluelink): Promise<string> {
   const config = bl.getConfig()
   return await blRequest(bl, 'climate', t('siri.climateOff', { car: getCarReference(bl) }), {
@@ -355,6 +371,9 @@ const commandMap: commandDetection[] = [
   { words: ['plug'], function: plugReminderCheck },
   { words: ['rappel'], function: plugReminderCheck },
   { words: ['branche'], function: plugReminderCheck },
+  // storm mode ("mode tempête", "storm mode")
+  { words: ['storm'], function: storm },
+  { words: ['tempete'], function: storm },
   {
     words: ['status', 'remote'],
     function: getRemoteStatus,

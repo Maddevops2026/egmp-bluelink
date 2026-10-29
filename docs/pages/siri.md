@@ -107,6 +107,14 @@ This will issue a remote command to pre-heat the car.
 Example: "Can you start **warming** the car?"
 {: .fs-5 .fw-400 }
 
+### Storm mode
+
+This will start storm mode: maximum front and rear defrost (the rear defrost also heats the side mirrors), heated steering wheel, all heated seats on high and the maximum temperature. The duration is set in Settings > Winter Settings (15 minutes by default). In the app it is the "Storm mode" climate option, which asks for a confirmation.
+{: .fs-5 .fw-400 }
+
+Example: "Start **storm** mode"
+{: .fs-5 .fw-400 }
+
 ### Climate off
 
 This will issue a remote command to stop the climate controls in the car.
@@ -209,6 +217,8 @@ Quand l'iPhone est en français, l'app reconnaît aussi les phrases françaises 
 | « **Arrête** la **recharge** » | arrêt / stop / suspend + recharge | Arrêt de la recharge |
 | « **Clim**atisation Matin » | nom + clim | Climatisation personnalisée « Matin » |
 | « **Limite** de **recharge** Maison » | nom + limite + recharge | Limite de recharge « Maison » |
+| « **Mode tempête** » | tempête | Dégivrage maximal, volant, sièges et rétroviseurs chauffants |
+| « **Rappel** », « Est-ce que l'auto est **branché**e? » | rappel, branché | Vérification du rappel « oubli de brancher » |
 | « **Données** » | données | Données brutes (pour Raccourcis) |
 {: .fs-5 .fw-300 }
 

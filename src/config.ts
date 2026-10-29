@@ -15,12 +15,13 @@ import { formatTemperature } from './lib/weather'
 
 const KEYCHAIN_BLUELINK_CONFIG_KEY = 'egmp-bluelink-config'
 
-export const STANDARD_CLIMATE_OPTIONS = ['Warm', 'Cool', 'Off', 'Cancel']
+export const STANDARD_CLIMATE_OPTIONS = ['Warm', 'Cool', 'Storm', 'Off', 'Cancel']
 
 // Translation keys of the standard climate options - the values above stay in English as they drive the logic
 const STANDARD_CLIMATE_LABEL_KEYS: Record<string, TranslationKey> = {
   Warm: 'app.climate.warm',
   Cool: 'app.climate.cool',
+  Storm: 'app.climate.storm',
   Off: 'app.climate.off',
   Cancel: 'common.cancel',
 }
@@ -137,6 +138,8 @@ export interface WinterConfig {
   plugReminderHour: number
   /** Remind when tonight's forecast low is at or below this temperature */
   plugReminderThresholdC: number
+  /** How long storm mode runs the climate, in minutes */
+  stormDurationMinutes: number
 }
 
 export interface WidgetConfig {
@@ -221,6 +224,7 @@ const DEFAULT_CONFIG = {
     plugReminderEnabled: false,
     plugReminderHour: 21,
     plugReminderThresholdC: -15,
+    stormDurationMinutes: 15,
   },
   customClimates: [],
   chargeLimits: [
@@ -258,6 +262,7 @@ export function getWinterConfig(config: Config): WinterConfig {
 // decimal keypad, which has no minus key
 const COLD_THRESHOLD_OPTIONS_C = [5, 0, -5, -10, -15, -20, -25, -30]
 const PLUG_REMINDER_HOUR_OPTIONS = [17, 18, 19, 20, 21, 22, 23]
+const STORM_DURATION_OPTIONS = [10, 15, 20, 25, 30]
 
 /**
  * @param hour - Hour of the day (0-23)
@@ -739,6 +744,14 @@ export async function loadWinterConfigScreen() {
         label: t('config.winter.plugReminderThreshold'),
         options: COLD_THRESHOLD_OPTIONS_C,
         mapDisplayValue: (value) => formatTemperature(Number(value), unit),
+        allowCustom: false,
+        isRequired: true,
+      },
+      stormDurationMinutes: {
+        type: 'dropdown',
+        label: t('config.winter.stormDuration'),
+        options: STORM_DURATION_OPTIONS,
+        mapDisplayValue: (value) => t('config.minutes', { minutes: value }),
         allowCustom: false,
         isRequired: true,
       },

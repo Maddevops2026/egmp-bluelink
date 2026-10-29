@@ -108,6 +108,10 @@ const icons: Record<string, icon> = {
     iconName: 'minus.plus.batteryblock',
     color: Color.dynamic(Color.black(), Color.white()),
   },
+  trip: {
+    iconName: 'map',
+    color: Color.dynamic(Color.black(), Color.white()),
+  },
   'charging-log': {
     iconName: 'list.bullet.rectangle',
     color: Color.dynamic(Color.black(), Color.white()),

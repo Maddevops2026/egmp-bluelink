@@ -68,3 +68,13 @@ With the charging log on, the log screen shows a report for each month: distance
 
 Avec le journal de recharge activé, l'écran du journal affiche un bilan pour chaque mois : distance parcourue (d'après l'odomètre, lu à chaque état), énergie rechargée, coût des recharges et économie par rapport à une auto à essence (prix et consommation dans les réglages du journal). Siri : « bilan du mois ». En option, une notification envoie le bilan du mois précédent au début de chaque mois.
 {: .fs-5 .fw-300 }
+
+## Trip Planner (Québec)
+
+The "Plan a Trip" row of the app (or Siri "trip to Québec") plans a trip from the car position to a city or address. The route comes from the public OSRM server (OpenStreetMap), the destination from the Open-Meteo geocoding (cities) or OpenStreetMap Nominatim (addresses). When the range is not enough, the app suggests Circuit électrique fast chargers (open data, refreshed weekly) within 5 km of the route, preferring the most powerful ones, and assumes a charge to 80 % at each stop. A 15 % range reserve is kept (25 % when it is cold). "Open in Maps" starts Apple Plans directions to the first stop (or the destination). FLO and other networks do not publish open data, so they are not included. This is an estimate: the car's own navigation (which also preconditions the battery on the way to a charger) remains the reference.
+{: .fs-5 .fw-300 }
+
+### Planificateur de trajet (Québec)
+
+La ligne « Planifier un trajet » de l'app (ou Siri « trajet vers Québec ») planifie un trajet de la position de l'auto vers une ville ou une adresse. L'itinéraire vient du serveur public OSRM (OpenStreetMap), la destination du géocodage d'Open-Meteo (villes) ou de Nominatim d'OpenStreetMap (adresses). Si l'autonomie ne suffit pas, l'app propose des bornes rapides du Circuit électrique (données ouvertes, mises à jour chaque semaine) à moins de 5 km du trajet, en privilégiant les plus puissantes, et suppose une recharge jusqu'à 80 % à chaque arrêt. Une réserve d'autonomie de 15 % est gardée (25 % par temps froid). « Ouvrir dans Plans » lance l'itinéraire Plans vers le premier arrêt (ou la destination). FLO et les autres réseaux ne publient pas de données ouvertes : ils ne sont donc pas inclus. Il s'agit d'une estimation : la navigation de l'auto (qui préconditionne aussi la batterie en route vers une borne) reste la référence.
+{: .fs-5 .fw-300 }

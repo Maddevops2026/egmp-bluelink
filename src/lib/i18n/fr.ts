@@ -462,6 +462,27 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'smart.failsafe':
     "La recharge reportée aurait dû démarrer. Touchez pour ouvrir l'app, elle relance la recharge au besoin.",
 
+  // Trip planner
+  'app.tripPlanner': 'Planifier un trajet',
+  'trip.title': 'Plan du trajet',
+  'trip.askDestination': 'Destination (ville ou adresse)',
+  'trip.destinationExample': 'Québec',
+  'trip.summary': '{destination} : {distance}, environ {duration} de route.',
+  'trip.noStop': 'Pas besoin de recharger : arrivée avec environ {soc} %.',
+  'trip.oneStop': '1 arrêt de recharge (borne rapide du Circuit électrique) :',
+  'trip.stops': '{count} arrêts de recharge (bornes rapides du Circuit électrique) :',
+  'trip.stop':
+    "• {name}, {city}, après {distance} : {power} kW, arrivée à environ {soc} %, recharge jusqu'à {target} %",
+  'trip.arrival': 'Arrivée à destination avec environ {soc} %.',
+  'trip.incomplete':
+    'Attention : pas assez de bornes rapides du Circuit électrique connues sur ce trajet pour un plan complet.',
+  'trip.cold': "Réserve d'autonomie portée à 25 % à cause du froid.",
+  'trip.estimate': "Estimation seulement : la navigation de l'auto reste la référence.",
+  'trip.noDestination': "Je n'ai pas trouvé la destination « {query} ».",
+  'trip.noRoute': "Je n'ai pas pu calculer l'itinéraire (position de l'auto ou réseau indisponible).",
+  'trip.openMaps': 'Ouvrir dans Plans',
+  'trip.siriNoDestination': 'Dites par exemple « trajet vers Québec ».',
+
   // Login / MFA
   'login.successTitle': 'Connexion réussie',
   'login.successMessage': 'Cet écran devrait se fermer tout seul. Sinon, fermez la fenêtre.',

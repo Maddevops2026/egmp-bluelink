@@ -9,6 +9,7 @@ import { getHealthSummary } from 'lib/vehicleHealth'
 import { saveParkedPosition, runWalkAwayCheck } from 'lib/geofence'
 import { runPeakCheck, forceChargeDuringPeak } from 'lib/hqPeak'
 import { getChargeAdvice, runSmartChargeCheck } from 'lib/smartCharge'
+import { geocodeDestination, planTrip, describeTripPlan } from 'lib/tripPlanner'
 import { getMonthlyReports, describeMonthlyReport, getMonthKey, formatMonth } from 'lib/chargingLog'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getWarmClimateRequest, getCoolClimateRequest } from 'lib/climate'
@@ -504,6 +505,25 @@ async function bestTimeToCharge(bl: Bluelink): Promise<string> {
   return await getChargeAdvice(bl.getConfig(), status)
 }
 
+/**
+ * Trip planning ("trajet vers Québec", "itinéraire pour Sherbrooke", "trip to Quebec City").
+ * @param bl - Bluelink instance
+ * @param _data - Unused
+ * @param request - Normalized request (the destination is what follows "vers", "pour", "à" or "to")
+ * @returns The Siri response
+ */
+async function tripPlan(bl: Bluelink, _data?: any, request?: string): Promise<string> {
+  // what follows the last "vers / pour / à / to" (ex: "trajet pour aller a quebec" -> "quebec")
+  const match = (request || '').match(/.*\b(?:vers|pour|jusqu'a|a|to)\s+(.+)$/)
+  const query = match && match[1] ? match[1].replace(/[?.!]+$/, '').trim() : ''
+  if (!query) return t('trip.siriNoDestination')
+  const destination = await geocodeDestination(query)
+  if (!destination) return t('trip.noDestination', { query })
+  const status = await bl.getStatus(false, true)
+  const plan = await planTrip(bl.getConfig(), status, destination)
+  return plan ? describeTripPlan(bl.getConfig(), plan).replace(/\n• /g, '. ').replace(/\n/g, ' ') : t('trip.noRoute')
+}
+
 interface commandDetection {
   words: string[]
   function: (bl: Bluelink, data?: any, request?: string) => Promise<string>
@@ -542,6 +562,10 @@ const commandMap: commandDetection[] = [
   // storm mode ("mode tempête", "storm mode") - before snow: "tempête de neige" is storm mode
   { words: ['storm'], function: storm },
   { words: ['tempete'], function: storm },
+  // trip planning ("trajet vers Québec", "trip to Quebec City")
+  { words: ['trajet'], function: tripPlan },
+  { words: ['itineraire'], function: tripPlan },
+  { words: ['trip'], function: tripPlan },
   // best time to charge ("quand recharger?", "meilleur moment pour recharger", "best time to charge")
   { words: ['quand', 'recharge'], function: bestTimeToCharge },
   { words: ['meilleur moment'], function: bestTimeToCharge },

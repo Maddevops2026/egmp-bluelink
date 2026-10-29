@@ -42,6 +42,7 @@ import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getHealthIssues, getHealthSummary } from 'lib/vehicleHealth'
 import { onStatusUpdate } from 'lib/statusHooks'
 import { loadChargingLogScreen } from 'chargingLogView'
+import { loadTripPlanner } from 'tripView'
 
 interface updatingActions {
   status?: {
@@ -680,6 +681,12 @@ const pageIcons = connect(
           },
         },
       ),
+      // trip planner with Circuit électrique fast charging stops
+      Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('app.tripPlanner'), { align: 'left', width: '70%' })], {
+        onTap() {
+          loadTripPlanner(bl)
+        },
+      }),
       // charging log: sessions, winter effect and CSV export
       Div(
         [

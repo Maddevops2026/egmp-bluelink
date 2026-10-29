@@ -447,6 +447,25 @@ const en = {
   'smart.failsafeTitle': 'Check that charging started',
   'smart.failsafe': 'The delayed charge should have started. Tap to open the app, it restarts the charge if needed.',
 
+  // Trip planner (lib/tripPlanner.ts)
+  'app.tripPlanner': 'Plan a Trip',
+  'trip.title': 'Trip plan',
+  'trip.askDestination': 'Destination (city or address)',
+  'trip.destinationExample': 'Québec',
+  'trip.summary': '{destination}: {distance}, about {duration} of driving.',
+  'trip.noStop': 'No charging needed: arrival with about {soc}%.',
+  'trip.oneStop': '1 charging stop (Circuit électrique fast charger):',
+  'trip.stops': '{count} charging stops (Circuit électrique fast chargers):',
+  'trip.stop': '• {name}, {city}, after {distance}: {power} kW, arrival at about {soc}%, charge to {target}%',
+  'trip.arrival': 'Arrival at the destination with about {soc}%.',
+  'trip.incomplete': 'Warning: not enough known Circuit électrique fast chargers on this route for a complete plan.',
+  'trip.cold': 'Range reserve raised to 25% because of the cold.',
+  'trip.estimate': "Estimate only: the car's navigation remains the reference.",
+  'trip.noDestination': 'I could not find the destination "{query}".',
+  'trip.noRoute': 'I could not compute the route (car position or network unavailable).',
+  'trip.openMaps': 'Open in Maps',
+  'trip.siriNoDestination': 'Say for example "trip to Québec".',
+
   // Language names - always shown in their own language
   'language.en': 'English',
   'language.fr': 'Français',

@@ -296,3 +296,55 @@ export async function checkBetterProgram(config: Config) {
     // best effort
   }
 }
+
+export interface GainForecast {
+  /** Days of history used (at least 30) */
+  days: number
+  /** Home kWh per year (charger), projected */
+  homeKwhPerYear: number
+  /** Credits per year, projected */
+  creditsPerYear: number
+  /** Public kWh per year (battery), projected */
+  publicKwhPerYear: number
+  /** Extra yearly gain if this share of public charging moved home: credits + cheaper electricity */
+  shifts: { share: number; extraCredits: number; extraSavings: number }[]
+}
+
+/**
+ * Yearly gain forecast from the charging habits, and the extra gain of charging more at home.
+ * @param config - App config (rates, credit rate)
+ * @param sessions - Charging sessions
+ * @returns The forecast, or undefined without any closed session
+ */
+export function getGainForecast(config: Config, sessions: ChargingSession[]): GainForecast | undefined {
+  const closed = sessions.filter((x) => !x.open)
+  const first = closed[0]
+  if (!first) return undefined
+  const days = Math.max((Date.now() - first.start) / (24 * 60 * 60 * 1000), 30)
+  const perYear = 365.25 / days
+  const homeKwh = closed
+    .filter((x) => isHomeSession(config, x))
+    .reduce((total, x) => total + getChargerEnergy(config, x), 0)
+  const publicSessions = closed.filter((x) => !isHomeSession(config, x))
+  const publicKwh = publicSessions.reduce((total, x) => total + getSessionEnergy(config, x), 0)
+  const publicCost = publicSessions.reduce((total, x) => total + getSessionCost(config, x), 0)
+  const publicRate = publicKwh > 0 ? publicCost / publicKwh : getChargingLogConfig(config).publicDcRate
+  const creditRate = getCarbonConfig(config).creditRatePerKwh
+  const homeRate = getChargingLogConfig(config).homeRate
+  return {
+    days,
+    homeKwhPerYear: homeKwh * perYear,
+    creditsPerYear: homeKwh * perYear * creditRate,
+    publicKwhPerYear: publicKwh * perYear,
+    shifts: [0.25, 0.5, 1].map((share) => {
+      // the battery energy moved home is drawn from the home meter with the charging losses
+      const movedBattery = publicKwh * perYear * share
+      const movedCharger = movedBattery / AC_CHARGING_EFFICIENCY
+      return {
+        share,
+        extraCredits: movedCharger * creditRate,
+        extraSavings: movedBattery * publicRate - movedCharger * homeRate,
+      }
+    }),
+  }
+}

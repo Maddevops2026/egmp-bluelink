@@ -567,6 +567,11 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'profit.otherProgram': 'Autre programme',
   'profit.rateLabel': 'Crédit par kWh ($, ex. : 0,13 = 13 points)',
   'profit.chargerBrand': 'Marque / modèle de la borne à domicile',
+  'forecast.title': 'Prévision annuelle',
+  'forecast.yearly':
+    "Au rythme actuel : {credits} de crédits par année ({kwh} à domicile, d'après {days} jours d'historique).",
+  'forecast.shift':
+    "En faisant {share} % des recharges publiques à domicile : +{total} par année ({credits} de crédits + {savings} d'électricité moins chère).",
   'credits.compareTitle': 'Comparer les programmes de crédits (touchez pour modifier)',
   'credits.unknownRate': 'taux inconnu',
   'credits.current': 'actuel',

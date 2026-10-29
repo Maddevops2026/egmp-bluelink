@@ -124,3 +124,11 @@ The profitability screen lists the credit programs with their rates: the publish
 
 L'écran de rentabilité liste les programmes de crédits avec leurs taux : le taux publié (Roulez Électrique), une source de taux facultative (liste JSON à l'URL de votre choix, mise à jour chaque semaine) et ce que vous saisissez (touchez un programme : taux, promotion en cours, compatible avec ma borne). Une notification vous avertit une fois quand un programme compatible avec votre borne paie plus que le vôtre, ou annonce une promotion.
 {: .fs-5 .fw-300 }
+
+### Gain forecast / Prévision des gains
+
+The profitability screen projects your yearly credits from your charging habits (home charging per day over the history, at least 30 days), and simulates the extra yearly gain if 25 %, 50 % or 100 % of your public charging moved home: extra credits plus the cheaper home electricity (charging losses included).
+{: .fs-5 .fw-300 }
+
+L'écran de rentabilité projette vos crédits annuels d'après vos habitudes (recharge à domicile par jour sur l'historique, au moins 30 jours), et simule le gain annuel supplémentaire si 25 %, 50 % ou 100 % de vos recharges publiques se faisaient à domicile : crédits en plus et électricité à domicile moins chère (pertes de recharge comprises).
+{: .fs-5 .fw-300 }

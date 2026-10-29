@@ -548,6 +548,11 @@ const en = {
   'profit.otherProgram': 'Other program',
   'profit.rateLabel': 'Credit per kWh ($, ex: 0.13 = 13 points)',
   'profit.chargerBrand': 'Home charger brand / model',
+  'forecast.title': 'Yearly forecast',
+  'forecast.yearly':
+    'At your current pace: {credits} of credits per year ({kwh} at home, from {days} days of history).',
+  'forecast.shift':
+    'With {share}% of public charging moved home: +{total} per year ({credits} credits + {savings} cheaper electricity).',
   'credits.compareTitle': 'Compare credit programs (tap to edit)',
   'credits.unknownRate': 'rate unknown',
   'credits.current': 'current',

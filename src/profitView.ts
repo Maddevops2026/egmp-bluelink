@@ -10,6 +10,7 @@ import {
   getProgramRates,
   setProgramRate,
   ProgramRate,
+  getGainForecast,
 } from 'lib/carbonCredits'
 import { quickOptions, textInput } from 'lib/scriptable-utils'
 
@@ -40,6 +41,7 @@ export async function loadProfitScreen() {
       pageTitle(),
       credits(),
       recommendation(),
+      forecastSection(),
       programSection(),
       Spacer({ rowHeight: 20 }),
       note(),
@@ -106,6 +108,34 @@ function describeProgram(config: Config, program: ProgramRate): string {
   if (program.source === 'remote') parts.push(t('credits.fromSource'))
   return parts.join(' · ')
 }
+
+const forecastSection = connect(({ state: { sessions } }) => {
+  const config = getConfig()
+  if (!getCarbonConfig(config).enabled) return Spacer()
+  const forecast = getGainForecast(config, sessions)
+  if (!forecast) return Spacer()
+  const lines = [
+    t('forecast.yearly', {
+      credits: money(config, forecast.creditsPerYear),
+      kwh: kwh(forecast.homeKwhPerYear),
+      days: Math.round(forecast.days),
+    }),
+    ...forecast.shifts
+      .filter(() => forecast.publicKwhPerYear > 0)
+      .map((shift) =>
+        t('forecast.shift', {
+          share: Math.round(shift.share * 100),
+          total: money(config, shift.extraCredits + shift.extraSavings),
+          credits: money(config, shift.extraCredits),
+          savings: money(config, shift.extraSavings),
+        }),
+      ),
+  ]
+  return [
+    Div([P(t('forecast.title'), { font: (n) => Font.boldSystemFont(n), fontSize: 20, align: 'left' })]),
+    ...lines.map((line) => Div([P(line, { align: 'left', fontSize: 14 })], { height: 55 })),
+  ]
+})
 
 const programSection = connect(({ state: { programs } }) => {
   const config = getConfig()

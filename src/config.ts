@@ -221,6 +221,8 @@ export interface GeofenceConfig {
   action: 'alert' | 'lock'
   /** Beyond this distance from the car, an unlocked car is reported / locked */
   distanceMeters: number
+  /** Parking meter: reminder this many minutes before it expires (see lib/parking.ts) */
+  meterReminderMinutes: number
 }
 
 /** Vehicle health warnings (see lib/vehicleHealth.ts) */
@@ -380,6 +382,7 @@ const DEFAULT_CONFIG = {
   geofenceConfig: {
     action: 'alert',
     distanceMeters: 100,
+    meterReminderMinutes: 10,
   },
   healthConfig: {
     alertsEnabled: false,
@@ -1242,6 +1245,14 @@ export async function loadGeofenceConfigScreen() {
         label: t('config.geofence.distance'),
         options: GEOFENCE_DISTANCE_OPTIONS,
         mapDisplayValue: (value) => formatDistance(Number(value), distanceUnit),
+        allowCustom: false,
+        isRequired: true,
+      },
+      meterReminderMinutes: {
+        type: 'dropdown',
+        label: t('config.geofence.meterReminder'),
+        options: [5, 10, 15, 20, 30],
+        mapDisplayValue: (value) => t('config.chargeAlert.minutesBefore', { minutes: value }),
         allowCustom: false,
         isRequired: true,
       },

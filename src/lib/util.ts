@@ -108,6 +108,10 @@ const icons: Record<string, icon> = {
     iconName: 'minus.plus.batteryblock',
     color: Color.dynamic(Color.black(), Color.white()),
   },
+  parking: {
+    iconName: 'parkingsign.circle',
+    color: Color.dynamic(Color.black(), Color.white()),
+  },
   maintenance: {
     iconName: 'wrench.and.screwdriver',
     color: Color.dynamic(Color.black(), Color.white()),

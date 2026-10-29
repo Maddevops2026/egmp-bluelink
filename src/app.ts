@@ -44,6 +44,7 @@ import { onStatusUpdate } from 'lib/statusHooks'
 import { loadChargingLogScreen } from 'chargingLogView'
 import { loadTripPlanner } from 'tripView'
 import { loadMaintenanceScreen } from 'maintenanceView'
+import { loadParkingMenu } from 'parkingView'
 
 interface updatingActions {
   status?: {
@@ -686,6 +687,12 @@ const pageIcons = connect(
       Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('app.tripPlanner'), { align: 'left', width: '70%' })], {
         onTap() {
           loadTripPlanner(bl)
+        },
+      }),
+      // parking: position, walking directions, parking meter timer
+      Div([Img(getTintedIcon('parking'), { align: 'center' }), P(t('app.parking'), { align: 'left', width: '70%' })], {
+        onTap() {
+          loadParkingMenu(bl)
         },
       }),
       // maintenance reminders (real odometer, Québec winter tires)

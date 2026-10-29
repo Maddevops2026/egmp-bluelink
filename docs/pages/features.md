@@ -96,3 +96,13 @@ The "Maintenance" row of the app tracks tire rotation (12,000 km by default), ca
 
 La ligne « Entretien » de l'app suit la permutation des pneus (12 000 km par défaut), le filtre à air de l'habitacle et l'inspection des freins (24 000 km ou 12 mois) d'après le vrai kilométrage lu par l'app. Touchez un entretien une fois fait pour noter l'odomètre et la date : une notification arrive quand il est de nouveau dû. Réglez les intervalles selon votre manuel du propriétaire dans les réglages d'entretien. En option, rappels des pneus d'hiver au Québec : ils sont obligatoires du 1er décembre au 15 mars ([Québec.ca](https://www.quebec.ca/transports/conduire-en-hiver/pneus-hiver)) ; les rappels arrivent en novembre (pose) et à la mi-avril (retrait, quelques semaines après le 15 mars comme le recommande le gouvernement). Siri : « entretien ».
 {: .fs-5 .fw-300 }
+
+## Parking Reminder
+
+The "Parking" row of the app saves the parking position (iPhone position; the "parked" Shortcuts command does the same, see the walk away automation), opens Apple Plans walking directions back to the car, and starts a parking meter timer: a notification comes a few minutes before it expires (10 by default, Settings > Parking and Walk Away Check) and when it expires. Without a saved position, the last Bluelink location is used. Siri: "where is my car", "parking meter 2 hours".
+{: .fs-5 .fw-300 }
+
+### Rappel de stationnement
+
+La ligne « Stationnement » de l'app enregistre la position de stationnement (position de l'iPhone ; la commande Raccourcis « stationné » fait de même, voir l'automatisation de vérification en s'éloignant), ouvre l'itinéraire à pied dans Plans pour retourner à l'auto et lance un minuteur de parcomètre : une notification arrive quelques minutes avant l'expiration (10 par défaut, Réglages > Stationnement et vérification en s'éloignant) puis à l'expiration. Sans position enregistrée, la dernière position Bluelink est utilisée. Siri : « où est l'auto? », « parcomètre 2 heures ».
+{: .fs-5 .fw-300 }

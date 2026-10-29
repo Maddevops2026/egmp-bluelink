@@ -207,8 +207,9 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.hqPeak.offer.TPC-DPC': 'Tarif Flex D (TPC-DPC)',
   'config.hqPeak.pauseCharging': 'Suspendre la recharge à domicile pendant les pointes (relancée après)',
   'config.hqPeak.announce': 'Avertir quand une pointe est annoncée',
-  'config.geofenceSettings': "Vérification en s'éloignant",
-  'config.geofence.title': "Vérification en s'éloignant",
+  'config.geofenceSettings': "Stationnement et vérification en s'éloignant",
+  'config.geofence.title': "Stationnement et vérification en s'éloignant",
+  'config.geofence.meterReminder': 'Rappel du parcomètre',
   'config.geofence.subtitle':
     "Utilisée par les commandes Raccourcis « stationné » et « éloigné » : l'auto n'est jamais déverrouillée",
   'config.geofence.action': "Si vous vous éloignez d'une auto non verrouillée",
@@ -521,6 +522,27 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'maintenance.winterTiresEnabled': "Rappels des pneus d'hiver (Québec)",
   'maintenance.months': 'tous les {months} mois',
   'maintenance.orEvery': 'ou',
+
+  // Parking
+  'app.parking': 'Stationnement',
+  'parking.title': 'Stationnement',
+  'parking.unknown':
+    "Je ne sais pas où l'auto est stationnée : enregistrez la position avec « stationné » ou depuis le menu Stationnement.",
+  'parking.wherePhone': "L'auto est stationnée près de {address} (position enregistrée {time}).",
+  'parking.whereCar': "L'auto est près de {address} (dernière position Bluelink, {time}).",
+  'parking.meterUntil': "Parcomètre jusqu'à {time}.",
+  'parking.saveHere': 'Enregistrer la position de stationnement ici',
+  'parking.goThere': "Retourner à l'auto à pied (Plans)",
+  'parking.startMeter': 'Lancer un minuteur de parcomètre',
+  'parking.cancelMeter': 'Annuler le minuteur de parcomètre',
+  'parking.meterMinutes': 'Temps de stationnement payé (minutes)',
+  'parking.meterStarted': "Minuteur de parcomètre jusqu'à {time} : rappel {minutes} min avant.",
+  'parking.meterCancelled': 'Minuteur de parcomètre annulé.',
+  'parking.meterSoonTitle': 'Parcomètre',
+  'parking.meterSoon': 'Le parcomètre expire dans {minutes} min ({time}).',
+  'parking.meterEndTitle': 'Parcomètre expiré',
+  'parking.meterEnd': 'Votre temps de stationnement payé est terminé.',
+  'parking.meterNoDelay': 'Dites-moi combien de temps, par exemple « parcomètre 2 heures ».',
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

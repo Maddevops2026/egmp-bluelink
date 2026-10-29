@@ -11,6 +11,7 @@ import { runPeakCheck, forceChargeDuringPeak } from 'lib/hqPeak'
 import { getChargeAdvice, runSmartChargeCheck } from 'lib/smartCharge'
 import { geocodeDestination, planTrip, describeTripPlan } from 'lib/tripPlanner'
 import { getMaintenanceSummary } from 'lib/maintenance'
+import { describeParking, startParkingMeter } from 'lib/parking'
 import { getMonthlyReports, describeMonthlyReport, getMonthKey, formatMonth } from 'lib/chargingLog'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getWarmClimateRequest, getCoolClimateRequest } from 'lib/climate'
@@ -535,6 +536,28 @@ async function maintenanceCheck(bl: Bluelink): Promise<string> {
   return getMaintenanceSummary(bl.getConfig(), status).replace(/\n/g, '. ')
 }
 
+/**
+ * "Où est l'auto?" / "where is my car": parking address and age of the position.
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function whereIsTheCar(bl: Bluelink): Promise<string> {
+  return await describeParking(bl.getCachedStatus())
+}
+
+/**
+ * "Parcomètre 2 heures" / "parking meter 90 minutes": parking meter timer with reminders.
+ * @param bl - Bluelink instance
+ * @param _data - Unused
+ * @param request - Normalized request (the duration is read like a departure delay)
+ * @returns The Siri response
+ */
+async function parkingMeter(bl: Bluelink, _data?: any, request?: string): Promise<string> {
+  const minutes = parseDepartureDelay(request || '')
+  if (!minutes || minutes <= 0) return t('parking.meterNoDelay')
+  return await startParkingMeter(bl.getConfig(), minutes)
+}
+
 interface commandDetection {
   words: string[]
   function: (bl: Bluelink, data?: any, request?: string) => Promise<string>
@@ -592,6 +615,12 @@ const commandMap: commandDetection[] = [
   // monthly report ("bilan du mois", "monthly report")
   { words: ['bilan'], function: monthlyReport },
   { words: ['monthly'], function: monthlyReport },
+  // parking ("où est l'auto?", "parcomètre 2 heures", "where is my car", "parking meter 90 minutes")
+  { words: ['parcometre'], function: parkingMeter },
+  { words: ['parking', 'meter'], function: parkingMeter },
+  { words: ['ou est', 'auto'], function: whereIsTheCar },
+  { words: ['ou est', 'voiture'], function: whereIsTheCar },
+  { words: ['where', 'car'], function: whereIsTheCar },
   // walk away check: "stationné" saves the parking position, "éloigné" checks the lock state from afar
   { words: ['stationn'], function: parked },
   { words: ['parked'], function: parked },

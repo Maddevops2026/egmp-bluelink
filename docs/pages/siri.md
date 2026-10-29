@@ -229,6 +229,8 @@ Quand l'iPhone est en français, l'app reconnaît aussi les phrases françaises 
 | « **Quand** **recharge**r? », « **Meilleur moment** pour recharger » | quand + recharge, meilleur moment | Heure idéale pour recharger (et relance d'une recharge reportée) |
 | « **Trajet** vers Québec », « Itinéraire pour Sherbrooke » | trajet, itinéraire | Plan du trajet avec arrêts aux bornes rapides du Circuit électrique |
 | « **Entretien** de l'auto » | entretien | Prochains entretiens (kilométrage réel) et pneus d'hiver |
+| « **Où est** l'**auto**? » | où est + auto | Adresse où l'auto est stationnée |
+| « **Parcomètre** 2 heures » | parcomètre | Minuteur de parcomètre avec rappel avant l'expiration |
 | « **Mode tempête** » | tempête | Dégivrage maximal, volant, sièges et rétroviseurs chauffants |
 | « **Rappel** », « Est-ce que l'auto est **branché**e? » | rappel, branché | Vérification du rappel « oubli de brancher » |
 | « **Données** » | données | Données brutes (pour Raccourcis) |

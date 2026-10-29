@@ -12,7 +12,7 @@ import {
 import { createApp } from 'app'
 import { getAppLogger } from './lib/util'
 import { processSiriRequest } from 'siri'
-import { getConfig, loadConfigScreen, configExists, setConfig } from 'config'
+import { getConfig, loadConfigScreen, configExists, setConfig, applyDisplayPreferences } from 'config'
 import { confirm, quickOptions } from './lib/scriptable-utils'
 import { t } from './lib/i18n'
 ;(async () => {
@@ -25,6 +25,8 @@ import { t } from './lib/i18n'
 
   const logger = getAppLogger()
   const blConfig = getConfig()
+  // language (and theme) preferences must be applied before anything is displayed
+  applyDisplayPreferences(blConfig)
   let bl = undefined
 
   // Init Bluelink - Deal with region exceptions if needed

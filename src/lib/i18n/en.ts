@@ -169,6 +169,8 @@ const en = {
   'config.chargeAlert.scope.all': 'All charging sessions',
   'config.chargeAlert.idleReminder': 'Almost done reminder',
   'config.chargeAlert.minutesBefore': '{minutes} min before the end',
+  'config.chargeAlert.progressEnabled': 'Notify at charging milestones (estimate)',
+  'config.chargeAlert.progressThresholds': 'Milestones',
   'config.preconditionSettings': 'Departure Preconditioning',
   'config.precondition.title': 'Departure Preconditioning',
   'config.precondition.subtitle': 'Starts the climate before your calendar events, based on the forecast at departure',
@@ -281,6 +283,8 @@ const en = {
   'chargeAlert.done': 'The car should have reached {percent}%. Move it to avoid idle fees.',
   'chargeAlert.doneNoTarget': 'Charging should be complete. Move the car to avoid idle fees.',
   'chargeAlert.soonTitle': 'Charging almost complete',
+  'chargeAlert.progressTitle': 'Charging: {percent}%',
+  'chargeAlert.progress': 'The battery should be at about {percent}% (estimate), charging ends around {time}.',
   'chargeAlert.soon': 'About {minutes} minutes left (estimate). Head back to the car to avoid idle fees.',
 
   // Language names - always shown in their own language

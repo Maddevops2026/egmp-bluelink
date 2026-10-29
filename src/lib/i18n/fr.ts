@@ -171,6 +171,8 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.chargeAlert.scope.all': 'Toutes les recharges',
   'config.chargeAlert.idleReminder': 'Rappel avant la fin',
   'config.chargeAlert.minutesBefore': '{minutes} min avant la fin',
+  'config.chargeAlert.progressEnabled': 'Avertir aux paliers de recharge (estimation)',
+  'config.chargeAlert.progressThresholds': 'Paliers',
   'config.preconditionSettings': 'Préconditionnement des départs',
   'config.precondition.title': 'Préconditionnement des départs',
   'config.precondition.subtitle':
@@ -286,6 +288,9 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'chargeAlert.done': "L'auto devrait avoir atteint {percent} %. Déplacez-la pour éviter les frais d'attente.",
   'chargeAlert.doneNoTarget': "La recharge devrait être terminée. Déplacez l'auto pour éviter les frais d'attente.",
   'chargeAlert.soonTitle': 'Recharge presque terminée',
+  'chargeAlert.progressTitle': 'Recharge : {percent} %',
+  'chargeAlert.progress':
+    'La batterie devrait être à environ {percent} % (estimation), fin de la recharge vers {time}.',
   'chargeAlert.soon':
     "Il reste environ {minutes} minutes (estimation). Retournez à l'auto pour éviter les frais d'attente.",
 

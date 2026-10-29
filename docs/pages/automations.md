@@ -139,3 +139,11 @@ The app can notify you a few minutes before charging ends ("almost done") and wh
 
 L'app peut vous avertir quelques minutes avant la fin de la recharge (« presque terminée ») puis quand elle devrait être terminée, pour déplacer l'auto avant les frais d'attente. Activez-les dans Réglages > Notifications de recharge, pour les bornes rapides seulement (par défaut) ou toutes les recharges, et choisissez le rappel (5 minutes avant la fin par défaut). Les notifications sont programmées sur l'iPhone d'après l'heure de fin estimée du dernier état de l'auto. Chaque nouvel état (widget, app, Siri) les met à jour, et elles sont retirées quand l'auto ne se recharge plus. Les heures sont des estimations, et une notification peut encore arriver si vous débranchez plus tôt sans qu'un nouvel état soit lu.
 {: .fs-5 .fw-300 }
+
+### Charging milestones / Paliers de recharge
+
+Optionally (Settings > Charging Notifications), the app also notifies you when the charge should reach chosen milestones (50 % and 80 % by default). Times are estimated linearly between the current charge and the charge limit, and DC charging slows down near the end, so later milestones often come a little later. While charging, the rectangular lock screen widget shows the charge limit the car is charging to (ex: "45% → 80%").
+{: .fs-5 .fw-300 }
+
+En option (Réglages > Notifications de recharge), l'app vous avertit aussi quand la recharge devrait atteindre les paliers choisis (50 % et 80 % par défaut). Les heures sont estimées de façon linéaire entre la charge actuelle et la limite de recharge. Comme la recharge rapide ralentit vers la fin, les derniers paliers arrivent souvent un peu plus tard. Pendant la recharge, le widget rectangulaire de l'écran verrouillé affiche aussi la limite visée (ex. : « 45% → 80% »).
+{: .fs-5 .fw-300 }

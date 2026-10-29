@@ -14,6 +14,7 @@ import { Logger } from './lib/logger'
 import { t, getLocale } from './lib/i18n'
 import { widgetBackgroundColor, widgetTextColor, widgetStatusColor } from './lib/theme'
 import { getWeather, formatTemperature } from './lib/weather'
+import { getChargeTarget } from './lib/chargeAlerts'
 
 // Widget colors follow the widget theme setting (automatic by default) - see lib/theme.ts
 
@@ -726,9 +727,15 @@ export async function createHomeScreenRectangleWidget(config: Config, bl: Blueli
   }
 
   batteryPercentStack.addSpacer(3)
-  const batteryPercentText = batteryPercentStack.addText(`${batteryPercent.toString()}%`)
+  // while charging, show the charge limit the car is charging to (ex: "45% → 80%")
+  const chargeTarget = isCharging ? getChargeTarget(status) : undefined
+  const batteryPercentText = batteryPercentStack.addText(
+    chargeTarget ? `${batteryPercent.toString()}% → ${chargeTarget}%` : `${batteryPercent.toString()}%`,
+  )
   batteryPercentText.textColor = getBatteryPercentColor(status.status.soc)
   batteryPercentText.font = Font.boldSystemFont(15)
+  batteryPercentText.lineLimit = 1
+  batteryPercentText.minimumScaleFactor = 0.7
 
   if (isCharging) {
     const chargeComplete = getChargeCompletionString(lastSeen, remainingChargingTime, 'short', true)

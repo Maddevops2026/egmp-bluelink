@@ -158,6 +158,10 @@ export interface ChargeAlertConfig {
   scope: 'dc' | 'all'
   /** How long before the estimated end the "almost done" notification fires */
   idleReminderMinutes: number
+  /** Notifications when the charge reaches milestones (estimated) */
+  progressEnabled: boolean
+  /** Milestones in percent (see PROGRESS_THRESHOLD_OPTIONS) */
+  progressThresholds: number[]
 }
 
 /** Departure preconditioning from the calendar (see lib/precondition.ts) */
@@ -262,6 +266,8 @@ const DEFAULT_CONFIG = {
     chargeDoneEnabled: false,
     scope: 'dc',
     idleReminderMinutes: 5,
+    progressEnabled: false,
+    progressThresholds: [50, 80],
   },
   preconditionConfig: {
     enabled: false,
@@ -320,6 +326,8 @@ export function getChargeAlertConfig(config: Config): ChargeAlertConfig {
 }
 
 const IDLE_REMINDER_OPTIONS = [2, 5, 10, 15]
+// Charging milestones offered in the settings (percent)
+export const PROGRESS_THRESHOLD_OPTIONS = [50, 60, 70, 80, 90]
 
 // Threshold choices offered in the winter settings (Celsius) - a list avoids typing negative numbers on the
 // decimal keypad, which has no minus key
@@ -893,6 +901,18 @@ export async function loadChargeAlertConfigScreen() {
         mapDisplayValue: (value) => t('config.chargeAlert.minutesBefore', { minutes: value }),
         allowCustom: false,
         isRequired: true,
+      },
+      progressEnabled: {
+        type: 'checkbox',
+        label: t('config.chargeAlert.progressEnabled'),
+        isRequired: false,
+      },
+      progressThresholds: {
+        type: 'selectMulti',
+        label: t('config.chargeAlert.progressThresholds'),
+        options: PROGRESS_THRESHOLD_OPTIONS,
+        mapDisplayValue: (value) => `${value} %`,
+        isRequired: false,
       },
     },
   })(getChargeAlertConfig(getConfig()))

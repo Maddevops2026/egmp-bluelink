@@ -276,8 +276,63 @@ export function describeTripPlan(config: Config, plan: TripPlan): string {
     }
     lines.push(t('trip.arrival', { soc: Math.max(plan.arrivalSoc, 0) }))
   }
+  if (plan.stops.length > 0) lines.push(t('trip.preconditionTip'))
   if (plan.incomplete) lines.push(t('trip.incomplete'))
   if (plan.coldReserve) lines.push(t('trip.cold'))
   lines.push(t('trip.estimate'))
   return lines.join('\n')
+}
+
+// Battery preconditioning reminder: before each fast charging stop (longer when it is cold)
+const PRECONDITION_LEAD_COLD = 30 // minutes
+const PRECONDITION_LEAD = 20 // minutes
+// Average share of the peak power actually delivered between the arrival level and 80 %
+const AVERAGE_DC_POWER_SHARE = 0.6
+const PRECONDITION_ID_PREFIX = 'egmp-bluelink-battery-precondition-'
+
+/**
+ * Estimated time spent charging at a stop, from its arrival level to the 80 % target.
+ * @param stop - Charging stop
+ * @param batteryCapacityKwh - Usable battery capacity
+ * @returns Minutes
+ */
+function estimateChargingMinutes(stop: ChargingStop, batteryCapacityKwh: number): number {
+  const energy = (Math.max(STOP_CHARGE_TARGET - stop.arrivalSoc, 0) / 100) * batteryCapacityKwh
+  const power = Math.max(Math.min(stop.site.maxPowerKw, 240) * AVERAGE_DC_POWER_SHARE, 20) // E-GMP peaks ~240 kW
+  return (energy / power) * 60
+}
+
+/**
+ * "Leave now": schedules a reminder before each fast charging stop to precondition the battery (the Bluelink API has
+ * no remote command for it - the car does it when its own navigation goes to a charger, or from the EV menu).
+ * @param plan - Trip plan
+ * @param batteryCapacityKwh - Usable battery capacity (charging time estimate for later stops)
+ * @returns Number of reminders scheduled
+ */
+export async function scheduleBatteryPreconditionReminders(
+  plan: TripPlan,
+  batteryCapacityKwh: number,
+): Promise<number> {
+  const lead = plan.coldReserve ? PRECONDITION_LEAD_COLD : PRECONDITION_LEAD
+  const pending = await Notification.allPending()
+  await Notification.removePending(
+    pending.map((x) => x.identifier).filter((id) => id.startsWith(PRECONDITION_ID_PREFIX)),
+  )
+  let chargingSoFar = 0 // minutes spent charging at the previous stops
+  let scheduled = 0
+  for (const [index, stop] of plan.stops.entries()) {
+    const arrival = Date.now() + (stop.minutesFromStart + chargingSoFar) * 60 * 1000
+    const remindAt = new Date(arrival - lead * 60 * 1000)
+    chargingSoFar += estimateChargingMinutes(stop, batteryCapacityKwh)
+    if (remindAt.getTime() < Date.now() + 60 * 1000) continue
+    const notification = new Notification()
+    notification.identifier = `${PRECONDITION_ID_PREFIX}${index}`
+    notification.threadIdentifier = 'egmp-bluelink-trip'
+    notification.title = t('trip.preconditionTitle')
+    notification.body = t('trip.preconditionBody', { minutes: lead, name: stop.site.name, city: stop.site.city })
+    notification.setTriggerDate(remindAt)
+    await notification.schedule()
+    scheduled++
+  }
+  return scheduled
 }

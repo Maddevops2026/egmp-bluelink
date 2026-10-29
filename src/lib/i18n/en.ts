@@ -464,6 +464,14 @@ const en = {
   'trip.noDestination': 'I could not find the destination "{query}".',
   'trip.noRoute': 'I could not compute the route (car position or network unavailable).',
   'trip.openMaps': 'Open in Maps',
+  'trip.leaveNow': 'Leave now (battery preconditioning reminders)',
+  'trip.remindersScheduled':
+    '{count} reminder(s) scheduled before the charging stops. Also start the route to the charger in the car navigation: it preconditions the battery itself.',
+  'trip.preconditionTip':
+    'Tip: precondition the battery before each fast charger (car EV menu, or the car navigation to the charger) for a faster charge, especially in the cold.',
+  'trip.preconditionTitle': 'Precondition the battery',
+  'trip.preconditionBody':
+    'About {minutes} min to the fast charger {name}, {city}: turn on battery preconditioning (EV menu) or start the car navigation to the charger.',
   'trip.siriNoDestination': 'Say for example "trip to Québec".',
 
   // Language names - always shown in their own language

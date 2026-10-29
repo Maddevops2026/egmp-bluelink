@@ -481,6 +481,14 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'trip.noDestination': "Je n'ai pas trouvé la destination « {query} ».",
   'trip.noRoute': "Je n'ai pas pu calculer l'itinéraire (position de l'auto ou réseau indisponible).",
   'trip.openMaps': 'Ouvrir dans Plans',
+  'trip.leaveNow': 'Partir maintenant (rappels de préconditionnement)',
+  'trip.remindersScheduled':
+    "{count} rappel(s) programmé(s) avant les arrêts de recharge. Lancez aussi l'itinéraire vers la borne dans la navigation de l'auto : elle préconditionne la batterie elle-même.",
+  'trip.preconditionTip':
+    "Conseil : préconditionnez la batterie avant chaque borne rapide (menu VÉ de l'auto, ou navigation de l'auto vers la borne) pour une recharge plus rapide, surtout par temps froid.",
+  'trip.preconditionTitle': 'Préconditionnez la batterie',
+  'trip.preconditionBody':
+    "Environ {minutes} min avant la borne rapide {name}, {city} : activez le préconditionnement de la batterie (menu VÉ) ou lancez la navigation de l'auto vers la borne.",
   'trip.siriNoDestination': 'Dites par exemple « trajet vers Québec ».',
 
   // Login / MFA

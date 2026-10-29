@@ -78,3 +78,11 @@ The "Plan a Trip" row of the app (or Siri "trip to Québec") plans a trip from t
 
 La ligne « Planifier un trajet » de l'app (ou Siri « trajet vers Québec ») planifie un trajet de la position de l'auto vers une ville ou une adresse. L'itinéraire vient du serveur public OSRM (OpenStreetMap), la destination du géocodage d'Open-Meteo (villes) ou de Nominatim d'OpenStreetMap (adresses). Si l'autonomie ne suffit pas, l'app propose des bornes rapides du Circuit électrique (données ouvertes, mises à jour chaque semaine) à moins de 5 km du trajet, en privilégiant les plus puissantes, et suppose une recharge jusqu'à 80 % à chaque arrêt. Une réserve d'autonomie de 15 % est gardée (25 % par temps froid). « Ouvrir dans Plans » lance l'itinéraire Plans vers le premier arrêt (ou la destination). FLO et les autres réseaux ne publient pas de données ouvertes : ils ne sont donc pas inclus. Il s'agit d'une estimation : la navigation de l'auto (qui préconditionne aussi la batterie en route vers une borne) reste la référence.
 {: .fs-5 .fw-300 }
+
+### Battery preconditioning before a fast charger / Préchauffage de la batterie avant une borne rapide
+
+The Bluelink API reports whether the battery is preconditioning but has no remote command to start it. The car preconditions the battery itself when its own navigation goes to a fast charger, or from the EV menu. So when a trip plan has charging stops, "Leave now" schedules a reminder before each stop (30 minutes before when it is cold, 20 otherwise, including an estimate of the charging time at the previous stops) and opens the directions to the first stop.
+{: .fs-5 .fw-300 }
+
+L'API Bluelink indique si la batterie se préconditionne, mais n'offre aucune commande à distance pour le lancer. L'auto préconditionne la batterie elle-même quand sa navigation se dirige vers une borne rapide, ou depuis le menu VÉ. Quand un plan de trajet comporte des arrêts de recharge, « Partir maintenant » programme donc un rappel avant chaque arrêt (30 minutes avant par temps froid, 20 sinon, en tenant compte d'une estimation du temps de recharge aux arrêts précédents) et ouvre l'itinéraire vers le premier arrêt.
+{: .fs-5 .fw-300 }

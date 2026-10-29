@@ -4,6 +4,7 @@ import { Bluelink, ClimateRequest, ChargeLimit } from 'lib/bluelink-regions/base
 import { getChargeCompletionString, sleep } from 'lib/util'
 import { t, getLocale } from 'lib/i18n'
 import { checkPlugReminder } from 'lib/plugReminder'
+import { checkSnowAlert } from 'lib/snowAlert'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getWarmClimateRequest, getCoolClimateRequest } from 'lib/climate'
 import { runPreconditionCheck, setManualDeparture, MAX_MANUAL_DEPARTURE } from 'lib/precondition'
@@ -409,6 +410,15 @@ async function readyWhenYouAre(bl: Bluelink, _data?: any, request?: string): Pro
   return (await runPreconditionCheck(bl.getConfig(), bl, status, true, departure)).message
 }
 
+/**
+ * Snow alert on demand ("va-t-il neiger cette nuit?", "snow").
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function snowAlertCheck(bl: Bluelink): Promise<string> {
+  return (await checkSnowAlert(bl.getConfig(), bl.getCachedStatus(), true)).message
+}
+
 interface commandDetection {
   words: string[]
   function: (bl: Bluelink, data?: any, request?: string) => Promise<string>
@@ -444,9 +454,12 @@ const commandMap: commandDetection[] = [
   { words: ['depart'], function: preconditionCheck },
   { words: ['departure'], function: preconditionCheck },
   { words: ['precondition'], function: preconditionCheck },
-  // storm mode ("mode tempête", "storm mode")
+  // storm mode ("mode tempête", "storm mode") - before snow: "tempête de neige" is storm mode
   { words: ['storm'], function: storm },
   { words: ['tempete'], function: storm },
+  // overnight snow alert ("va-t-il neiger cette nuit?", "snow tonight")
+  { words: ['neig'], function: snowAlertCheck },
+  { words: ['snow'], function: snowAlertCheck },
   {
     words: ['status', 'remote'],
     function: getRemoteStatus,

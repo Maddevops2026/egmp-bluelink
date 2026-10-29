@@ -158,6 +158,9 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.winter.plugReminderHour': 'Heure du rappel',
   'config.winter.plugReminderThreshold': 'Rappeler si la nuit descend à',
   'config.winter.stormDuration': 'Durée du mode tempête',
+  'config.winter.snowAlert': 'Alerte en soirée si de la neige est prévue la nuit',
+  'config.winter.snowAlertHour': "Heure de l'alerte de neige",
+  'config.winter.snowAlertThreshold': 'Alerter à partir de',
   'config.minutes': '{minutes} min',
   'config.preconditionSettings': 'Préconditionnement des départs',
   'config.precondition.title': 'Préconditionnement des départs',
@@ -261,6 +264,13 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'ready.alreadyDone': 'La climatisation a déjà été lancée pour votre départ de {time}.',
   'ready.noDelay': 'Dites-moi quand vous partez, par exemple « je pars dans 10 minutes ».',
   'ready.tooFar': "Je peux planifier un départ jusqu'à 12 heures à l'avance.",
+
+  // Snow alert
+  'snow.title': 'Neige prévue cette nuit',
+  'snow.body':
+    "{snow} de neige prévus d'ici demain matin. Prévoyez du temps pour déneiger : avancez un peu votre réveil.",
+  'snow.bodyPrecondition': 'Le préconditionnement des départs démarrera 10 minutes plus tôt.',
+  'snow.none': 'Pas de neige importante prévue cette nuit ({snow}).',
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

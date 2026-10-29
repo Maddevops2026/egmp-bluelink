@@ -119,3 +119,13 @@ Tell Siri when you leave ("I'm leaving in 10 minutes", "in half an hour", "in 1 
 
 Dites à Siri quand vous partez (« je pars dans 10 minutes », « dans une demi-heure », « dans 1 h 30 »). Selon la météo prévue à ce moment, l'app chauffe ou rafraîchit l'auto avec les délais ci-dessus (rien par temps doux). Si le départ est dans 30 minutes ou moins, la climatisation démarre tout de suite et dure jusqu'au départ. Un départ plus lointain (jusqu'à 12 heures) est noté et lancé lors d'un prochain rafraîchissement du widget ou d'une vérification Raccourcis « départ », car Scriptable ne peut pas programmer une action lui-même.
 {: .fs-5 .fw-300 }
+
+## Snow Alert
+
+When snow is forecast overnight, the app can warn you in the evening so you plan time to clear the car. Turn it on in Settings > Winter Settings, with the alert time (8 PM by default) and the amount of snow that triggers it (2 cm by default). Scriptable cannot change iOS alarms, so the notification suggests setting your alarm earlier. When departure preconditioning is on, it also starts 10 minutes earlier when that much snow falls in the 12 hours before a departure. The check runs on widget refreshes after the alert time and from Siri / Shortcuts with **snow** (or **neige**).
+{: .fs-5 .fw-300 }
+
+### Alerte de déneigement
+
+Quand de la neige est prévue la nuit, l'app peut vous avertir en soirée pour que vous prévoyiez le temps de déneiger. Activez l'alerte dans Réglages > Réglages d'hiver, avec l'heure de l'alerte (20 h par défaut) et la quantité de neige qui la déclenche (2 cm par défaut). Scriptable ne peut pas modifier les alarmes iOS : la notification vous suggère donc d'avancer votre réveil. Si le préconditionnement des départs est activé, il démarre aussi 10 minutes plus tôt quand cette quantité de neige tombe dans les 12 heures avant un départ. La vérification se fait aux rafraîchissements du widget après l'heure de l'alerte, et depuis Siri ou Raccourcis avec **neige**.
+{: .fs-5 .fw-300 }

@@ -11,7 +11,7 @@ import {
   setLanguagePreference,
 } from './lib/i18n'
 import { ThemePreference, THEME_OPTIONS, setThemePreference } from './lib/theme'
-import { formatTemperature } from './lib/weather'
+import { formatTemperature, formatSnowfall } from './lib/weather'
 
 const KEYCHAIN_BLUELINK_CONFIG_KEY = 'egmp-bluelink-config'
 
@@ -141,6 +141,12 @@ export interface WinterConfig {
   plugReminderThresholdC: number
   /** How long storm mode runs the climate, in minutes */
   stormDurationMinutes: number
+  /** Evening notification when snow is forecast overnight */
+  snowAlertEnabled: boolean
+  /** Hour (0-23, local time) from which the snow alert is checked */
+  snowAlertHour: number
+  /** Overnight snowfall (centimetres) that triggers the alert - also makes departure preconditioning start earlier */
+  snowAlertThresholdCm: number
 }
 
 /** Departure preconditioning from the calendar (see lib/precondition.ts) */
@@ -236,6 +242,9 @@ const DEFAULT_CONFIG = {
     plugReminderHour: 21,
     plugReminderThresholdC: -15,
     stormDurationMinutes: 15,
+    snowAlertEnabled: false,
+    snowAlertHour: 20,
+    snowAlertThresholdCm: 2,
   },
   preconditionConfig: {
     enabled: false,
@@ -289,6 +298,7 @@ export function getPreconditionConfig(config: Config): PreconditionConfig {
 const COLD_THRESHOLD_OPTIONS_C = [5, 0, -5, -10, -15, -20, -25, -30]
 const PLUG_REMINDER_HOUR_OPTIONS = [17, 18, 19, 20, 21, 22, 23]
 const STORM_DURATION_OPTIONS = [10, 15, 20, 25, 30]
+const SNOW_THRESHOLD_OPTIONS_CM = [1, 2, 5, 10, 15]
 
 /**
  * @param hour - Hour of the day (0-23)
@@ -738,6 +748,7 @@ export async function loadWidgetConfigScreen() {
 
 export async function loadWinterConfigScreen() {
   const unit = getConfig().tempType
+  const distanceUnit = getConfig().distanceUnit
   return await form<WinterConfig>({
     title: t('config.winter.title'),
     subtitle: t('config.winter.subtitle'),
@@ -785,6 +796,27 @@ export async function loadWinterConfigScreen() {
         label: t('config.winter.stormDuration'),
         options: STORM_DURATION_OPTIONS,
         mapDisplayValue: (value) => t('config.minutes', { minutes: value }),
+        allowCustom: false,
+        isRequired: true,
+      },
+      snowAlertEnabled: {
+        type: 'checkbox',
+        label: t('config.winter.snowAlert'),
+        isRequired: false,
+      },
+      snowAlertHour: {
+        type: 'dropdown',
+        label: t('config.winter.snowAlertHour'),
+        options: PLUG_REMINDER_HOUR_OPTIONS,
+        mapDisplayValue: (value) => formatHour(Number(value)),
+        allowCustom: false,
+        isRequired: true,
+      },
+      snowAlertThresholdCm: {
+        type: 'dropdown',
+        label: t('config.winter.snowAlertThreshold'),
+        options: SNOW_THRESHOLD_OPTIONS_CM,
+        mapDisplayValue: (value) => formatSnowfall(Number(value), distanceUnit),
         allowCustom: false,
         isRequired: true,
       },

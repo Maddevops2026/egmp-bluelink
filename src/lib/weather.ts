@@ -19,7 +19,7 @@ export interface WeatherData {
   /** Current outdoor temperature in Celsius */
   currentC: number
   /** Hourly forecast in Celsius, from the fetch time (epoch milliseconds / temperature) */
-  hourly: { time: number; tempC: number }[]
+  hourly: { time: number; tempC: number; snowCm?: number }[]
   /** When the data was fetched (epoch milliseconds) */
   fetchedAt: number
   latitude: number
@@ -90,15 +90,20 @@ export async function getWeather(carLocation?: Location): Promise<WeatherData | 
   try {
     const url =
       `${OPEN_METEO_URL}?latitude=${location.latitude}&longitude=${location.longitude}` +
-      `&current=temperature_2m&hourly=temperature_2m&forecast_hours=24&timezone=GMT&timeformat=unixtime`
+      `&current=temperature_2m&hourly=temperature_2m,snowfall&forecast_hours=24&timezone=GMT&timeformat=unixtime`
     const request = new Request(url)
     request.timeoutInterval = REQUEST_TIMEOUT_SECONDS
     const json = await request.loadJSON()
     const times: number[] = json?.hourly?.time || []
     const temps: number[] = json?.hourly?.temperature_2m || []
+    const snowfall: number[] = json?.hourly?.snowfall || [] // centimetres per hour
     const weather: WeatherData = {
       currentC: Number(json.current.temperature_2m),
-      hourly: times.map((time, index) => ({ time: time * 1000, tempC: Number(temps[index]) })),
+      hourly: times.map((time, index) => ({
+        time: time * 1000,
+        tempC: Number(temps[index]),
+        snowCm: Number(snowfall[index] || 0),
+      })),
       fetchedAt: Date.now(),
       latitude: location.latitude,
       longitude: location.longitude,
@@ -121,6 +126,30 @@ export function getMinimumTemperature(weather: WeatherData, until: number): numb
   const now = Date.now() - 60 * 60 * 1000 // include the current hour
   const temps = weather.hourly.filter((x) => x.time >= now && x.time <= until && !isNaN(x.tempC)).map((x) => x.tempC)
   return temps.length > 0 ? Math.min(...temps) : undefined
+}
+
+/**
+ * Total forecast snowfall over a period.
+ * @param weather - Weather data (older cached data without snowfall counts as no snow)
+ * @param from - Start of the period (epoch milliseconds)
+ * @param until - End of the period (epoch milliseconds)
+ * @returns Snowfall in centimetres
+ */
+export function getSnowfallTotal(weather: WeatherData, from: number, until: number): number {
+  return weather.hourly
+    .filter((x) => x.time >= from && x.time <= until)
+    .reduce((total, x) => total + (x.snowCm && !isNaN(x.snowCm) ? x.snowCm : 0), 0)
+}
+
+/**
+ * Formats a snowfall in the user unit: centimetres, or inches when distances are in miles.
+ * @param centimetres - Snowfall in centimetres
+ * @param distanceUnit - 'km' or 'mi' (config.distanceUnit)
+ * @returns The formatted snowfall (ex: "5 cm", "2 in")
+ */
+export function formatSnowfall(centimetres: number, distanceUnit: 'km' | 'mi'): string {
+  if (distanceUnit === 'mi') return `${Math.round((centimetres / 2.54) * 10) / 10} in`
+  return `${Math.round(centimetres)} cm`
 }
 
 /**

@@ -10,10 +10,10 @@
  * - Siri / Shortcuts ("départ", "departure"), ex: a Shortcuts automation when the alarm stops
  */
 
-import { Config, getPreconditionConfig } from 'config'
+import { Config, getPreconditionConfig, getWinterConfig } from 'config'
 import type { Bluelink, Status } from './bluelink-regions/base'
 import { t, getLocale } from './i18n'
-import { getWeather, getTemperatureAt, formatTemperature } from './weather'
+import { getWeather, getTemperatureAt, formatTemperature, getSnowfallTotal } from './weather'
 import { getWarmClimateRequest, getCoolClimateRequest, sendCommandAndWait } from './climate'
 
 // Only events starting within this window are considered
@@ -22,6 +22,9 @@ const DEPARTURE_LOOKAHEAD = 2 * 60 * 60 * 1000 // 2 hours
 const MAX_EXPLICIT_LEAD = 30 * 60 * 1000 // 30 minutes - the longest climate duration
 const MAX_CLIMATE_DURATION = 30 // minutes
 const DONE_EVENTS_TO_KEEP = 20
+// Snow fallen in the hours before a departure makes preconditioning start earlier
+const SNOW_LOOKBACK = 12 * 60 * 60 * 1000 // 12 hours
+const SNOW_EXTRA_LEAD = 10 // minutes
 
 /**
  * How long before the departure the climate should start, depending on the forecast temperature.
@@ -198,6 +201,16 @@ export async function runPreconditionCheck(
   const tempC = getTemperatureAt(weather, departure.start.getTime())
   const temp = formatTemperature(tempC, config.tempType)
   const lead = getPreconditionLead(tempC)
+  // snow before the departure: start 10 minutes earlier to melt it (within the 30 minutes climate maximum).
+  // Open-Meteo dates each snowfall at the end of its hour, hence the extra hour after the departure.
+  const snowCm = getSnowfallTotal(
+    weather,
+    departure.start.getTime() - SNOW_LOOKBACK,
+    departure.start.getTime() + 60 * 60 * 1000,
+  )
+  if (lead && lead.mode === 'warm' && snowCm >= getWinterConfig(config).snowAlertThresholdCm) {
+    lead.leadMinutes = Math.min(MAX_CLIMATE_DURATION, lead.leadMinutes + SNOW_EXTRA_LEAD)
+  }
   if (!lead) {
     if (departure.manual) clearManualDeparture()
     return { outcome: 'noNeed', message: t(`${prefix}.noNeed`, { ...params, temp }) }

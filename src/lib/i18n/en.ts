@@ -156,6 +156,9 @@ const en = {
   'config.winter.plugReminderHour': 'Reminder time',
   'config.winter.plugReminderThreshold': 'Remind when tonight drops to or below',
   'config.winter.stormDuration': 'Storm mode duration',
+  'config.winter.snowAlert': 'Evening alert when snow is expected overnight',
+  'config.winter.snowAlertHour': 'Snow alert time',
+  'config.winter.snowAlertThreshold': 'Alert from this much snow',
   'config.minutes': '{minutes} min',
   'config.preconditionSettings': 'Departure Preconditioning',
   'config.precondition.title': 'Departure Preconditioning',
@@ -256,6 +259,13 @@ const en = {
   'ready.alreadyDone': 'The climate was already started for your {time} departure.',
   'ready.noDelay': 'Tell me when you leave, for example "I\'m leaving in 10 minutes".',
   'ready.tooFar': 'I can plan a departure up to 12 hours ahead.',
+
+  // Snow alert (lib/snowAlert.ts)
+  'snow.title': 'Snow expected tonight',
+  'snow.body':
+    '{snow} of snow expected by tomorrow morning. Plan time to clear the car: set your alarm a little earlier.',
+  'snow.bodyPrecondition': 'Departure preconditioning will start 10 minutes earlier.',
+  'snow.none': 'No significant snow expected tonight ({snow}).',
 
   // Language names - always shown in their own language
   'language.en': 'English',

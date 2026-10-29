@@ -132,3 +132,11 @@ The profitability screen projects your yearly credits from your charging habits 
 
 L'écran de rentabilité projette vos crédits annuels d'après vos habitudes (recharge à domicile par jour sur l'historique, au moins 30 jours), et simule le gain annuel supplémentaire si 25 %, 50 % ou 100 % de vos recharges publiques se faisaient à domicile : crédits en plus et électricité à domicile moins chère (pertes de recharge comprises).
 {: .fs-5 .fw-300 }
+
+### Session cross-check / Vérification croisée des sessions
+
+Credits are paid from the kWh measured by the charger. Enter them per home session (tap a session in the charging log) or import the CSV export of your charger app (date and kWh columns are detected, comma or semicolon separated, each row matched with the Bluelink session that started within 3 hours). Before a claim, the profitability screen flags the home sessions without charger kWh, the ones whose charger / battery energy ratio is outside 0.95 to 1.35 (a charger normally delivers about 10 % more than the battery stores), and the charger rows without a matching session.
+{: .fs-5 .fw-300 }
+
+Les crédits sont versés d'après les kWh mesurés par la borne. Saisissez-les pour chaque recharge à domicile (touchez une recharge dans le journal) ou importez l'export CSV de l'app de votre borne (colonnes de date et de kWh détectées, séparateur virgule ou point-virgule, chaque ligne associée à la recharge Bluelink commencée à 3 heures près). Avant une réclamation, l'écran de rentabilité signale les recharges à domicile sans kWh de la borne, celles dont le rapport borne / batterie sort de 0,95 à 1,35 (une borne fournit normalement environ 10 % de plus que ce que la batterie stocke) et les lignes de la borne sans recharge correspondante.
+{: .fs-5 .fw-300 }

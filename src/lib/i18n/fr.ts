@@ -572,6 +572,15 @@ const fr: Partial<Record<TranslationKey, string>> = {
     "Au rythme actuel : {credits} de crédits par année ({kwh} à domicile, d'après {days} jours d'historique).",
   'forecast.shift':
     "En faisant {share} % des recharges publiques à domicile : +{total} par année ({credits} de crédits + {savings} d'électricité moins chère).",
+  'audit.title': 'Vérification des sessions (cette année)',
+  'audit.summary':
+    '{total} recharges à domicile : {missing} sans kWh de la borne, {inconsistent} incohérentes avec le pourcentage gagné.',
+  'audit.inconsistentSession': '{date} : borne {charger}, rapport borne / batterie {ratio} (attendu de 0,95 à 1,35)',
+  'audit.import': "Importer l'export CSV de la borne",
+  'audit.importNothing': 'Aucune colonne de date et de kWh trouvée dans ce fichier.',
+  'audit.importResult':
+    '{rows} lignes de la borne : {matched} associées à une recharge, {unmatched} sans recharge correspondante.',
+  'audit.enterChargerKwh': 'Saisir les kWh mesurés par la borne',
   'credits.compareTitle': 'Comparer les programmes de crédits (touchez pour modifier)',
   'credits.unknownRate': 'taux inconnu',
   'credits.current': 'actuel',

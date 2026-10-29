@@ -12,7 +12,8 @@ import {
   ProgramRate,
   getGainForecast,
 } from 'lib/carbonCredits'
-import { quickOptions, textInput } from 'lib/scriptable-utils'
+import { quickOptions, textInput, OK } from 'lib/scriptable-utils'
+import { auditHomeSessions, importChargerCsv } from 'lib/sessionAudit'
 
 const { present, connect, setState } = getTable<{
   sessions: ChargingSession[]
@@ -42,6 +43,7 @@ export async function loadProfitScreen() {
       credits(),
       recommendation(),
       forecastSection(),
+      auditSection(),
       programSection(),
       Spacer({ rowHeight: 20 }),
       note(),
@@ -134,6 +136,63 @@ const forecastSection = connect(({ state: { sessions } }) => {
   return [
     Div([P(t('forecast.title'), { font: (n) => Font.boldSystemFont(n), fontSize: 20, align: 'left' })]),
     ...lines.map((line) => Div([P(line, { align: 'left', fontSize: 14 })], { height: 55 })),
+  ]
+})
+
+const auditSection = connect(({ state: { sessions } }) => {
+  const config = getConfig()
+  if (!getCarbonConfig(config).enabled || sessions === undefined) return Spacer()
+  const audit = auditHomeSessions(config)
+  const missing = audit.filter((x) => x.issue === 'missing').length
+  const inconsistent = audit.filter((x) => x.issue === 'inconsistent')
+  const lines = [t('audit.summary', { total: audit.length, missing, inconsistent: inconsistent.length })]
+  for (const entry of inconsistent.slice(0, 5)) {
+    lines.push(
+      t('audit.inconsistentSession', {
+        date: new Date(entry.session.start).toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' }),
+        charger: kwh(entry.session.chargerKwh || 0),
+        ratio: entry.ratio !== undefined ? entry.ratio.toLocaleString(getLocale(), { maximumFractionDigits: 2 }) : '?',
+      }),
+    )
+  }
+  return [
+    Div([P(t('audit.title'), { font: (n) => Font.boldSystemFont(n), fontSize: 20, align: 'left' })]),
+    ...lines.map((line) =>
+      Div(
+        [
+          P(line, {
+            align: 'left',
+            fontSize: 14,
+            ...(missing + inconsistent.length > 0 && { color: statusColor('orange') }),
+          }),
+        ],
+        {
+          height: 50,
+        },
+      ),
+    ),
+    Div([P(t('audit.import'), { color: statusColor('blue'), align: 'left' })], {
+      onTap: async () => {
+        const path = await DocumentPicker.openFile()
+        let csv = ''
+        try {
+          csv = FileManager.local().readString(path)
+        } catch (_error) {
+          csv = FileManager.iCloud().readString(path)
+        }
+        const result = importChargerCsv(getConfig(), csv)
+        await OK(
+          result.rows === 0
+            ? t('audit.importNothing')
+            : t('audit.importResult', {
+                rows: result.rows,
+                matched: result.matched,
+                unmatched: result.unmatched.length,
+              }),
+        )
+        setState({ sessions: readChargingSessions() })
+      },
+    }),
   ]
 })
 

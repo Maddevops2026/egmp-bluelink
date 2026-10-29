@@ -22,6 +22,7 @@ import {
   MonthlyReport,
   describeMonthlyReport,
   formatMonth,
+  setSessionChargerKwh,
 } from 'lib/chargingLog'
 
 const RECENT_SESSIONS = 30
@@ -272,11 +273,21 @@ async function editSessionPaid(session: ChargingSession) {
   const choice = await quickOptions(
     [
       { label: t('log.enterPaid'), value: 'enter' },
+      ...(!session.fast ? [{ label: t('audit.enterChargerKwh'), value: 'charger' }] : []),
       ...(session.paid !== undefined ? [{ label: t('log.removePaid'), value: 'remove' }] : []),
     ],
     { title: describeSession(getConfig(), session) },
   )
-  if (choice === 'remove') {
+  if (choice === 'charger') {
+    // energy measured by the home charger (carbon credit reference)
+    const value = await textInput(t('audit.enterChargerKwh'), {
+      flavor: 'number',
+      ...(session.chargerKwh !== undefined && { initValue: String(session.chargerKwh) }),
+    })
+    const kwh = value ? Number.parseFloat(value.replace(',', '.')) : NaN
+    if (isNaN(kwh) || kwh < 0) return
+    setSessionChargerKwh(session.start, kwh)
+  } else if (choice === 'remove') {
     setSessionPaid(session.start, undefined)
   } else if (choice === 'enter') {
     const value = await textInput(t('log.enterPaid'), {

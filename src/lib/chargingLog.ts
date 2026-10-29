@@ -107,6 +107,19 @@ export function setSessionPaid(start: number, paid: number | undefined) {
   writeChargingSessions(sessions)
 }
 
+/**
+ * Saves the energy measured by the home charger for a session (undefined removes it).
+ * @param start - Session start (its id)
+ * @param kwh - kWh measured by the charger
+ */
+export function setSessionChargerKwh(start: number, kwh: number | undefined) {
+  const sessions = readChargingSessions()
+  const session = sessions.find((x) => x.start === start)
+  if (!session) return
+  session.chargerKwh = kwh
+  writeChargingSessions(sessions)
+}
+
 /** Deletes the whole log (from the log screen) */
 export function clearChargingLog() {
   writeChargingSessions([])

@@ -553,6 +553,15 @@ const en = {
     'At your current pace: {credits} of credits per year ({kwh} at home, from {days} days of history).',
   'forecast.shift':
     'With {share}% of public charging moved home: +{total} per year ({credits} credits + {savings} cheaper electricity).',
+  'audit.title': 'Session cross-check (this year)',
+  'audit.summary':
+    '{total} home sessions: {missing} without charger kWh, {inconsistent} inconsistent with the battery gain.',
+  'audit.inconsistentSession': '{date}: charger {charger}, ratio charger / battery {ratio} (expected 0.95 to 1.35)',
+  'audit.import': 'Import the charger CSV export',
+  'audit.importNothing': 'No date and kWh columns found in this file.',
+  'audit.importResult':
+    '{rows} charger rows: {matched} matched with a session, {unmatched} without a matching session.',
+  'audit.enterChargerKwh': 'Enter the kWh measured by the charger',
   'credits.compareTitle': 'Compare credit programs (tap to edit)',
   'credits.unknownRate': 'rate unknown',
   'credits.current': 'current',

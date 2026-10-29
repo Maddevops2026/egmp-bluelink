@@ -142,6 +142,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.customClimates': 'Climatisations personnalisées (facultatif)',
   'config.hideDefaultClimates': 'Masquer les options de climatisation par défaut',
   'config.multiCar': 'Activer la prise en charge de plusieurs autos',
+  'config.siriConfirmUnlock': 'Demander une confirmation avant de déverrouiller avec Siri',
   'config.language': 'Langue',
   'config.theme': 'Thème des widgets (clair / sombre)',
   'config.option.auto': 'Automatique (système)',
@@ -235,6 +236,10 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'siri.startCharge': "J'ai envoyé une demande pour démarrer la recharge de {car}.",
   'siri.stopCharge': "J'ai envoyé une demande pour arrêter la recharge de {car}.",
   'siri.chargeLimit': "J'ai envoyé une demande pour appliquer la limite de recharge {name} à {car}.",
+  'siri.unlock.confirmPrompt':
+    'Pour confirmer le déverrouillage de {car}, dites « confirme » dans la prochaine minute.',
+  'siri.confirm.nothingPending': "Il n'y a rien à confirmer. Demandez-moi d'abord de déverrouiller l'auto.",
+  'siri.confirm.cancelled': "D'accord, j'ai annulé la demande de déverrouillage.",
 }
 
 export default fr

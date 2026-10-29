@@ -121,6 +121,7 @@ export interface Config {
   chargeLimits: ChargeLimitConfig[]
   language: LanguagePreference
   theme: ThemePreference
+  siriConfirmUnlock: boolean
 }
 
 export interface WidgetConfig {
@@ -156,6 +157,7 @@ export interface FlattenedConfig {
   chargeLimits: ChargeLimitConfig[]
   language: LanguagePreference
   theme: ThemePreference
+  siriConfirmUnlock: boolean
 }
 
 // const SUPPORTED_REGIONS = ['canada']
@@ -197,6 +199,7 @@ const DEFAULT_CONFIG = {
   hideDefaultClimates: false,
   language: 'auto',
   theme: 'auto',
+  siriConfirmUnlock: true,
   customClimates: [],
   chargeLimits: [
     {
@@ -312,6 +315,7 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
       hideDefaultClimates,
       language,
       theme,
+      siriConfirmUnlock,
     }) => {
       // read and combine with current saved config as other config screens may have changed settings (custom climates etc)
       const config = getConfig()
@@ -340,6 +344,7 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
           hideDefaultClimates: hideDefaultClimates,
           language: language || 'auto',
           theme: theme || 'auto',
+          siriConfirmUnlock: siriConfirmUnlock,
         },
       } as Config
       setConfig(newConfig)
@@ -546,6 +551,11 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
       multiCar: {
         type: 'checkbox',
         label: t('config.multiCar'),
+        isRequired: false,
+      },
+      siriConfirmUnlock: {
+        type: 'checkbox',
+        label: t('config.siriConfirmUnlock'),
         isRequired: false,
       },
     },

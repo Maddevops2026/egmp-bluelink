@@ -88,6 +88,9 @@ This will issue a remote un-lock command to the car
 Example: "Please **unlock** the car?"
 {: .fs-5 .fw-400 }
 
+By default the app asks for a spoken confirmation before unlocking: Siri replies "say confirm within the next minute", then run the shortcut again and say "**confirm**" (or "**cancel**"). A sentence that already contains the confirmation, such as "unlock, I confirm", unlocks right away. This lets a Shortcut ask for confirmation itself (with a "Show Alert" action) and then pass "unlock confirm" to the app. The confirmation can be turned off in Settings > "Ask for confirmation before unlocking with Siri".
+{: .fs-5 .fw-400 }
+
 ### Cool
 
 This will issue a remote command to pre-cool the car.
@@ -187,3 +190,30 @@ The data extracted is in the following format
 
 Example: "**data**"
 {: .fs-5 .fw-400 }
+## Commandes en français
+
+Quand l'iPhone est en français, l'app reconnaît aussi les phrases françaises et Siri répond en français (la langue suit le réglage « Langue » de l'app). Les mots-clés sont reconnus sans tenir compte des majuscules ni des accents : « état » et « etat » donnent le même résultat.
+{: .fs-5 .fw-300 }
+
+| Phrase (exemple) | Mot-clé reconnu | Action |
+|---|---|---|
+| « Quel est l'**état** de l'auto? » | état, statut | État de l'auto |
+| « **Actualise** l'état », « **État à distance** » | actualise, état + distance | Demande d'état à distance |
+| « **Réchauffe** l'auto », « Préchauffe l'auto » | chauffe | Préchauffage |
+| « **Climatise** l'auto », « **Rafraîchis** l'auto » | climatise, rafraîchi | Rafraîchissement |
+| « **Arrête** la **clim**atisation », « Éteins le chauffage » | arrêt / éteins + clim / chauff | Arrêt de la climatisation |
+| « **Verrouille** l'auto », « Barre l'auto » | verrouill, barre | Verrouillage |
+| « **Déverrouille** l'auto », « Débarre l'auto » | déverrouill, débarr | Déverrouillage (avec confirmation) |
+| « **Confirme** », « **Annule** » | confirm, annul | Confirme ou annule le déverrouillage |
+| « **Démarre** la **recharge** » | démarre / commence / lance + recharge | Démarrage de la recharge |
+| « **Arrête** la **recharge** » | arrêt / stop / suspend + recharge | Arrêt de la recharge |
+| « **Clim**atisation Matin » | nom + clim | Climatisation personnalisée « Matin » |
+| « **Limite** de **recharge** Maison » | nom + limite + recharge | Limite de recharge « Maison » |
+| « **Données** » | données | Données brutes (pour Raccourcis) |
+{: .fs-5 .fw-300 }
+
+Pour une climatisation personnalisée, dites « climatisation » suivi du nom (pas « climatise », qui lance le rafraîchissement par défaut). Une question comme « Est-ce que l'auto est verrouillée? » donne l'état de l'auto : elle ne verrouille ni ne déverrouille jamais l'auto.
+{: .fs-5 .fw-300 }
+
+Le déverrouillage demande une confirmation : Siri répond « dites confirme dans la prochaine minute ». Relancez le raccourci et dites « confirme » (ou « annule »). Une phrase qui contient déjà la confirmation, comme « déverrouille, je confirme », déverrouille tout de suite : un raccourci peut donc poser la question lui-même (action « Afficher une alerte »), puis envoyer « déverrouille confirme » à l'app.
+{: .fs-5 .fw-300 }

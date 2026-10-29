@@ -140,6 +140,7 @@ const en = {
   'config.customClimates': 'Optional Custom Climates',
   'config.hideDefaultClimates': 'Hide default climate options',
   'config.multiCar': 'Enable Multi Car Support',
+  'config.siriConfirmUnlock': 'Ask for confirmation before unlocking with Siri',
   'config.language': 'Language',
   'config.theme': 'Widget theme (light / dark)',
   'config.option.auto': 'Automatic (system)',
@@ -237,6 +238,9 @@ const en = {
   'siri.startCharge': "I've issued a request to start charging {car}.",
   'siri.stopCharge': "I've issued a request to stop charging {car}.",
   'siri.chargeLimit': "I've issued a request to set charge limit {name} for {car}.",
+  'siri.unlock.confirmPrompt': 'To confirm unlocking {car}, say "confirm" within the next minute.',
+  'siri.confirm.nothingPending': 'There is nothing to confirm. Ask me to unlock the car first.',
+  'siri.confirm.cancelled': 'OK, I cancelled the unlock request.',
 }
 
 export type TranslationKey = keyof typeof en

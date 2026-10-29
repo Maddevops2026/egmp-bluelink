@@ -13,8 +13,58 @@ import { t, getLocale } from 'lib/i18n'
 
 const SIRI_LOG_FILE = 'egmp-bluelink-siri.log'
 
+// A spoken unlock request waits this long for a "confirm" follow-up
+const UNLOCK_CONFIRMATION_TIMEOUT = 60 * 1000
+
+interface PendingSiriCommand {
+  command: 'unlock'
+  expires: number
+}
+
+/**
+ * Normalizes text for keyword matching: lower case, no accents, straight apostrophes.
+ * "Déverrouille l’auto" and "deverrouille l'auto" both become "deverrouille l'auto".
+ * @param text - Dictated request or keyword
+ * @returns The normalized text
+ */
+function normalizeForMatching(text: string): string {
+  return text
+    .toLocaleLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’`]/g, "'")
+}
+
+function getPendingCommandKey(): string {
+  return `egmp-bluelink-siri-pending-${Script.name().replaceAll(' ', '')}`
+}
+
+/**
+ * @returns The pending command waiting for confirmation, if it has not expired
+ */
+function getPendingCommand(): PendingSiriCommand | undefined {
+  const key = getPendingCommandKey()
+  if (!Keychain.contains(key)) return undefined
+  try {
+    const pending = JSON.parse(Keychain.get(key)) as PendingSiriCommand
+    return pending.expires > Date.now() ? pending : undefined
+  } catch (_error) {
+    return undefined
+  }
+}
+
+function setPendingCommand(command: PendingSiriCommand['command']) {
+  Keychain.set(getPendingCommandKey(), JSON.stringify({ command, expires: Date.now() + UNLOCK_CONFIRMATION_TIMEOUT }))
+}
+
+function clearPendingCommand() {
+  const key = getPendingCommandKey()
+  if (Keychain.contains(key)) Keychain.remove(key)
+}
+
 export async function processSiriRequest(config: Config, bl: Bluelink, shortcutParameter: any): Promise<string> {
-  const shortcutParameterAsString = shortcutParameter as string
+  const shortcutParameterAsString = String(shortcutParameter ?? '')
+  const normalizedRequest = normalizeForMatching(shortcutParameterAsString)
   const logger = new Logger(SIRI_LOG_FILE, 100)
   if (config.debugLogging) logger.log(`Siri request: ${shortcutParameterAsString}`)
 
@@ -25,8 +75,15 @@ export async function processSiriRequest(config: Config, bl: Bluelink, shortcutP
       function: customClimate,
       data: value,
     })
+    // French: "<name> climatisation" or "clim <name>"
+    commands.push({
+      words: value.name.split(' ').concat(['clim']),
+      function: customClimate,
+      data: value,
+    })
   }
 
+  // note: the English keywords also match French requests ("limite de recharge <name>" contains "limit" and "charge")
   for (const value of config.chargeLimits) {
     commands.push({
       words: value.name.split(' ').concat(['charge', 'limit']),
@@ -38,9 +95,8 @@ export async function processSiriRequest(config: Config, bl: Bluelink, shortcutP
   for (const commandDetection of commands) {
     let found = true
     for (const word of commandDetection.words) {
-      if (!shortcutParameterAsString.toLocaleLowerCase().includes(word.toLocaleLowerCase())) {
-        if (config.debugLogging)
-          logger.log(`could not find ${word.toLocaleLowerCase()} in ${shortcutParameterAsString.toLocaleLowerCase()}`)
+      if (!normalizedRequest.includes(normalizeForMatching(word))) {
+        if (config.debugLogging) logger.log(`could not find ${normalizeForMatching(word)} in ${normalizedRequest}`)
         found = false
         break
       }
@@ -69,7 +125,8 @@ async function getStatus(bl: Bluelink): Promise<string> {
   const status = await bl.getStatus(false, true)
   const lastSeen = new Date(status.status.lastRemoteStatusCheck)
 
-  const carName = status.car.nickName || `${status.car.modelYear}`
+  // nickname, or "your <model>" - reads better than the model year in both languages
+  const carName = getCarReference(bl)
 
   let response = t('siri.status.battery', {
     car: carName,
@@ -195,7 +252,40 @@ async function lock(bl: Bluelink): Promise<string> {
 }
 
 async function unlock(bl: Bluelink): Promise<string> {
+  clearPendingCommand()
   return await blRequest(bl, 'unlock', t('siri.unlock', { car: getCarReference(bl) }))
+}
+
+/**
+ * Unlock request without confirmation words: asks for a spoken confirmation first when enabled in the settings.
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function requestUnlock(bl: Bluelink): Promise<string> {
+  if (!bl.getConfig().siriConfirmUnlock) return await unlock(bl)
+  setPendingCommand('unlock')
+  return t('siri.unlock.confirmPrompt', { car: getCarReference(bl) })
+}
+
+/**
+ * "Confirm" follow-up: runs the pending command if it has not expired.
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function confirmPendingCommand(bl: Bluelink): Promise<string> {
+  const pending = getPendingCommand()
+  if (!pending) return t('siri.confirm.nothingPending')
+  return await unlock(bl)
+}
+
+/**
+ * "Cancel" follow-up: forgets the pending command.
+ * @returns The Siri response
+ */
+async function cancelPendingCommand(): Promise<string> {
+  const pending = getPendingCommand()
+  clearPendingCommand()
+  return pending ? t('siri.confirm.cancelled') : t('siri.confirm.nothingPending')
 }
 
 async function startCharge(bl: Bluelink): Promise<string> {
@@ -236,45 +326,81 @@ interface commandDetection {
 
 // Note order matters in this list, as we check a sentence for presence of words
 // and certain words contain sub-words. Hence "unlock" needs to be before "lock" etc
+// Keywords are compared without case or accents (see normalizeForMatching), French keywords are word stems so
+// they match the usual verb forms ("verrouille", "verrouiller", ...).
 const commandMap: commandDetection[] = [
+  // questions such as "est-ce que l'auto est (dé)verrouillée?" must give the status, never lock or unlock
+  { words: ['verrouillee'], function: getStatus },
+  // unlock with the confirmation in the same sentence (ex: a Shortcut that asked for confirmation itself)
+  { words: ['unlock', 'confirm'], function: unlock },
+  { words: ['deverrouill', 'confirm'], function: unlock },
+  { words: ['debarr', 'confirm'], function: unlock },
+  // follow-ups of a spoken unlock request
+  { words: ['confirm'], function: confirmPendingCommand },
+  { words: ['cancel'], function: cancelPendingCommand },
+  { words: ['annul'], function: cancelPendingCommand },
   {
     words: ['status', 'remote'],
     function: getRemoteStatus,
   },
+  { words: ['etat', 'distance'], function: getRemoteStatus },
+  { words: ['actualise'], function: getRemoteStatus },
+  { words: ['rafraich', 'etat'], function: getRemoteStatus },
   {
     words: ['data'],
     function: getStatusData,
   },
+  { words: ['donnees'], function: getStatusData },
   {
     words: ['status'],
     function: getStatus,
   },
+  { words: ['etat'], function: getStatus },
+  { words: ['statut'], function: getStatus },
+  // French climate off before warm / cool ("arrête le chauffage", "éteins la clim")
+  { words: ['arret', 'clim'], function: climateOff },
+  { words: ['arret', 'chauff'], function: climateOff },
+  { words: ['eteins', 'clim'], function: climateOff },
+  { words: ['eteins', 'chauff'], function: climateOff },
   {
     words: ['warm'],
     function: warm,
   },
+  { words: ['chauffe'], function: warm },
   {
     words: ['cool'],
     function: cool,
   },
+  { words: ['climatise'], function: cool },
+  { words: ['rafraich'], function: cool },
   {
     words: ['climate', 'off'],
     function: climateOff,
   },
   {
     words: ['unlock'],
-    function: unlock,
+    function: requestUnlock,
   },
+  { words: ['deverrouill'], function: requestUnlock },
+  { words: ['debarr'], function: requestUnlock },
   {
     words: ['lock'],
     function: lock,
   },
+  { words: ['verrouill'], function: lock },
+  { words: ['barre'], function: lock },
   {
     words: ['start', 'charging'],
     function: startCharge,
   },
+  { words: ['demarre', 'recharge'], function: startCharge },
+  { words: ['commence', 'recharge'], function: startCharge },
+  { words: ['lance', 'recharge'], function: startCharge },
   {
     words: ['stop', 'charging'],
     function: stopCharge,
   },
+  { words: ['arret', 'recharge'], function: stopCharge },
+  { words: ['stop', 'recharge'], function: stopCharge },
+  { words: ['suspend', 'recharge'], function: stopCharge },
 ]

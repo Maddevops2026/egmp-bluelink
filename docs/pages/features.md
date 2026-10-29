@@ -148,3 +148,11 @@ Enter the charger purchase and installation costs, the subsidy received (Écorec
 
 Saisissez dans les réglages des crédits carbone le prix d'achat et le coût d'installation de la borne, la subvention reçue (Écorecharge : 600 $) et la date d'installation. L'écran de rentabilité affiche alors le coût net, ce que la borne a rapporté depuis son installation (crédits carbone et économies par rapport aux bornes publiques : coût public de la même énergie moins l'électricité à domicile) et la date de remboursement estimée au rythme actuel.
 {: .fs-5 .fw-300 }
+
+### Claim calendar / Calendrier des réclamations
+
+Set the claim / conversion date of your program in the carbon credit settings (Roulez Électrique converts points once a year, around September: September 1 by default). Reminders are scheduled some days before (14 by default) and on the day, suggesting to run the session cross-check first. The profitability screen exports the home charging history of the current or previous year as CSV, or as a printable HTML report: open it, then share > print > save as PDF (Scriptable cannot create PDF files itself).
+{: .fs-5 .fw-300 }
+
+Réglez la date de réclamation / conversion de votre programme dans les réglages des crédits carbone (Roulez Électrique convertit les points une fois par année, vers septembre : 1er septembre par défaut). Des rappels sont programmés quelques jours avant (14 par défaut) et le jour même, en suggérant de faire d'abord la vérification croisée des sessions. L'écran de rentabilité exporte l'historique de la recharge à domicile de l'année en cours ou de l'année précédente en CSV, ou en rapport HTML imprimable : ouvrez-le, puis Partager > Imprimer > Enregistrer en PDF (Scriptable ne peut pas créer de PDF lui-même).
+{: .fs-5 .fw-300 }

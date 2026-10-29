@@ -15,6 +15,7 @@ import {
 } from 'lib/carbonCredits'
 import { quickOptions, textInput, OK } from 'lib/scriptable-utils'
 import { auditHomeSessions, importChargerCsv } from 'lib/sessionAudit'
+import { scheduleClaimReminders, getNextClaimDate, buildClaimCsv, buildClaimHtml, formatClaimDate } from 'lib/claims'
 
 const { present, connect, setState } = getTable<{
   sessions: ChargingSession[]
@@ -47,6 +48,7 @@ export async function loadProfitScreen() {
       forecastSection(),
       auditSection(),
       programSection(),
+      claimSection(),
       Spacer({ rowHeight: 20 }),
       note(),
       settingsRow(),
@@ -275,12 +277,46 @@ async function editProgram(program: ProgramRate) {
   setState({ programs: await getProgramRates(config) })
 }
 
+const claimSection = connect(({ state: { sessions } }) => {
+  const config = getConfig()
+  const carbon = getCarbonConfig(config)
+  if (!carbon.enabled || sessions === undefined) return Spacer()
+  const year = new Date().getFullYear()
+  const exportYear = async (format: 'csv' | 'html', forYear: number) => {
+    const content = format === 'csv' ? buildClaimCsv(getConfig(), forYear) : buildClaimHtml(getConfig(), forYear)
+    await DocumentPicker.exportString(content, `${t('claims.fileName', { year: forYear })}.${format}`)
+  }
+  const exportRow = (label: string, onTap: () => void) =>
+    Div([P(label, { color: statusColor('blue'), align: 'left', fontSize: 15 })], { onTap })
+  return [
+    Div([P(t('claims.sectionTitle'), { font: (n) => Font.boldSystemFont(n), fontSize: 20, align: 'left' })]),
+    Div(
+      [
+        P(
+          carbon.claimReminders
+            ? t('claims.next', {
+                date: formatClaimDate(getNextClaimDate(config)),
+                days: carbon.claimReminderDays,
+              })
+            : t('claims.off'),
+          { align: 'left', fontSize: 14 },
+        ),
+      ],
+      { height: 50 },
+    ),
+    exportRow(t('claims.exportCsv', { year }), () => exportYear('csv', year)),
+    exportRow(t('claims.exportCsv', { year: year - 1 }), () => exportYear('csv', year - 1)),
+    exportRow(t('claims.exportReport', { year: year - 1 }), () => exportYear('html', year - 1)),
+  ]
+})
+
 const note = connect(() => Div([P(t('profit.note'), { align: 'left', fontSize: 12 })], { height: 80 }))
 
 const settingsRow = connect(() =>
   Div([P(t('profit.settings'), { color: statusColor('blue'), align: 'left' })], {
     onTap: async () => {
       await loadCarbonConfigScreen()
+      await scheduleClaimReminders(getConfig())
       setState({ sessions: readChargingSessions(), programs: await getProgramRates(getConfig()) })
     },
   }),
@@ -325,6 +361,31 @@ export async function loadCarbonConfigScreen() {
       installCost: { type: 'numberValue', label: t('roi.installCost'), isRequired: false },
       subsidy: { type: 'numberValue', label: t('roi.subsidy'), isRequired: false },
       installDate: { type: 'YYYMMDDDatePicker', label: t('roi.installDate'), isRequired: false },
+      claimReminders: { type: 'checkbox', label: t('claims.remindersEnabled'), isRequired: false },
+      claimMonth: {
+        type: 'dropdown',
+        label: t('claims.month'),
+        options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        mapDisplayValue: (value) =>
+          new Date(2026, Number(value) - 1, 1).toLocaleDateString(getLocale(), { month: 'long' }),
+        allowCustom: false,
+        isRequired: true,
+      },
+      claimDay: {
+        type: 'dropdown',
+        label: t('claims.day.label'),
+        options: Array.from({ length: 28 }, (_, i) => i + 1),
+        allowCustom: false,
+        isRequired: true,
+      },
+      claimReminderDays: {
+        type: 'dropdown',
+        label: t('claims.reminderDays'),
+        options: [3, 7, 14, 30],
+        mapDisplayValue: (value) => t('claims.daysBefore', { days: value }),
+        allowCustom: false,
+        isRequired: true,
+      },
     },
   })(getCarbonConfig(getConfig()))
 }

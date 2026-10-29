@@ -176,6 +176,11 @@ export interface CarbonConfig {
   installCost: number
   subsidy: number
   installDate: string
+  /** Claim / conversion date of the program (month 1-12, day) and reminders some days before */
+  claimReminders: boolean
+  claimMonth: number
+  claimDay: number
+  claimReminderDays: number
 }
 
 export const MAINTENANCE_ITEMS = ['tireRotation', 'cabinFilter', 'brakeInspection'] as const
@@ -380,6 +385,10 @@ const DEFAULT_CONFIG = {
     installCost: 0,
     subsidy: 600,
     installDate: '',
+    claimReminders: false,
+    claimMonth: 9,
+    claimDay: 1,
+    claimReminderDays: 14,
   },
   maintenanceConfig: {
     enabled: false,

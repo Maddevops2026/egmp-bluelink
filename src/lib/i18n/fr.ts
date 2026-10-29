@@ -23,6 +23,8 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'common.new': 'Nouveau',
   'common.error': 'Erreur',
   'common.enterNumber': 'Saisir un nombre',
+  'common.yes': 'oui',
+  'common.no': 'non',
 
   // Main entry point
   'index.initError': "Erreur d'initialisation de Bluelink : {error}",
@@ -580,6 +582,32 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'roi.installCost': "Coût d'installation ($)",
   'roi.subsidy': 'Subvention reçue ($, Écorecharge : 600)',
   'roi.installDate': "Date d'installation",
+  'claims.title': 'Crédits {program}',
+  'claims.before':
+    "La réclamation / conversion des crédits a lieu le {date} (dans {days} jours) : vérifiez vos sessions (vérification croisée) et exportez l'historique au besoin.",
+  'claims.day': 'Jour de réclamation / conversion des crédits {program} : consultez votre compte du programme.',
+  'claims.sectionTitle': 'Calendrier des réclamations et preuves',
+  'claims.next': 'Prochaine réclamation / conversion : {date} (rappel {days} jours avant).',
+  'claims.off': 'Les rappels de réclamation sont désactivés (réglages des crédits).',
+  'claims.exportCsv': "Exporter l'historique {year} de la recharge à domicile (CSV)",
+  'claims.exportReport': 'Exporter le rapport imprimable {year} (HTML, impression en PDF)',
+  'claims.fileName': 'recharge-domicile-{year}',
+  'claims.csv.chargerKwh': 'kWh de la borne',
+  'claims.csv.measured': 'Mesuré par la borne',
+  'claims.csv.batteryKwh': 'kWh batterie (estimation)',
+  'claims.csv.credit': 'Crédit (estimation)',
+  'claims.reportTitle': 'Recharge à domicile {year}',
+  'claims.reportSummary':
+    'Programme : {program} · Borne : {charger} · {sessions} recharges · {kwh} kWh · crédits {credit} (estimation)',
+  'claims.reportMeasured':
+    "{measured} recharges sur {total} mesurées par la borne; * = estimé d'après l'énergie de la batterie.",
+  'claims.reportNote':
+    "Rapport produit par l'app e-GMP Bluelink d'après les états de l'auto lus. Le programme fait le calcul officiel d'après les données de la borne.",
+  'claims.remindersEnabled': 'Rappels de réclamation / conversion',
+  'claims.month': 'Mois de réclamation / conversion',
+  'claims.day.label': 'Jour de réclamation / conversion',
+  'claims.reminderDays': 'Rappel',
+  'claims.daysBefore': '{days} jours avant',
   'forecast.title': 'Prévision annuelle',
   'forecast.yearly':
     "Au rythme actuel : {credits} de crédits par année ({kwh} à domicile, d'après {days} jours d'historique).",

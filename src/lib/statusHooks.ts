@@ -1,0 +1,21 @@
+/**
+ * Everything that reacts to a new car status, in one place: called by the widget, Siri and the app every time a status
+ * is read, so each feature sees the same data.
+ */
+
+import { Config } from 'config'
+import type { Status } from './bluelink-regions/base'
+import { updateChargeNotifications } from './chargeAlerts'
+import { updateVehicleHealth } from './vehicleHealth'
+import { recordChargingStatus } from './chargingLog'
+
+/**
+ * Runs the status based features. Never throws (each feature handles its own errors).
+ * @param config - App config
+ * @param status - Latest car status
+ */
+export async function onStatusUpdate(config: Config, status: Status) {
+  await recordChargingStatus(config, status)
+  await updateChargeNotifications(config, status)
+  await updateVehicleHealth(config, status)
+}

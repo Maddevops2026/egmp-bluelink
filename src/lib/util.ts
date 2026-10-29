@@ -108,6 +108,10 @@ const icons: Record<string, icon> = {
     iconName: 'minus.plus.batteryblock',
     color: Color.dynamic(Color.black(), Color.white()),
   },
+  'charging-log': {
+    iconName: 'list.bullet.rectangle',
+    color: Color.dynamic(Color.black(), Color.white()),
+  },
   'charge-limit': {
     // charge_limit icon IOS 16 and above
     iconName: parseFloat(Device.systemVersion()) >= 16 ? 'bolt.brakesignal' : 'bolt.horizontal.fill',

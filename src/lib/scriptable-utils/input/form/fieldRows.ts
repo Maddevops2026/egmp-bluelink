@@ -422,7 +422,8 @@ export const NumberField = (opts: NumberOpts) => {
         ...(isNumber(currValue) && { initValue: String(currValue) }),
         placeholder: isNumber(currValue) ? String(currValue) : '42',
       })
-      const parsed = newVal && Number.parseFloat(newVal)
+      // accept a comma as decimal separator (French and other keyboards type "21,5")
+      const parsed = newVal && Number.parseFloat(newVal.replace(',', '.'))
       if (isNumber(parsed) && parsed !== currValue) onChange(parsed)
     },
     isFaded: !isNumber(currValue),

@@ -131,6 +131,7 @@ export interface Config {
   chargeAlertConfig: ChargeAlertConfig
   healthConfig: HealthConfig
   geofenceConfig: GeofenceConfig
+  chargingLogConfig: ChargingLogConfig
 }
 
 /** Winter features. Temperatures are always stored in Celsius and displayed in the user unit. */
@@ -151,6 +152,19 @@ export interface WinterConfig {
   snowAlertHour: number
   /** Overnight snowfall (centimetres) that triggers the alert - also makes departure preconditioning start earlier */
   snowAlertThresholdCm: number
+}
+
+/** Charging log (see lib/chargingLog.ts) */
+export interface ChargingLogConfig {
+  enabled: boolean
+  /** Usable battery capacity, used to turn the percentage gained into kWh */
+  batteryCapacityKwh: number
+  /** Price per kWh for AC (home) charging */
+  homeRate: number
+  /** Price per kWh for DC fast charging */
+  publicDcRate: number
+  /** ISO currency code used to display costs */
+  currency: string
 }
 
 /** Walk away check (see lib/geofence.ts) - never unlocks */
@@ -283,6 +297,13 @@ const DEFAULT_CONFIG = {
     snowAlertHour: 20,
     snowAlertThresholdCm: 2,
   },
+  chargingLogConfig: {
+    enabled: false,
+    batteryCapacityKwh: 77.4,
+    homeRate: 0.1,
+    publicDcRate: 0.45,
+    currency: 'CAD',
+  },
   geofenceConfig: {
     action: 'alert',
     distanceMeters: 100,
@@ -361,6 +382,15 @@ export function getChargeAlertConfig(config: Config): ChargeAlertConfig {
  */
 export function getHealthConfig(config: Config): HealthConfig {
   return { ...DEFAULT_CONFIG.healthConfig, ...(config.healthConfig || {}) }
+}
+
+/**
+ * Charging log settings merged with their defaults (older configs may miss some or all of them).
+ * @param config - The loaded config
+ * @returns Complete charging log settings
+ */
+export function getChargingLogConfig(config: Config): ChargingLogConfig {
+  return { ...DEFAULT_CONFIG.chargingLogConfig, ...(config.chargingLogConfig || {}) }
 }
 
 const TWELVE_VOLT_THRESHOLD_OPTIONS = [40, 50, 60, 70, 80]

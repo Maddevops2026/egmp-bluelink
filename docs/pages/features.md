@@ -36,3 +36,19 @@ The app also supports the use of [Siri Shortcuts](./siri.md), allowing you to as
 {: .fs-5 .fw-300 }
 
 ----
+
+## Charging Log
+
+The app can record each charging session from the car statuses it reads (widget refreshes, app, Siri): start and end, battery percentage, energy added, estimated cost, maximum power (AC / DC), outdoor temperature, odometer and location. Open it from the "Charging Log" row of the app. The log shows totals, the winter effect (consumption between charges in kWh/100 km and estimated range at 100 %, by outdoor temperature) and the recent sessions, and exports to CSV through the Files app.
+{: .fs-5 .fw-300 }
+
+Turn it on in the log settings, with your usable battery capacity and rates (home / AC and public fast charging, per kWh). Energy is estimated from the battery percentage gained, so it is the energy stored in the battery: what the charger delivered is a little higher (charging losses). Statuses are read every so often, so times are approximate.
+{: .fs-5 .fw-300 }
+
+### Journal de recharge
+
+L'app peut enregistrer chaque session de recharge d'après les états de l'auto qu'elle lit (widget, app, Siri) : début et fin, pourcentage de batterie, énergie ajoutée, coût estimé, puissance maximale (CA / CC), température extérieure, odomètre et position. Ouvrez-le depuis la ligne « Journal de recharge » de l'app. Le journal affiche les totaux, l'effet de l'hiver (consommation entre deux recharges en kWh/100 km et autonomie estimée à 100 %, selon la température extérieure) et les recharges récentes, et s'exporte en CSV par l'app Fichiers.
+{: .fs-5 .fw-300 }
+
+Activez-le dans les réglages du journal, avec la capacité utile de votre batterie et vos tarifs (domicile / CA et bornes rapides publiques, par kWh). L'énergie est estimée d'après le pourcentage gagné : c'est l'énergie stockée dans la batterie, celle fournie par la borne est un peu plus élevée (pertes de recharge). Les états étant lus de temps en temps, les heures sont approximatives.
+{: .fs-5 .fw-300 }

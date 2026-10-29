@@ -20,8 +20,7 @@ import { t } from './lib/i18n'
 import { runPlugReminderFromWidget } from './lib/plugReminder'
 import { runPreconditionFromWidget } from './lib/precondition'
 import { runSnowAlertFromWidget } from './lib/snowAlert'
-import { updateChargeNotifications } from './lib/chargeAlerts'
-import { updateVehicleHealth } from './lib/vehicleHealth'
+import { onStatusUpdate } from './lib/statusHooks'
 ;(async () => {
   // load config on first run if not configured
   if (!configExists() && (config.runsWithSiri || config.runsInWidget)) return
@@ -163,10 +162,8 @@ import { updateVehicleHealth } from './lib/vehicleHealth'
     }
     // evening plug in reminder (winter settings) - checked on every widget refresh, one notification per evening at most
     await runPlugReminderFromWidget(blConfig, bl.getCachedStatus(), widget)
-    // charging notifications, rescheduled from the status the widget just refreshed
-    await updateChargeNotifications(blConfig, bl.getCachedStatus())
-    // vehicle health warnings (12V battery, tire pressure light, fluids...)
-    await updateVehicleHealth(blConfig, bl.getCachedStatus())
+    // status based features (charging log and notifications, vehicle health) on the status the widget just refreshed
+    await onStatusUpdate(blConfig, bl.getCachedStatus())
     // overnight snow alert (winter settings)
     await runSnowAlertFromWidget(blConfig, bl.getCachedStatus(), widget)
     // departure preconditioning from the calendar - starts the climate when the next departure is close
@@ -175,8 +172,7 @@ import { updateVehicleHealth } from './lib/vehicleHealth'
     Script.complete()
   } else if (config.runsWithSiri) {
     Script.setShortcutOutput(await processSiriRequest(blConfig, bl, args.shortcutParameter))
-    await updateChargeNotifications(blConfig, bl.getCachedStatus())
-    await updateVehicleHealth(blConfig, bl.getCachedStatus())
+    await onStatusUpdate(blConfig, bl.getCachedStatus())
     Script.complete()
   } else {
     try {

@@ -52,3 +52,11 @@ L'app peut enregistrer chaque session de recharge d'après les états de l'auto 
 
 Activez-le dans les réglages du journal, avec la capacité utile de votre batterie et vos tarifs (domicile / CA et bornes rapides publiques, par kWh). L'énergie est estimée d'après le pourcentage gagné : c'est l'énergie stockée dans la batterie, celle fournie par la borne est un peu plus élevée (pertes de recharge). Les états étant lus de temps en temps, les heures sont approximatives.
 {: .fs-5 .fw-300 }
+
+### Public charger comparison / Comparateur de bornes
+
+The charging log groups public sessions (fast charging, or any session with an amount paid) per charger location, named with the iOS reverse geocoding (tap to rename). For each charger: number of sessions, cost per kWh (from the amounts you entered, otherwise estimated from your rate), average power (energy / duration, approximate) and maximum power, most used chargers first. Tap a session to enter the amount actually paid: it then replaces the estimate everywhere.
+{: .fs-5 .fw-300 }
+
+Le journal regroupe les recharges publiques (bornes rapides, ou toute recharge avec un montant payé) par emplacement de borne, nommée par le géocodage inverse d'iOS (touchez pour renommer). Pour chaque borne : nombre de recharges, coût au kWh (d'après les montants saisis, sinon estimé selon votre tarif), puissance moyenne (énergie / durée, approximative) et puissance maximale, les bornes les plus utilisées en premier. Touchez une recharge pour saisir le montant réellement payé : il remplace alors l'estimation partout.
+{: .fs-5 .fw-300 }

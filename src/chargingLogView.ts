@@ -1,4 +1,4 @@
-import { getTable, Div, P, Spacer, destructiveConfirm, form } from 'lib/scriptable-utils'
+import { getTable, Div, P, Spacer, destructiveConfirm, form, quickOptions, textInput } from 'lib/scriptable-utils'
 import { getConfig, setConfig, getChargingLogConfig, ChargingLogConfig, Config } from 'config'
 import { t, getLocale } from 'lib/i18n'
 import { statusColor } from 'lib/theme'
@@ -12,6 +12,11 @@ import {
   getSessionMinutes,
   getTemperatureBuckets,
   TemperatureBucket,
+  getChargerStats,
+  ChargerStats,
+  setSessionPaid,
+  setChargerName,
+  nameUnknownChargers,
 } from 'lib/chargingLog'
 
 const RECENT_SESSIONS = 30
@@ -65,6 +70,7 @@ function describeSession(config: Config, session: ChargingSession): string {
   if (session.tempC !== undefined)
     parts.push(`${Math.round(celsiusToUnit(session.tempC, config.tempType))} °${config.tempType}`)
   parts.push(`${session.fast ? t('log.dc') : t('log.ac')} ${formatNumber(session.maxPowerKw, 0)} kW`)
+  if (session.paid !== undefined) parts.push(t('log.paidMark'))
   if (session.open) parts.push(t('log.inProgress'))
   return parts.join(' · ')
 }
@@ -114,12 +120,15 @@ export function buildChargingLogCsv(config: Config, sessions: ChargingSession[])
 }
 
 export async function loadChargingLogScreen() {
+  // name new public chargers (reverse geocoding) before showing the screen
+  await nameUnknownChargers(getConfig(), getLocale())
   return present({
     defaultState: { sessions: readChargingSessions() },
     render: () => [
       pageTitle(),
       summary(),
       temperatureSection(),
+      chargerSection(),
       recentSection(),
       Spacer({ rowHeight: 20 }),
       exportRow(),
@@ -174,17 +183,88 @@ const temperatureSection = connect(({ state: { sessions } }) => {
   )
 })
 
+/**
+ * One line per public charger (ex: "Circuit électrique, Laval · 6 recharges · 0,42 $/kWh payé · moy. 72 kW · max 180 kW").
+ */
+function describeCharger(config: Config, charger: ChargerStats): string {
+  const parts = [charger.name, t('log.chargerSessions', { count: charger.sessions })]
+  parts.push(
+    charger.paidRate !== undefined
+      ? t('log.ratePaid', { rate: formatMoney(config, charger.paidRate) })
+      : t('log.rateEstimated', { rate: formatMoney(config, charger.estimatedRate) }),
+  )
+  if (charger.averagePowerKw !== undefined) {
+    parts.push(t('log.averagePower', { power: formatNumber(charger.averagePowerKw, 0) }))
+  }
+  parts.push(t('log.maxPower', { power: formatNumber(charger.maxPowerKw, 0) }))
+  return parts.join(' · ')
+}
+
+const chargerSection = connect(({ state: { sessions } }) => {
+  const config = getConfig()
+  const chargers = getChargerStats(config, sessions)
+  if (chargers.length === 0) return Spacer()
+  return [
+    Div([P(t('log.chargers'), { font: (n) => Font.boldSystemFont(n), fontSize: 20, align: 'left' })]),
+    ...chargers.map((charger) =>
+      Div([P(describeCharger(config, charger), { align: 'left', fontSize: 14 })], {
+        height: 50,
+        onTap: async () => {
+          // rename the charger
+          const name = await textInput(t('log.renameCharger'), { initValue: charger.name })
+          if (name && name.trim()) {
+            setChargerName(charger.key, name.trim())
+            setState({ sessions: readChargingSessions() })
+          }
+        },
+      }),
+    ),
+  ]
+})
+
 const recentSection = connect(({ state: { sessions } }) => {
   if (sessions.length === 0) return Spacer()
   const config = getConfig()
   const recent = sessions.slice(-RECENT_SESSIONS).reverse()
-  return Div(
-    [P(t('log.recent'), { font: (n) => Font.boldSystemFont(n), fontSize: 20, align: 'left' })].concat(
-      recent.map((session) => P(describeSession(config, session), { align: 'left', fontSize: 14 })),
+  return [
+    Div([P(t('log.recent'), { font: (n) => Font.boldSystemFont(n), fontSize: 20, align: 'left' })]),
+    ...recent.map((session) =>
+      Div([P(describeSession(config, session), { align: 'left', fontSize: 14 })], {
+        height: 50,
+        onTap: () => editSessionPaid(session),
+      }),
     ),
-    { height: 40 + recent.length * 40 },
-  )
+  ]
 })
+
+/**
+ * Asks for the amount actually paid for a session (or removes it to use the estimate again).
+ * @param session - Charging session
+ */
+async function editSessionPaid(session: ChargingSession) {
+  const choice = await quickOptions(
+    [
+      { label: t('log.enterPaid'), value: 'enter' },
+      ...(session.paid !== undefined ? [{ label: t('log.removePaid'), value: 'remove' }] : []),
+    ],
+    { title: describeSession(getConfig(), session) },
+  )
+  if (choice === 'remove') {
+    setSessionPaid(session.start, undefined)
+  } else if (choice === 'enter') {
+    const value = await textInput(t('log.enterPaid'), {
+      flavor: 'number',
+      ...(session.paid !== undefined && { initValue: String(session.paid) }),
+    })
+    // accept a comma as decimal separator
+    const paid = value ? Number.parseFloat(value.replace(',', '.')) : NaN
+    if (isNaN(paid) || paid < 0) return
+    setSessionPaid(session.start, paid)
+  } else {
+    return
+  }
+  setState({ sessions: readChargingSessions() })
+}
 
 const exportRow = connect(({ state: { sessions } }) => {
   if (sessions.length === 0) return Spacer()

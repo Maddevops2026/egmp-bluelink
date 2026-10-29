@@ -43,11 +43,15 @@ export interface ChargingSession {
   latitude?: number
   longitude?: number
   open: boolean
+  /** Amount actually paid, entered by the user (replaces the estimated cost) */
+  paid?: number
 }
 
 interface ChargingLogFile {
   version: 1
   sessions: ChargingSession[]
+  /** Charger names (reverse geocoded or set by the user), by charger key */
+  chargers?: Record<string, string>
 }
 
 function getLogPath(): string {
@@ -55,21 +59,45 @@ function getLogPath(): string {
   return fm.joinPath(fm.libraryDirectory(), `egmp-bluelink-charging-log-${Script.name().replaceAll(' ', '')}.json`)
 }
 
-/** @returns All sessions, oldest first */
-export function readChargingSessions(): ChargingSession[] {
+function readLogFile(): ChargingLogFile {
   try {
     const fm = FileManager.local()
     const path = getLogPath()
-    if (!fm.fileExists(path)) return []
-    return (JSON.parse(fm.readString(path)) as ChargingLogFile).sessions || []
+    if (!fm.fileExists(path)) return { version: 1, sessions: [] }
+    const file = JSON.parse(fm.readString(path)) as ChargingLogFile
+    return { version: 1, sessions: file.sessions || [], chargers: file.chargers || {} }
   } catch (_error) {
-    return []
+    return { version: 1, sessions: [] }
   }
 }
 
+function writeLogFile(file: ChargingLogFile) {
+  FileManager.local().writeString(
+    getLogPath(),
+    JSON.stringify({ ...file, version: 1, sessions: file.sessions.slice(-MAX_SESSIONS) }),
+  )
+}
+
+/** @returns All sessions, oldest first */
+export function readChargingSessions(): ChargingSession[] {
+  return readLogFile().sessions
+}
+
 function writeChargingSessions(sessions: ChargingSession[]) {
-  const file: ChargingLogFile = { version: 1, sessions: sessions.slice(-MAX_SESSIONS) }
-  FileManager.local().writeString(getLogPath(), JSON.stringify(file))
+  writeLogFile({ ...readLogFile(), sessions: sessions })
+}
+
+/**
+ * Saves the amount actually paid for a session (undefined removes it and goes back to the estimate).
+ * @param start - Session start (its id)
+ * @param paid - Amount paid
+ */
+export function setSessionPaid(start: number, paid: number | undefined) {
+  const sessions = readChargingSessions()
+  const session = sessions.find((x) => x.start === start)
+  if (!session) return
+  session.paid = paid
+  writeChargingSessions(sessions)
 }
 
 /** Deletes the whole log (from the log screen) */
@@ -154,6 +182,7 @@ export function getSessionEnergy(config: Config, session: ChargingSession): numb
  * @returns Estimated cost: energy x the home (AC) or public fast charger (DC) rate
  */
 export function getSessionCost(config: Config, session: ChargingSession): number {
+  if (session.paid !== undefined) return session.paid
   const logConfig = getChargingLogConfig(config)
   return getSessionEnergy(config, session) * (session.fast ? logConfig.publicDcRate : logConfig.homeRate)
 }
@@ -215,4 +244,112 @@ export function getTemperatureBuckets(config: Config, sessions: ChargingSession[
     rangeAtFull: average(ranges[index]),
     samples: Math.max(values.length, ranges[index]?.length || 0),
   }))
+}
+
+export interface ChargerStats {
+  /** Charger key (rounded location) */
+  key: string
+  name: string
+  latitude: number
+  longitude: number
+  sessions: number
+  energyKwh: number
+  /** Cost per kWh from the amounts actually paid, when at least one was entered */
+  paidRate?: number
+  /** Cost per kWh from the estimates (rates in the settings) */
+  estimatedRate: number
+  /** Average power: energy / duration (approximate, statuses are sparse) */
+  averagePowerKw?: number
+  maxPowerKw: number
+}
+
+/**
+ * @param session - Charging session
+ * @returns The charger key (location rounded to ~100 m), or undefined when the location is unknown
+ */
+export function getChargerKey(session: ChargingSession): string | undefined {
+  if (session.latitude === undefined || session.longitude === undefined) return undefined
+  return `${session.latitude.toFixed(3)},${session.longitude.toFixed(3)}`
+}
+
+/**
+ * Public charger comparison: sessions on a DC fast charger, or with an amount paid, grouped per charger location.
+ * @param config - App config (capacity and rates)
+ * @param sessions - Charging sessions
+ * @returns One entry per charger, most used first
+ */
+export function getChargerStats(config: Config, sessions: ChargingSession[]): ChargerStats[] {
+  const names = readLogFile().chargers || {}
+  const byKey: Record<string, ChargingSession[]> = {}
+  for (const session of sessions) {
+    const key = getChargerKey(session)
+    if (!key || session.open || !(session.fast || session.paid !== undefined)) continue
+    ;(byKey[key] = byKey[key] || []).push(session)
+  }
+  return Object.entries(byKey)
+    .map(([key, group]) => {
+      const energy = group.reduce((total, x) => total + getSessionEnergy(config, x), 0)
+      const paidGroup = group.filter((x) => x.paid !== undefined)
+      const paidEnergy = paidGroup.reduce((total, x) => total + getSessionEnergy(config, x), 0)
+      const paidTotal = paidGroup.reduce((total, x) => total + (x.paid || 0), 0)
+      const hours = group.reduce((total, x) => total + getSessionMinutes(x) / 60, 0)
+      const estimatedTotal = group
+        .filter((x) => x.paid === undefined)
+        .reduce((total, x) => total + getSessionCost(config, x), 0)
+      const estimatedEnergy = energy - paidEnergy
+      const first = group[0] as ChargingSession
+      return {
+        key,
+        name: names[key] || key,
+        latitude: first.latitude as number,
+        longitude: first.longitude as number,
+        sessions: group.length,
+        energyKwh: energy,
+        paidRate: paidEnergy > 0 ? paidTotal / paidEnergy : undefined,
+        estimatedRate:
+          estimatedEnergy > 0 ? estimatedTotal / estimatedEnergy : getChargingLogConfig(config).publicDcRate,
+        averagePowerKw: hours > 0 ? energy / hours : undefined,
+        maxPowerKw: Math.max(...group.map((x) => x.maxPowerKw)),
+      }
+    })
+    .sort((a, b) => b.sessions - a.sessions || b.energyKwh - a.energyKwh)
+}
+
+/**
+ * Names a charger (from the log screen).
+ * @param key - Charger key
+ * @param name - Name to show
+ */
+export function setChargerName(key: string, name: string) {
+  const file = readLogFile()
+  file.chargers = { ...(file.chargers || {}), [key]: name }
+  writeLogFile(file)
+}
+
+/**
+ * Gives a name to chargers that have none, with the iOS reverse geocoding (place or street name).
+ * Never throws - charger keys stay as names when geocoding is not available.
+ * @param config - App config
+ * @param locale - Locale for the place names
+ */
+export async function nameUnknownChargers(config: Config, locale?: string) {
+  try {
+    const file = readLogFile()
+    const chargers = file.chargers || {}
+    let changed = false
+    for (const charger of getChargerStats(config, file.sessions).slice(0, 10)) {
+      if (chargers[charger.key]) continue
+      const places = await Location.reverseGeocode(charger.latitude, charger.longitude, locale)
+      const place = places[0]
+      if (!place) continue
+      const street = [place.subThoroughfare, place.thoroughfare].filter(Boolean).join(' ')
+      chargers[charger.key] = [place.areasOfInterest?.[0] || place.name || street, place.locality]
+        .filter(Boolean)
+        .join(', ')
+      changed = true
+    }
+    if (changed) writeLogFile({ ...file, chargers })
+  } catch (_error) {
+    // ignore - names are a convenience
+  }
 }

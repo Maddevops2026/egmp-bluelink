@@ -94,3 +94,25 @@ These widgets can be added to your lockscreen. [See the apple instructions on ho
 </table>
 
 ----
+
+## Winter Widget
+
+A home screen widget (small or medium) focused on cold weather: battery level, estimated range, outdoor temperature, plugged in / charging state, and a warning when it is cold ("plug in the car" when it is not plugged in, "reduced range" otherwise).
+{: .fs-5 .fw-300 }
+
+To use it, add a Scriptable widget, edit it, choose the app script and type **winter** in the "Parameter" field. The cold warning threshold is set in Settings > Winter Settings (-10 °C by default).
+{: .fs-5 .fw-300 }
+
+The outdoor temperature comes from the free [Open-Meteo](https://open-meteo.com) weather service, for the car location when the app knows it (after a "location" request), otherwise the iPhone location. It is cached for 30 minutes, and the widget uses the same Bluelink refresh schedule as the other widgets, so it does not add Bluelink API calls.
+{: .fs-5 .fw-300 }
+
+### Widget d'hiver
+
+Un widget d'écran d'accueil (petit ou moyen) pensé pour le froid : niveau de batterie, autonomie estimée, température extérieure, état branché ou en recharge, et un avertissement par temps froid (« branchez l'auto » si elle n'est pas branchée, « autonomie réduite » sinon).
+{: .fs-5 .fw-300 }
+
+Pour l'utiliser, ajoutez un widget Scriptable, modifiez-le, choisissez le script de l'app et tapez **hiver** dans le champ « Paramètre ». Le seuil de l'avertissement de froid se règle dans Réglages > Réglages d'hiver (-10 °C par défaut).
+{: .fs-5 .fw-300 }
+
+La température extérieure vient du service météo gratuit [Open-Meteo](https://open-meteo.com), pour la position de l'auto quand l'app la connaît (après une demande de localisation), sinon celle de l'iPhone. Elle est gardée en cache 30 minutes, et le widget suit le même calendrier d'actualisation Bluelink que les autres widgets : il n'ajoute donc aucun appel à l'API Bluelink.
+{: .fs-5 .fw-300 }

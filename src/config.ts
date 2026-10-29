@@ -10,6 +10,7 @@ import {
   setLanguagePreference,
 } from './lib/i18n'
 import { ThemePreference, THEME_OPTIONS, setThemePreference } from './lib/theme'
+import { formatTemperature } from './lib/weather'
 
 const KEYCHAIN_BLUELINK_CONFIG_KEY = 'egmp-bluelink-config'
 
@@ -122,6 +123,13 @@ export interface Config {
   language: LanguagePreference
   theme: ThemePreference
   siriConfirmUnlock: boolean
+  winterConfig: WinterConfig
+}
+
+/** Winter features. Temperatures are always stored in Celsius and displayed in the user unit. */
+export interface WinterConfig {
+  /** The winter widget shows a cold warning at or below this outdoor temperature */
+  coldThresholdC: number
 }
 
 export interface WidgetConfig {
@@ -158,6 +166,7 @@ export interface FlattenedConfig {
   language: LanguagePreference
   theme: ThemePreference
   siriConfirmUnlock: boolean
+  winterConfig: WinterConfig
 }
 
 // const SUPPORTED_REGIONS = ['canada']
@@ -200,6 +209,9 @@ const DEFAULT_CONFIG = {
   language: 'auto',
   theme: 'auto',
   siriConfirmUnlock: true,
+  winterConfig: {
+    coldThresholdC: -10,
+  },
   customClimates: [],
   chargeLimits: [
     {
@@ -222,6 +234,19 @@ const DEFAULT_CONFIG = {
     nightChargingRemotePollPeriod: 4,
   },
 } as Config
+
+/**
+ * Winter settings merged with their defaults (older configs may miss some or all of them).
+ * @param config - The loaded config
+ * @returns Complete winter settings
+ */
+export function getWinterConfig(config: Config): WinterConfig {
+  return { ...DEFAULT_CONFIG.winterConfig, ...(config.winterConfig || {}) }
+}
+
+// Threshold choices offered in the winter settings (Celsius) - a list avoids typing negative numbers on the
+// decimal keypad, which has no minus key
+const COLD_THRESHOLD_OPTIONS_C = [5, 0, -5, -10, -15, -20, -25, -30]
 
 /**
  * Applies the display preferences of the config (language and widget theme) to the current script run.
@@ -506,6 +531,13 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
         faded: true,
         onClickFunction: loadWidgetConfigScreen,
       },
+      winterConfig: {
+        type: 'clickable',
+        label: t('config.winterSettings'),
+        customIcon: 'gear',
+        faded: true,
+        onClickFunction: loadWinterConfigScreen,
+      },
       chargeLimits: {
         type: 'clickable',
         label: t('config.chargeLimitProfiles'),
@@ -643,6 +675,33 @@ export async function loadWidgetConfigScreen() {
       },
     },
   })(getFlattenedConfig().widgetConfig)
+}
+
+export async function loadWinterConfigScreen() {
+  const unit = getConfig().tempType
+  return await form<WinterConfig>({
+    title: t('config.winter.title'),
+    subtitle: t('config.winter.subtitle'),
+    onSubmit: (winterConfig) => {
+      const config = getConfig()
+      config.winterConfig = { ...getWinterConfig(config), ...winterConfig }
+      setConfig(config)
+    },
+    onStateChange: (state, _previousState): Partial<WinterConfig> => {
+      return state
+    },
+    submitButtonText: t('common.save'),
+    fields: {
+      coldThresholdC: {
+        type: 'dropdown',
+        label: t('config.winter.coldThreshold'),
+        options: COLD_THRESHOLD_OPTIONS_C,
+        mapDisplayValue: (value) => formatTemperature(Number(value), unit),
+        allowCustom: false,
+        isRequired: true,
+      },
+    },
+  })(getWinterConfig(getConfig()))
 }
 
 export async function loadCustomClimateConfig(climateConfig: CustomClimateConfig | undefined) {

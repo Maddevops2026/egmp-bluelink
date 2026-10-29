@@ -20,6 +20,7 @@ const en = {
   'common.unknown': 'unknown',
   'common.new': 'New',
   'common.error': 'Error',
+  'common.enterNumber': 'Enter number',
 
   // Main entry point (index.ts)
   'index.initError': 'Error Initalizing Bluelink: {error}',
@@ -141,6 +142,10 @@ const en = {
   'config.hideDefaultClimates': 'Hide default climate options',
   'config.multiCar': 'Enable Multi Car Support',
   'config.siriConfirmUnlock': 'Ask for confirmation before unlocking with Siri',
+  'config.winterSettings': 'Winter Settings',
+  'config.winter.title': 'Winter Settings',
+  'config.winter.subtitle': 'Winter widget: add a Scriptable widget with the parameter "winter"',
+  'config.winter.coldThreshold': 'Cold warning at or below',
   'config.language': 'Language',
   'config.theme': 'Widget theme (light / dark)',
   'config.option.auto': 'Automatic (system)',
@@ -196,6 +201,14 @@ const en = {
   'config.chargeLimit.dc': 'Desired DC (Fast) charge limit (0-100 in 10% increments)',
   'config.chargeLimit.delete': 'Delete Charge Limit Configuration',
   'config.chargeLimit.confirmDelete': 'Delete Charge Limit {name}?',
+
+  // Winter widget (widget.ts)
+  'winter.charging': 'Charging {power} · done {time}',
+  'winter.pluggedIn': 'Plugged in',
+  'winter.notPluggedIn': 'Not plugged in',
+  'winter.coldRange': 'Cold: reduced range',
+  'winter.coldPlugIn': 'Cold: plug in the car',
+  'winter.updated': 'Updated {date}',
 
   // Language names - always shown in their own language
   'language.en': 'English',

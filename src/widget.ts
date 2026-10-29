@@ -9,10 +9,11 @@ import {
   sleep,
 } from './lib/util'
 import { Bluelink, Status } from './lib/bluelink-regions/base'
-import { Config } from 'config'
+import { Config, getWinterConfig } from 'config'
 import { Logger } from './lib/logger'
 import { t, getLocale } from './lib/i18n'
 import { widgetBackgroundColor, widgetTextColor, widgetStatusColor } from './lib/theme'
+import { getWeather, formatTemperature } from './lib/weather'
 
 // Widget colors follow the widget theme setting (automatic by default) - see lib/theme.ts
 
@@ -527,6 +528,132 @@ export async function createSmallWidget(config: Config, bl: Bluelink) {
   lastSeenElement.textColor = widgetTextColor()
 
   // mainStack.addSpacer()
+
+  return widget
+}
+
+/**
+ * @param parameter - The Scriptable widget "Parameter" (args.widgetParameter)
+ * @returns True when the widget should show the winter layout ("winter" or "hiver", any case or accent)
+ */
+export function isWinterWidgetParameter(parameter: unknown): boolean {
+  if (typeof parameter !== 'string') return false
+  const normalized = parameter
+    .trim()
+    .toLocaleLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+  return normalized === 'winter' || normalized === 'hiver'
+}
+
+/**
+ * Winter widget: battery, range, outdoor temperature, plugged in / charging state and a cold warning.
+ * Uses the same Bluelink refresh logic and cache as the other widgets (no extra Bluelink calls), the outdoor
+ * temperature comes from Open-Meteo and is cached for 30 minutes (see lib/weather.ts).
+ * @param config - App config
+ * @param bl - Bluelink instance
+ * @param size - Widget family the layout is sized for
+ * @returns The widget
+ */
+export async function createWinterWidget(config: Config, bl: Bluelink, size: 'small' | 'medium') {
+  const refresh = await refreshDataForWidgetWithTimeout(bl, config)
+  const status = refresh.status
+  const weather = await getWeather(status.status.location)
+  const winterConfig = getWinterConfig(config)
+  const isSmall = size === 'small'
+  const isCold = weather !== undefined && weather.currentC <= winterConfig.coldThresholdC
+  const isCharging = status.status.isCharging
+  const isPluggedIn = status.status.isPluggedIn || isCharging
+  const lastSeen = new Date(status.status.lastRemoteStatusCheck)
+
+  const widget = new ListWidget()
+  widget.setPadding(14, 14, 14, 14)
+  widget.refreshAfterDate = refresh.nextRefresh
+  widget.backgroundColor = widgetBackgroundColor()
+
+  // Header: car name and outdoor temperature
+  const headerStack = widget.addStack()
+  headerStack.centerAlignContent()
+  const titleElement = headerStack.addText(status.car.nickName || status.car.modelName)
+  titleElement.font = Font.mediumSystemFont(isSmall ? 13 : 15)
+  titleElement.textColor = widgetTextColor()
+  titleElement.textOpacity = 0.7
+  titleElement.lineLimit = 1
+  titleElement.minimumScaleFactor = 0.6
+  headerStack.addSpacer()
+  if (weather) {
+    const temperatureIcon = headerStack.addImage(SFSymbol.named(isCold ? 'snowflake' : 'thermometer.medium').image)
+    temperatureIcon.imageSize = new Size(14, 14)
+    temperatureIcon.tintColor = isCold ? widgetStatusColor('blue') : widgetTextColor()
+    headerStack.addSpacer(3)
+    const temperatureElement = headerStack.addText(formatTemperature(weather.currentC, config.tempType))
+    temperatureElement.font = Font.semiboldSystemFont(isSmall ? 14 : 16)
+    temperatureElement.textColor = isCold ? widgetStatusColor('blue') : widgetTextColor()
+  }
+  widget.addSpacer()
+
+  // Battery percent and range
+  const batteryStack = widget.addStack()
+  batteryStack.bottomAlignContent()
+  const batteryElement = batteryStack.addText(`${status.status.soc}%`)
+  batteryElement.font = Font.boldSystemFont(isSmall ? 30 : 36)
+  batteryElement.textColor = getBatteryPercentColor(status.status.soc)
+  batteryStack.addSpacer(8)
+  const rangeElement = batteryStack.addText(`${status.status.range} ${bl.getDistanceUnit()}`)
+  rangeElement.font = Font.mediumSystemFont(isSmall ? 15 : 18)
+  rangeElement.textColor = widgetTextColor()
+  rangeElement.lineLimit = 1
+  rangeElement.minimumScaleFactor = 0.7
+  widget.addSpacer(4)
+
+  // Plugged in / charging state - always written out so VoiceOver reads it
+  const plugStack = widget.addStack()
+  plugStack.centerAlignContent()
+  const plugIcon = plugStack.addImage(SFSymbol.named(isCharging ? 'bolt.fill' : 'powerplug.portrait').image)
+  plugIcon.imageSize = new Size(13, 13)
+  plugIcon.tintColor = isCharging ? widgetStatusColor('green') : widgetTextColor()
+  plugIcon.imageOpacity = isPluggedIn ? 1 : 0.4
+  plugStack.addSpacer(4)
+  const plugText = isCharging
+    ? t('winter.charging', {
+        power: getChargingPowerString(status.status.chargingPower),
+        time: getChargeCompletionString(lastSeen, status.status.remainingChargeTimeMins, 'short', true),
+      })
+    : isPluggedIn
+      ? t('winter.pluggedIn')
+      : t('winter.notPluggedIn')
+  const plugElement = plugStack.addText(plugText)
+  plugElement.font = Font.mediumSystemFont(isSmall ? 12 : 13)
+  plugElement.textColor = widgetTextColor()
+  plugElement.lineLimit = 1
+  plugElement.minimumScaleFactor = 0.6
+
+  // Cold warning: range drops in the cold, and the battery should stay plugged in to keep warm
+  if (isCold) {
+    widget.addSpacer(3)
+    const warningStack = widget.addStack()
+    warningStack.centerAlignContent()
+    const warningIcon = warningStack.addImage(SFSymbol.named('exclamationmark.triangle.fill').image)
+    warningIcon.imageSize = new Size(12, 12)
+    warningIcon.tintColor = widgetStatusColor('orange')
+    warningStack.addSpacer(4)
+    const warningElement = warningStack.addText(isPluggedIn ? t('winter.coldRange') : t('winter.coldPlugIn'))
+    warningElement.font = Font.semiboldSystemFont(isSmall ? 11 : 13)
+    warningElement.textColor = widgetStatusColor('orange')
+    warningElement.lineLimit = 1
+    warningElement.minimumScaleFactor = 0.6
+  }
+  widget.addSpacer()
+
+  // Footer: when the car status was last updated
+  const footerElement = widget.addText(
+    t('winter.updated', { date: lastSeen.toLocaleString(getLocale(), dateStringOptions) || t('common.unknown') }),
+  )
+  footerElement.font = Font.lightSystemFont(isSmall ? 10 : 11)
+  footerElement.textColor = widgetTextColor()
+  footerElement.textOpacity = 0.6
+  footerElement.lineLimit = 1
+  footerElement.minimumScaleFactor = 0.6
 
   return widget
 }

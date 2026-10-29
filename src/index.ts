@@ -8,6 +8,8 @@ import {
   createHomeScreenRectangleWidget,
   createErrorWidget,
   createHomeScreenInlineWidget,
+  createWinterWidget,
+  isWinterWidgetParameter,
 } from 'widget'
 import { createApp } from 'app'
 import { getAppLogger } from './lib/util'
@@ -131,6 +133,8 @@ import { t } from './lib/i18n'
   // actual app / widget / siri response handiling
   if (config.runsInWidget) {
     let widget = undefined
+    // winter widget: home screen widget whose Scriptable "Parameter" is "winter" / "hiver"
+    const isWinterWidget = isWinterWidgetParameter(args.widgetParameter)
     switch (config.widgetFamily) {
       case 'accessoryCircular':
         widget = await createHomeScreenCircleWidget(blConfig, bl)
@@ -142,10 +146,14 @@ import { t } from './lib/i18n'
         widget = await createHomeScreenInlineWidget(blConfig, bl)
         break
       case 'small':
-        widget = await createSmallWidget(blConfig, bl)
+        widget = isWinterWidget
+          ? await createWinterWidget(blConfig, bl, 'small')
+          : await createSmallWidget(blConfig, bl)
         break
       default:
-        widget = await createMediumWidget(blConfig, bl)
+        widget = isWinterWidget
+          ? await createWinterWidget(blConfig, bl, 'medium')
+          : await createMediumWidget(blConfig, bl)
         break
     }
     Script.setWidget(widget)

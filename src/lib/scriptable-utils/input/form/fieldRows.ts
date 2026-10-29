@@ -416,7 +416,7 @@ export const NumberField = (opts: NumberOpts) => {
   const { onChange, currValue, customIcon, label } = opts
   const rowOpts = getRowOpts({
     onTap: async () => {
-      const newVal = await textInput('Enter number', {
+      const newVal = await textInput(t('common.enterNumber'), {
         secure: opts.secure,
         flavor: 'number',
         ...(isNumber(currValue) && { initValue: String(currValue) }),
@@ -435,7 +435,8 @@ export const NumberField = (opts: NumberOpts) => {
       icon: customIcon,
       rowOpts,
       valueRowLabel:
-        mapLabel(opts, isNumber(currValue) ? (opts.secure ? '****' : String(currValue)) : null) ?? 'Enter number',
+        mapLabel(opts, isNumber(currValue) ? (opts.secure ? '****' : String(currValue)) : null) ??
+        t('common.enterNumber'),
       showErrorIndicator: Boolean(errorMessage),
     },
   })

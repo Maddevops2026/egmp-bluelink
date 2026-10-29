@@ -22,6 +22,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'common.unknown': 'inconnu',
   'common.new': 'Nouveau',
   'common.error': 'Erreur',
+  'common.enterNumber': 'Saisir un nombre',
 
   // Main entry point
   'index.initError': "Erreur d'initialisation de Bluelink : {error}",
@@ -143,6 +144,10 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.hideDefaultClimates': 'Masquer les options de climatisation par défaut',
   'config.multiCar': 'Activer la prise en charge de plusieurs autos',
   'config.siriConfirmUnlock': 'Demander une confirmation avant de déverrouiller avec Siri',
+  'config.winterSettings': "Réglages d'hiver",
+  'config.winter.title': "Réglages d'hiver",
+  'config.winter.subtitle': "Widget d'hiver : ajoutez un widget Scriptable avec le paramètre « hiver »",
+  'config.winter.coldThreshold': 'Avertissement de froid à partir de',
   'config.language': 'Langue',
   'config.theme': 'Thème des widgets (clair / sombre)',
   'config.option.auto': 'Automatique (système)',
@@ -198,6 +203,14 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.chargeLimit.dc': 'Limite de recharge CC (rapide) souhaitée (0 à 100, par tranches de 10 %)',
   'config.chargeLimit.delete': 'Supprimer cette limite de recharge',
   'config.chargeLimit.confirmDelete': 'Supprimer la limite de recharge {name}?',
+
+  // Winter widget
+  'winter.charging': 'En recharge {power} · fin {time}',
+  'winter.pluggedIn': 'Branchée',
+  'winter.notPluggedIn': 'Non branchée',
+  'winter.coldRange': 'Froid : autonomie réduite',
+  'winter.coldPlugIn': "Froid : branchez l'auto",
+  'winter.updated': 'Mis à jour {date}',
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

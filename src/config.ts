@@ -165,6 +165,12 @@ export interface ChargingLogConfig {
   publicDcRate: number
   /** ISO currency code used to display costs */
   currency: string
+  /** Gasoline price for the comparison: per litre (km), per gallon (mi) */
+  gasPrice: number
+  /** Gasoline car consumption for the comparison: L/100 km (km), mpg (mi) */
+  gasConsumption: number
+  /** Notification with last month's report at the start of each month */
+  monthlyNotification: boolean
 }
 
 /** Walk away check (see lib/geofence.ts) - never unlocks */
@@ -303,6 +309,9 @@ const DEFAULT_CONFIG = {
     homeRate: 0.1,
     publicDcRate: 0.45,
     currency: 'CAD',
+    gasPrice: 1.65,
+    gasConsumption: 8.5,
+    monthlyNotification: false,
   },
   geofenceConfig: {
     action: 'alert',
@@ -390,7 +399,10 @@ export function getHealthConfig(config: Config): HealthConfig {
  * @returns Complete charging log settings
  */
 export function getChargingLogConfig(config: Config): ChargingLogConfig {
-  return { ...DEFAULT_CONFIG.chargingLogConfig, ...(config.chargingLogConfig || {}) }
+  // gasoline comparison defaults depend on the distance unit (L/100 km and $/L, or mpg and $/gal)
+  const gasDefaults =
+    config.distanceUnit === 'mi' ? { gasPrice: 3.5, gasConsumption: 28 } : { gasPrice: 1.65, gasConsumption: 8.5 }
+  return { ...DEFAULT_CONFIG.chargingLogConfig, ...gasDefaults, ...(config.chargingLogConfig || {}) }
 }
 
 const TWELVE_VOLT_THRESHOLD_OPTIONS = [40, 50, 60, 70, 80]

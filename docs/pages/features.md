@@ -60,3 +60,11 @@ The charging log groups public sessions (fast charging, or any session with an a
 
 Le journal regroupe les recharges publiques (bornes rapides, ou toute recharge avec un montant payé) par emplacement de borne, nommée par le géocodage inverse d'iOS (touchez pour renommer). Pour chaque borne : nombre de recharges, coût au kWh (d'après les montants saisis, sinon estimé selon votre tarif), puissance moyenne (énergie / durée, approximative) et puissance maximale, les bornes les plus utilisées en premier. Touchez une recharge pour saisir le montant réellement payé : il remplace alors l'estimation partout.
 {: .fs-5 .fw-300 }
+
+### Monthly report / Bilan mensuel
+
+With the charging log on, the log screen shows a report for each month: distance driven (from the odometer, read on every status), energy charged, charging cost and savings compared with a gasoline car (price and consumption in the log settings: L/100 km and price per litre, or mpg and price per gallon). Siri: "monthly report". Optionally, a notification sends last month's report at the start of each month.
+{: .fs-5 .fw-300 }
+
+Avec le journal de recharge activé, l'écran du journal affiche un bilan pour chaque mois : distance parcourue (d'après l'odomètre, lu à chaque état), énergie rechargée, coût des recharges et économie par rapport à une auto à essence (prix et consommation dans les réglages du journal). Siri : « bilan du mois ». En option, une notification envoie le bilan du mois précédent au début de chaque mois.
+{: .fs-5 .fw-300 }

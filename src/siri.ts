@@ -7,6 +7,7 @@ import { checkPlugReminder } from 'lib/plugReminder'
 import { checkSnowAlert } from 'lib/snowAlert'
 import { getHealthSummary } from 'lib/vehicleHealth'
 import { saveParkedPosition, runWalkAwayCheck } from 'lib/geofence'
+import { getMonthlyReports, describeMonthlyReport, getMonthKey, formatMonth } from 'lib/chargingLog'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getWarmClimateRequest, getCoolClimateRequest } from 'lib/climate'
 import { runPreconditionCheck, setManualDeparture, MAX_MANUAL_DEPARTURE } from 'lib/precondition'
@@ -448,6 +449,28 @@ async function walkAway(bl: Bluelink): Promise<string> {
   return await runWalkAwayCheck(bl.getConfig(), bl)
 }
 
+/**
+ * Monthly report ("bilan du mois", "monthly report"): this month so far, and last month.
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function monthlyReport(bl: Bluelink): Promise<string> {
+  const config = bl.getConfig()
+  const reports = getMonthlyReports(config)
+  const now = new Date()
+  const current = reports.find((x) => x.month === getMonthKey(now.getTime()))
+  const previousMonth = getMonthKey(new Date(now.getFullYear(), now.getMonth() - 1, 15).getTime())
+  const previous = reports.find((x) => x.month === previousMonth)
+  const sentences = []
+  if (current) sentences.push(t('report.siri', { report: describeMonthlyReport(config, current) }))
+  if (previous) {
+    sentences.push(
+      t('report.siriPrevious', { month: formatMonth(previousMonth), report: describeMonthlyReport(config, previous) }),
+    )
+  }
+  return sentences.length > 0 ? sentences.join(' ') : t('report.none')
+}
+
 interface commandDetection {
   words: string[]
   function: (bl: Bluelink, data?: any, request?: string) => Promise<string>
@@ -486,6 +509,9 @@ const commandMap: commandDetection[] = [
   // storm mode ("mode tempête", "storm mode") - before snow: "tempête de neige" is storm mode
   { words: ['storm'], function: storm },
   { words: ['tempete'], function: storm },
+  // monthly report ("bilan du mois", "monthly report")
+  { words: ['bilan'], function: monthlyReport },
+  { words: ['monthly'], function: monthlyReport },
   // walk away check: "stationné" saves the parking position, "éloigné" checks the lock state from afar
   { words: ['stationn'], function: parked },
   { words: ['parked'], function: parked },

@@ -223,6 +223,7 @@ Quand l'iPhone est en français, l'app reconnaît aussi les phrases françaises 
 | « **Santé** de l'auto », « Pression des **pneu**s » | santé, pneu | Résumé des avertissements du véhicule |
 | « **Stationné** » | stationn | Enregistre la position de l'iPhone comme position de l'auto |
 | « **Éloigné** » | éloign | Alerte ou verrouille si l'auto n'est pas verrouillée et que vous êtes loin (jamais de déverrouillage) |
+| « **Bilan** du mois » | bilan | Bilan du mois en cours et du mois précédent |
 | « **Mode tempête** » | tempête | Dégivrage maximal, volant, sièges et rétroviseurs chauffants |
 | « **Rappel** », « Est-ce que l'auto est **branché**e? » | rappel, branché | Vérification du rappel « oubli de brancher » |
 | « **Données** » | données | Données brutes (pour Raccourcis) |

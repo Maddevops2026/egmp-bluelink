@@ -17,6 +17,9 @@ import {
   setSessionPaid,
   setChargerName,
   nameUnknownChargers,
+  getMonthlyReports,
+  describeMonthlyReport,
+  formatMonth,
 } from 'lib/chargingLog'
 
 const RECENT_SESSIONS = 30
@@ -127,6 +130,7 @@ export async function loadChargingLogScreen() {
     render: () => [
       pageTitle(),
       summary(),
+      monthlySection(),
       temperatureSection(),
       chargerSection(),
       recentSection(),
@@ -163,6 +167,23 @@ const summary = connect(({ state: { sessions } }) => {
     ],
     { height: 60 },
   )
+})
+
+const monthlySection = connect(({ state: { sessions } }) => {
+  const config = getConfig()
+  const reports = getMonthlyReports(config).slice(0, 12)
+  if (reports.length === 0 || sessions === undefined) return Spacer()
+  return [
+    Div([P(t('report.title'), { font: (n) => Font.boldSystemFont(n), fontSize: 20, align: 'left' })]),
+    ...reports.map((report) =>
+      Div(
+        [P(`${formatMonth(report.month)} · ${describeMonthlyReport(config, report)}`, { align: 'left', fontSize: 14 })],
+        {
+          height: 50,
+        },
+      ),
+    ),
+  ]
 })
 
 const temperatureSection = connect(({ state: { sessions } }) => {
@@ -307,8 +328,15 @@ export async function loadChargingLogConfigScreen() {
     onStateChange: (state, _previousState): Partial<ChargingLogConfig> => {
       return state
     },
-    isFormValid: ({ homeRate, publicDcRate }) =>
-      homeRate !== undefined && homeRate >= 0 && publicDcRate !== undefined && publicDcRate >= 0,
+    isFormValid: ({ homeRate, publicDcRate, gasPrice, gasConsumption }) =>
+      homeRate !== undefined &&
+      homeRate >= 0 &&
+      publicDcRate !== undefined &&
+      publicDcRate >= 0 &&
+      gasPrice !== undefined &&
+      gasPrice >= 0 &&
+      gasConsumption !== undefined &&
+      gasConsumption > 0,
     submitButtonText: t('common.save'),
     fields: {
       enabled: {
@@ -340,6 +368,22 @@ export async function loadChargingLogConfigScreen() {
         options: CURRENCY_OPTIONS,
         allowCustom: false,
         isRequired: true,
+      },
+      gasPrice: {
+        type: 'numberValue',
+        label: getConfig().distanceUnit === 'mi' ? t('config.log.gasPriceGallon') : t('config.log.gasPriceLitre'),
+        isRequired: true,
+      },
+      gasConsumption: {
+        type: 'numberValue',
+        label:
+          getConfig().distanceUnit === 'mi' ? t('config.log.gasConsumptionMpg') : t('config.log.gasConsumptionL100'),
+        isRequired: true,
+      },
+      monthlyNotification: {
+        type: 'checkbox',
+        label: t('config.log.monthlyNotification'),
+        isRequired: false,
       },
     },
   })(getChargingLogConfig(getConfig()))

@@ -12,6 +12,7 @@
 import { Config, getChargingLogConfig } from 'config'
 import type { Status } from './bluelink-regions/base'
 import { getWeather } from './weather'
+import { t, getLocale } from './i18n'
 
 // Above this power the car is on a DC fast charger (same rule as getChargingPowerString)
 const DC_POWER_THRESHOLD = 11 // kW
@@ -52,6 +53,10 @@ interface ChargingLogFile {
   sessions: ChargingSession[]
   /** Charger names (reverse geocoded or set by the user), by charger key */
   chargers?: Record<string, string>
+  /** First and last odometer seen each month (YYYY-MM), for the monthly distance */
+  odometer?: Record<string, { first: number; last: number }>
+  /** Last month whose report notification was sent (YYYY-MM) */
+  lastReportedMonth?: string
 }
 
 function getLogPath(): string {
@@ -65,7 +70,7 @@ function readLogFile(): ChargingLogFile {
     const path = getLogPath()
     if (!fm.fileExists(path)) return { version: 1, sessions: [] }
     const file = JSON.parse(fm.readString(path)) as ChargingLogFile
-    return { version: 1, sessions: file.sessions || [], chargers: file.chargers || {} }
+    return { ...file, version: 1, sessions: file.sessions || [], chargers: file.chargers || {} }
   } catch (_error) {
     return { version: 1, sessions: [] }
   }
@@ -113,6 +118,8 @@ export function clearChargingLog() {
 export async function recordChargingStatus(config: Config, status: Status) {
   try {
     if (!getChargingLogConfig(config).enabled) return
+    recordMonthlyOdometer(status)
+    await sendMonthlyReportIfDue(config)
     const s = status.status
     const seen = s.lastRemoteStatusCheck
     const sessions = readChargingSessions()
@@ -352,4 +359,140 @@ export async function nameUnknownChargers(config: Config, locale?: string) {
   } catch (_error) {
     // ignore - names are a convenience
   }
+}
+
+/** @returns The month key (YYYY-MM, local time) of a date */
+export function getMonthKey(time: number): string {
+  const date = new Date(time)
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+}
+
+/**
+ * Keeps the first and last odometer seen each month, from any status (charging or not).
+ * @param status - Latest car status
+ */
+function recordMonthlyOdometer(status: Status) {
+  const odometer = status.status.odometer
+  if (!odometer || odometer <= 0) return
+  const file = readLogFile()
+  const month = getMonthKey(status.status.lastRemoteStatusCheck || Date.now())
+  const months = file.odometer || {}
+  const current = months[month]
+  if (current && current.last === odometer) return // nothing new - avoid a write
+  months[month] = current
+    ? { first: Math.min(current.first, odometer), last: Math.max(current.last, odometer) }
+    : { first: odometer, last: odometer }
+  writeLogFile({ ...file, odometer: months })
+}
+
+export interface MonthlyReport {
+  /** YYYY-MM */
+  month: string
+  /** Distance driven (km or mi), undefined when the odometer was not seen enough */
+  distance?: number
+  energyKwh: number
+  cost: number
+  sessions: number
+  /** Cost of the same distance with a gasoline car (comparison settings) */
+  gasCost?: number
+  /** gasCost - cost */
+  savings?: number
+}
+
+/**
+ * Monthly reports: distance (odometer), energy charged, charging cost and savings compared with gasoline.
+ * The distance of a month runs from its first odometer seen to the first one of the next month (or its last one).
+ * @param config - App config (rates and gasoline comparison)
+ * @returns One report per month with data, most recent first
+ */
+export function getMonthlyReports(config: Config): MonthlyReport[] {
+  const logConfig = getChargingLogConfig(config)
+  const file = readLogFile()
+  const odometer = file.odometer || {}
+  const months = new Set<string>(Object.keys(odometer))
+  file.sessions.forEach((session) => months.add(getMonthKey(session.start)))
+  const sorted = Array.from(months).sort()
+  return sorted
+    .map((month, index) => {
+      const sessions = file.sessions.filter((session) => getMonthKey(session.start) === month)
+      const energy = sessions.reduce((total, session) => total + getSessionEnergy(config, session), 0)
+      const cost = sessions.reduce((total, session) => total + getSessionCost(config, session), 0)
+      const reading = odometer[month]
+      const next = odometer[sorted[index + 1] || '']
+      const distance = reading ? (next ? next.first : reading.last) - reading.first : undefined
+      // gasoline comparison: L/100 km and price per litre, or mpg and price per gallon for miles
+      const gasCost =
+        distance !== undefined && distance > 0
+          ? config.distanceUnit === 'mi'
+            ? (distance / logConfig.gasConsumption) * logConfig.gasPrice
+            : (distance / 100) * logConfig.gasConsumption * logConfig.gasPrice
+          : undefined
+      return {
+        month,
+        distance: distance !== undefined && distance > 0 ? distance : undefined,
+        energyKwh: energy,
+        cost: cost,
+        sessions: sessions.length,
+        gasCost: gasCost,
+        savings: gasCost !== undefined ? gasCost - cost : undefined,
+      }
+    })
+    .reverse()
+}
+
+/**
+ * Sends last month's report as a notification on the first status read of a new month (when enabled).
+ * @param config - App config
+ */
+async function sendMonthlyReportIfDue(config: Config) {
+  if (!getChargingLogConfig(config).monthlyNotification) return
+  const now = new Date()
+  const previousMonth = getMonthKey(new Date(now.getFullYear(), now.getMonth() - 1, 15).getTime())
+  const file = readLogFile()
+  if (file.lastReportedMonth === previousMonth) return
+  const report = getMonthlyReports(config).find((x) => x.month === previousMonth)
+  writeLogFile({ ...file, lastReportedMonth: previousMonth })
+  if (!report || (report.sessions === 0 && report.distance === undefined)) return
+  const notification = new Notification()
+  notification.identifier = `egmp-bluelink-monthly-${previousMonth}`
+  notification.title = t('report.notificationTitle', { month: formatMonth(previousMonth) })
+  notification.body = describeMonthlyReport(config, report)
+  notification.scriptName = Script.name()
+  await notification.schedule()
+}
+
+/**
+ * @param month - YYYY-MM
+ * @returns The month name in the current language (ex: "novembre 2026")
+ */
+export function formatMonth(month: string): string {
+  const [year, monthNumber] = month.split('-').map(Number)
+  return new Date(year || 2000, (monthNumber || 1) - 1, 1).toLocaleDateString(getLocale(), {
+    month: 'long',
+    year: 'numeric',
+  })
+}
+
+/**
+ * One sentence describing a monthly report (also used by Siri).
+ * @param config - App config
+ * @param report - Monthly report
+ * @returns The description
+ */
+export function describeMonthlyReport(config: Config, report: MonthlyReport): string {
+  const logConfig = getChargingLogConfig(config)
+  const money = (value: number) =>
+    value.toLocaleString(getLocale(), { style: 'currency', currency: logConfig.currency })
+  const number = (value: number) => value.toLocaleString(getLocale(), { maximumFractionDigits: 0 })
+  const parts = []
+  if (report.distance !== undefined) parts.push(`${number(report.distance)} ${config.distanceUnit}`)
+  parts.push(
+    t(report.sessions === 1 ? 'report.energyOne' : 'report.energy', {
+      kwh: number(report.energyKwh),
+      sessions: report.sessions,
+    }),
+  )
+  parts.push(t('report.cost', { cost: money(report.cost) }))
+  if (report.savings !== undefined) parts.push(t('report.savings', { savings: money(report.savings) }))
+  return parts.join(' · ')
 }

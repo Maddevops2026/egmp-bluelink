@@ -252,6 +252,16 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'precondition.noForecast': "Je n'ai pas pu obtenir la météo prévue pour votre départ.",
   'precondition.failed': "Je n'ai pas pu envoyer la commande de climatisation. Veuillez réessayer.",
 
+  // « Je pars dans 10 minutes »
+  'ready.started':
+    "Climatisation lancée pour {minutes} minutes : l'auto sera prête pour votre départ de {time} ({temp}).",
+  'ready.notYet':
+    "Départ noté pour {time} ({temp} prévus). La climatisation démarrera vers {start}, lors d'un rafraîchissement du widget ou d'une vérification Raccourcis.",
+  'ready.noNeed': "{temp} prévus à {time} : pas besoin de chauffer ni de rafraîchir l'auto.",
+  'ready.alreadyDone': 'La climatisation a déjà été lancée pour votre départ de {time}.',
+  'ready.noDelay': 'Dites-moi quand vous partez, par exemple « je pars dans 10 minutes ».',
+  'ready.tooFar': "Je peux planifier un départ jusqu'à 12 heures à l'avance.",
+
   // Login / MFA
   'login.successTitle': 'Connexion réussie',
   'login.successMessage': 'Cet écran devrait se fermer tout seul. Sinon, fermez la fenêtre.',

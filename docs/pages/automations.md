@@ -111,3 +111,11 @@ Le prochain événement des 2 prochaines heures est le départ. Selon la tempér
 
 Scriptable ne peut pas programmer une action à l'avance : la vérification se fait aux rafraîchissements du widget (qui demande à iOS de se rafraîchir à l'heure de démarrage prévue) et depuis Raccourcis. Pour un démarrage fiable, ajoutez une **automatisation personnelle** dans Raccourcis, par exemple « L'alarme est arrêtée » ou « Heure de la journée », avec « Exécuter le script » (Scriptable, cette app) et le paramètre **départ**. Dire « Dis Siri, demande à l'auto… prépare l'auto pour mon départ » la lance tout de suite si le départ est dans 30 minutes ou moins.
 {: .fs-5 .fw-300 }
+
+### "I'm leaving in 10 minutes" / « Je pars dans 10 minutes »
+
+Tell Siri when you leave ("I'm leaving in 10 minutes", "in half an hour", "in 1 h 30"). Depending on the forecast at that time, the app warms or cools the car with the lead times above (nothing in mild weather). If the departure is within 30 minutes the climate starts right away and runs until you leave. Further departures (up to 12 hours) are noted and started on a later widget refresh or Shortcuts "departure" check, since Scriptable cannot schedule an action itself.
+{: .fs-5 .fw-300 }
+
+Dites à Siri quand vous partez (« je pars dans 10 minutes », « dans une demi-heure », « dans 1 h 30 »). Selon la météo prévue à ce moment, l'app chauffe ou rafraîchit l'auto avec les délais ci-dessus (rien par temps doux). Si le départ est dans 30 minutes ou moins, la climatisation démarre tout de suite et dure jusqu'au départ. Un départ plus lointain (jusqu'à 12 heures) est noté et lancé lors d'un prochain rafraîchissement du widget ou d'une vérification Raccourcis « départ », car Scriptable ne peut pas programmer une action lui-même.
+{: .fs-5 .fw-300 }

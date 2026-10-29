@@ -55,15 +55,28 @@ export interface PreconditionResult {
   startAt?: Date
 }
 
+/** A departure: the next calendar event, or a departure said to Siri ("je pars dans 10 minutes") */
+export interface Departure {
+  /** Unique key, so each departure is preconditioned once */
+  key: string
+  /** Event title (calendar departures only) */
+  title: string
+  start: Date
+  manual: boolean
+}
+
+// Manual departures can be planned up to this far ahead
+export const MAX_MANUAL_DEPARTURE = 12 * 60 * 60 * 1000 // 12 hours
+
 function getDoneKey(): string {
   return `egmp-bluelink-precondition-done-${Script.name().replaceAll(' ', '')}`
 }
 
-function getEventKey(event: CalendarEvent): string {
-  return `${event.identifier}-${event.startDate.getTime()}`
+function getManualDepartureKey(): string {
+  return `egmp-bluelink-precondition-manual-${Script.name().replaceAll(' ', '')}`
 }
 
-function readDoneEvents(): string[] {
+function readDoneDepartures(): string[] {
   const key = getDoneKey()
   if (!Keychain.contains(key)) return []
   try {
@@ -73,11 +86,10 @@ function readDoneEvents(): string[] {
   }
 }
 
-function markEventDone(event: CalendarEvent) {
-  const done = readDoneEvents()
-    .concat([getEventKey(event)])
-    .slice(-DONE_EVENTS_TO_KEEP)
+function markDepartureDone(departure: Departure) {
+  const done = readDoneDepartures().concat([departure.key]).slice(-DONE_EVENTS_TO_KEEP)
   Keychain.set(getDoneKey(), JSON.stringify(done))
+  if (departure.manual) clearManualDeparture()
 }
 
 function formatTime(date: Date): string {
@@ -85,11 +97,42 @@ function formatTime(date: Date): string {
 }
 
 /**
+ * Saves a departure said to Siri, so a later widget refresh / Shortcuts check can start the climate at the right time.
+ * @param start - Departure time
+ * @returns The departure
+ */
+export function setManualDeparture(start: Date): Departure {
+  Keychain.set(getManualDepartureKey(), JSON.stringify({ start: start.getTime() }))
+  return { key: `manual-${start.getTime()}`, title: '', start: start, manual: true }
+}
+
+function clearManualDeparture() {
+  const key = getManualDepartureKey()
+  if (Keychain.contains(key)) Keychain.remove(key)
+}
+
+/**
+ * @returns The pending manual departure, if it is still in the future
+ */
+export function getManualDeparture(): Departure | undefined {
+  const key = getManualDepartureKey()
+  if (!Keychain.contains(key)) return undefined
+  try {
+    const start = Number(JSON.parse(Keychain.get(key)).start)
+    if (start > Date.now()) return { key: `manual-${start}`, title: '', start: new Date(start), manual: true }
+  } catch (_error) {
+    // ignore - invalid value, removed below
+  }
+  clearManualDeparture()
+  return undefined
+}
+
+/**
  * Finds the next departure in the calendar.
  * @param config - App config (preconditioning settings)
  * @returns The next matching event within DEPARTURE_LOOKAHEAD, or undefined
  */
-async function getNextDeparture(config: Config): Promise<CalendarEvent | undefined> {
+async function getNextCalendarDeparture(config: Config): Promise<Departure | undefined> {
   const preconditionConfig = getPreconditionConfig(config)
   const allCalendars = await Calendar.forEvents()
   const calendars =
@@ -100,19 +143,29 @@ async function getNextDeparture(config: Config): Promise<CalendarEvent | undefin
 
   const now = new Date()
   const events = await CalendarEvent.between(now, new Date(now.getTime() + DEPARTURE_LOOKAHEAD), calendars)
-  return events
+  const event = events
     .filter((event) => !event.isAllDay && event.startDate.getTime() > now.getTime())
     .filter((event) => !preconditionConfig.onlyWithLocation || (event.location && event.location.trim().length > 0))
     .sort((a, b) => a.startDate.getTime() - b.startDate.getTime())[0]
+  return event
+    ? {
+        key: `${event.identifier}-${event.startDate.getTime()}`,
+        title: event.title,
+        start: event.startDate,
+        manual: false,
+      }
+    : undefined
 }
 
 /**
- * Checks the next departure and starts the climate when it is time.
+ * Checks a departure and starts the climate when it is time.
  * @param config - App config
  * @param bl - Bluelink instance (sends the climate command)
  * @param status - Car status (plugged in state)
  * @param explicit - True when the user asks (Siri / Shortcuts): runs even when the feature is off, and starts right
  * away when the departure is close enough
+ * @param departure - Departure to check - by default the next calendar departure (when enabled) or the pending manual
+ * departure, whichever comes first
  * @returns What happened, with a sentence describing it
  */
 export async function runPreconditionCheck(
@@ -120,32 +173,43 @@ export async function runPreconditionCheck(
   bl: Bluelink,
   status: Status,
   explicit = false,
+  departure?: Departure,
 ): Promise<PreconditionResult> {
   const preconditionConfig = getPreconditionConfig(config)
-  if (!explicit && !preconditionConfig.enabled) return { outcome: 'disabled', message: '' }
+  if (!departure) {
+    const manual = getManualDeparture()
+    const calendar = explicit || preconditionConfig.enabled ? await getNextCalendarDeparture(config) : undefined
+    departure = [manual, calendar]
+      .filter((x): x is Departure => x !== undefined)
+      .sort((a, b) => a.start.getTime() - b.start.getTime())[0]
+    if (!departure && !explicit && !preconditionConfig.enabled) return { outcome: 'disabled', message: '' }
+  }
+  if (!departure) return { outcome: 'noEvent', message: t('precondition.noEvent') }
 
-  const event = await getNextDeparture(config)
-  if (!event) return { outcome: 'noEvent', message: t('precondition.noEvent') }
-
-  const params = { event: event.title, time: formatTime(event.startDate) }
-  if (readDoneEvents().includes(getEventKey(event))) {
-    return { outcome: 'alreadyDone', message: t('precondition.alreadyDone', params) }
+  // calendar and manual departures use their own sentences
+  const prefix = departure.manual ? 'ready' : 'precondition'
+  const params = { event: departure.title, time: formatTime(departure.start) }
+  if (readDoneDepartures().includes(departure.key)) {
+    return { outcome: 'alreadyDone', message: t(`${prefix}.alreadyDone`, params) }
   }
 
   const weather = await getWeather(status.status.location)
   if (!weather) return { outcome: 'noForecast', message: t('precondition.noForecast') }
-  const tempC = getTemperatureAt(weather, event.startDate.getTime())
+  const tempC = getTemperatureAt(weather, departure.start.getTime())
   const temp = formatTemperature(tempC, config.tempType)
   const lead = getPreconditionLead(tempC)
-  if (!lead) return { outcome: 'noNeed', message: t('precondition.noNeed', { ...params, temp }) }
+  if (!lead) {
+    if (departure.manual) clearManualDeparture()
+    return { outcome: 'noNeed', message: t(`${prefix}.noNeed`, { ...params, temp }) }
+  }
 
-  const departure = event.startDate.getTime()
-  const startAt = new Date(departure - lead.leadMinutes * 60 * 1000)
-  const isTime = Date.now() >= startAt.getTime() || (explicit && departure - Date.now() <= MAX_EXPLICIT_LEAD)
+  const departureTime = departure.start.getTime()
+  const startAt = new Date(departureTime - lead.leadMinutes * 60 * 1000)
+  const isTime = Date.now() >= startAt.getTime() || (explicit && departureTime - Date.now() <= MAX_EXPLICIT_LEAD)
   if (!isTime) {
     return {
       outcome: 'notYet',
-      message: t('precondition.notYet', { ...params, temp, start: formatTime(startAt) }),
+      message: t(`${prefix}.notYet`, { ...params, temp, start: formatTime(startAt) }),
       startAt: startAt,
     }
   }
@@ -155,7 +219,7 @@ export async function runPreconditionCheck(
   }
 
   // run until the departure, plus a margin, within the Bluelink maximum
-  const minutesToDeparture = Math.ceil((departure - Date.now()) / 60000)
+  const minutesToDeparture = Math.ceil((departureTime - Date.now()) / 60000)
   const durationMinutes = Math.min(MAX_CLIMATE_DURATION, Math.max(10, minutesToDeparture + 10))
   const request =
     lead.mode === 'warm'
@@ -164,8 +228,8 @@ export async function runPreconditionCheck(
   const sent = await sendCommandAndWait(bl, 'climate', request)
   if (!sent) return { outcome: 'failed', message: t('precondition.failed') }
 
-  markEventDone(event)
-  const message = t('precondition.started', { ...params, temp, minutes: durationMinutes })
+  markDepartureDone(departure)
+  const message = t(`${prefix}.started`, { ...params, temp, minutes: durationMinutes })
   if (!explicit) {
     // automatic start (widget refresh) - let the user know
     const notification = new Notification()
@@ -180,13 +244,14 @@ export async function runPreconditionCheck(
 
 /**
  * Runs the preconditioning check from a widget refresh, and asks iOS to refresh the widget at the planned start time.
+ * Handles calendar departures (when enabled) and manual departures said to Siri.
  * Never throws: a preconditioning problem must not break the widget.
  * @param config - App config
  * @param bl - Bluelink instance
  * @param widget - Widget being displayed
  */
 export async function runPreconditionFromWidget(config: Config, bl: Bluelink, widget: ListWidget) {
-  if (!getPreconditionConfig(config).enabled) return
+  if (!getPreconditionConfig(config).enabled && !getManualDeparture()) return
   try {
     const result = await runPreconditionCheck(config, bl, bl.getCachedStatus())
     if (result.startAt && (!widget.refreshAfterDate || result.startAt < widget.refreshAfterDate)) {

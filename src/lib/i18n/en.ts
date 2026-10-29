@@ -248,6 +248,15 @@ const en = {
   'precondition.noForecast': 'I could not get the forecast for your departure.',
   'precondition.failed': 'I could not send the climate command, please try again.',
 
+  // "I'm leaving in 10 minutes" (lib/precondition.ts manual departures)
+  'ready.started': 'Climate started for {minutes} minutes: the car will be ready for your {time} departure ({temp}).',
+  'ready.notYet':
+    'Departure noted for {time} ({temp} expected). The climate will start around {start}, on a widget refresh or a Shortcuts check.',
+  'ready.noNeed': '{temp} expected at {time}, no need to warm or cool the car.',
+  'ready.alreadyDone': 'The climate was already started for your {time} departure.',
+  'ready.noDelay': 'Tell me when you leave, for example "I\'m leaving in 10 minutes".',
+  'ready.tooFar': 'I can plan a departure up to 12 hours ahead.',
+
   // Language names - always shown in their own language
   'language.en': 'English',
   'language.fr': 'Français',

@@ -217,6 +217,7 @@ Quand l'iPhone est en français, l'app reconnaît aussi les phrases françaises 
 | « **Arrête** la **recharge** » | arrêt / stop / suspend + recharge | Arrêt de la recharge |
 | « **Clim**atisation Matin » | nom + clim | Climatisation personnalisée « Matin » |
 | « **Limite** de **recharge** Maison » | nom + limite + recharge | Limite de recharge « Maison » |
+| « Je **pars** dans 10 minutes », « Départ dans une demi-heure » | pars, quitte, départ + dans | Chauffe ou rafraîchit l'auto pour l'heure du départ |
 | « Prépare l'auto pour mon **départ** » | départ | Préconditionnement du prochain départ du calendrier |
 | « **Mode tempête** » | tempête | Dégivrage maximal, volant, sièges et rétroviseurs chauffants |
 | « **Rappel** », « Est-ce que l'auto est **branché**e? » | rappel, branché | Vérification du rappel « oubli de brancher » |

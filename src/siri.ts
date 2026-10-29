@@ -6,7 +6,7 @@ import { t, getLocale } from 'lib/i18n'
 import { checkPlugReminder } from 'lib/plugReminder'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getWarmClimateRequest, getCoolClimateRequest } from 'lib/climate'
-import { runPreconditionCheck } from 'lib/precondition'
+import { runPreconditionCheck, setManualDeparture, MAX_MANUAL_DEPARTURE } from 'lib/precondition'
 
 const SIRI_LOG_FILE = 'egmp-bluelink-siri.log'
 
@@ -100,7 +100,7 @@ export async function processSiriRequest(config: Config, bl: Bluelink, shortcutP
     }
 
     if (found) {
-      const response = await commandDetection.function(bl, commandDetection.data)
+      const response = await commandDetection.function(bl, commandDetection.data, normalizedRequest)
       if (config.debugLogging) logger.log(`Siri response: ${response}`)
       return response
     }
@@ -330,9 +330,88 @@ async function preconditionCheck(bl: Bluelink): Promise<string> {
   return (await runPreconditionCheck(bl.getConfig(), bl, status, true)).message
 }
 
+// Number words understood in "je pars dans dix minutes" / "I'm leaving in ten minutes" - longest first so
+// "vingt-cinq" is not read as "vingt" (Siri dictation usually writes digits anyway)
+const NUMBER_WORDS: [string, number][] = [
+  ['quarante-cinq', 45],
+  ['vingt-cinq', 25],
+  ['forty-five', 45],
+  ['forty five', 45],
+  ['twenty-five', 25],
+  ['twenty five', 25],
+  ['quarante', 40],
+  ['trente', 30],
+  ['quinze', 15],
+  ['vingt', 20],
+  ['quatre', 4],
+  ['trois', 3],
+  ['deux', 2],
+  ['cinq', 5],
+  ['sept', 7],
+  ['huit', 8],
+  ['neuf', 9],
+  ['six', 6],
+  ['dix', 10],
+  ['une', 1],
+  ['un', 1],
+  ['fifteen', 15],
+  ['twenty', 20],
+  ['thirty', 30],
+  ['forty', 40],
+  ['three', 3],
+  ['seven', 7],
+  ['eight', 8],
+  ['four', 4],
+  ['five', 5],
+  ['nine', 9],
+  ['one', 1],
+  ['two', 2],
+  ['six', 6],
+  ['ten', 10],
+]
+
+/**
+ * Reads the delay before departure from a dictated sentence.
+ * Understands "10 minutes", "10 min", "1 h 30", "une heure", "une demi-heure", "un quart d'heure", "dix minutes",
+ * "half an hour", "an hour", "ten minutes" and a bare number of minutes.
+ * @param request - Normalized request (see normalizeForMatching)
+ * @returns The delay in minutes, or undefined when none is found
+ */
+export function parseDepartureDelay(request: string): number | undefined {
+  const hoursAndMinutes = request.match(/(\d+)\s*(?:h|heures?|hours?)\b\s*(\d+)?/)
+  if (hoursAndMinutes) return Number(hoursAndMinutes[1]) * 60 + Number(hoursAndMinutes[2] || 0)
+  if (/demi[- ]heure|half an hour|half hour/.test(request)) return 30
+  if (/quart d'heure|quarter of an hour|quarter hour/.test(request)) return 15
+  if (/\b(une|1) heure\b|\ban hour\b|\bone hour\b/.test(request)) return 60
+  const digits = request.match(/(\d+)/)
+  if (digits) return Number(digits[1])
+  for (const [word, value] of NUMBER_WORDS) {
+    if (new RegExp(`\\b${word}\\s*(?:minutes?|min)\\b`).test(request)) return value
+  }
+  return undefined
+}
+
+/**
+ * "Je pars dans 10 minutes" / "I'm leaving in 10 minutes": warms or cools the car (depending on the forecast) so it
+ * is ready at departure - right away when the departure is within 30 minutes, otherwise later on a widget refresh or
+ * Shortcuts check (Scriptable cannot schedule an action itself).
+ * @param bl - Bluelink instance
+ * @param _data - Unused
+ * @param request - Normalized request
+ * @returns The Siri response
+ */
+async function readyWhenYouAre(bl: Bluelink, _data?: any, request?: string): Promise<string> {
+  const minutes = parseDepartureDelay(request || '')
+  if (minutes === undefined || minutes <= 0) return t('ready.noDelay')
+  if (minutes * 60 * 1000 > MAX_MANUAL_DEPARTURE) return t('ready.tooFar')
+  const departure = setManualDeparture(new Date(Date.now() + minutes * 60 * 1000))
+  const status = await bl.getStatus(false, true)
+  return (await runPreconditionCheck(bl.getConfig(), bl, status, true, departure)).message
+}
+
 interface commandDetection {
   words: string[]
-  function: (bl: Bluelink, data?: any) => Promise<string>
+  function: (bl: Bluelink, data?: any, request?: string) => Promise<string>
   data?: any
 }
 
@@ -355,6 +434,12 @@ const commandMap: commandDetection[] = [
   { words: ['plug'], function: plugReminderCheck },
   { words: ['rappel'], function: plugReminderCheck },
   { words: ['branche'], function: plugReminderCheck },
+  // "je pars dans 10 minutes" / "I'm leaving in 10 minutes" - before the calendar departure keywords
+  { words: ['pars'], function: readyWhenYouAre },
+  { words: ['quitte'], function: readyWhenYouAre },
+  { words: ['depart', 'dans'], function: readyWhenYouAre },
+  { words: ['leaving'], function: readyWhenYouAre },
+  { words: ['leave', 'in'], function: readyWhenYouAre },
   // departure preconditioning ("prépare l'auto pour mon départ", "departure")
   { words: ['depart'], function: preconditionCheck },
   { words: ['departure'], function: preconditionCheck },

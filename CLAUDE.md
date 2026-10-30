@@ -23,7 +23,7 @@ npx tsc                                      # vérification des types uniquemen
 - Sous Windows, `npm run build` échoue même depuis Git Bash, car npm lance ses scripts avec cmd, qui ne connaît pas `source`. Il faut appeler le script directement en Git Bash : `export PATH="$PWD/node_modules/.bin:$PATH"; source ./build.sh; build ./src/index.ts egmp-bluelink`.
 - `prebuild` lance `lint`, qui ne modifie plus les fichiers : un build échoue si le formatage est incorrect, il faut alors lancer `npm run format`.
 - Le 2e argument du build fixe le nom du fichier de sortie. L'asset de release doit s'appeler `egmp-bluelink.js` : `src/lib/version.ts` cherche ce nom dans les releases GitHub pour la mise à jour automatique.
-- Il n'y a pas de tests. Pour vérifier le comportement, il faut copier le fichier compilé dans Scriptable sur un appareil. `exampleData/` contient des exemples de réponses de l'API.
+- Les tests unitaires sont dans `tests/` et se lancent avec `npm test` (vitest, sans configuration, les globales Scriptable sont simulées dans chaque test). Ils ne remplacent pas un essai sur appareil : il faut copier le fichier compilé dans Scriptable sur un iPhone. `exampleData/` contient des exemples de réponses de l'API. Le guide complet pour contribuer est dans `CONTRIBUTING.md`. Les specs et plans internes sont dans `.specs/` (hors de `docs/`, qui est publié).
 - Rollup regroupe tout (node-resolve + polyfills Node + terser) en un seul module ES. Un plugin maison (`rollup-plugin-add-file-icon-settings.ts`) ajoute le commentaire d'icône Scriptable, qui doit rester en tout début de fichier.
 
 ## Architecture

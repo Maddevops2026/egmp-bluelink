@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript strict (Scriptable iOS), vitest, Prettier (120 colonnes, sans point-virgule, guillemets simples), i18n `t()`.
 
-**Spec:** `docs/superpowers/specs/2026-10-30-autopilote-du-lendemain-design.md`
+**Spec:** `.specs/superpowers/specs/2026-10-30-autopilote-du-lendemain-design.md`
 
 ## Global Constraints
 

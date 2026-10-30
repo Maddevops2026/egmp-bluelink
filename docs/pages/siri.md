@@ -10,6 +10,9 @@ nav_order: 5
 The app supports direct Siri interaction via the "Shortcuts" IOS app. A collection of Shortcut download link are provided below. These can be used both while talking to Siri, or through interaction through the [IOS control center](./control-center.md).
 {: .fs-5 .fw-300 }
 
+New to this? Follow the [step by step tutorials](./tutorials.md). / Nouveau? Suivez les [tutoriels pas à pas](./tutorials.md).
+{: .fs-5 .fw-300 }
+
 ## Common Commmands Shortcuts
 
 These shortcuts can be used via Siri or through [Control Center](./control-center.md).

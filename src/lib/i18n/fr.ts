@@ -222,6 +222,12 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.geofence.distance': "Distance de l'auto",
   'config.geofence.lockWarning':
     "Bluelink verrouille l'auto même si une clé est à l'intérieur : ne vous éloignez jamais sans une clé ou cet iPhone, sinon vous pourriez rester enfermé dehors.",
+  'config.guardSettings': 'V2L et camping',
+  'config.guard.subtitle': 'Surveillance de la batterie : alertes avant que la batterie soit trop basse pour repartir',
+  'config.guard.v2lAutoDetect':
+    'Lancer la surveillance V2L automatiquement quand une décharge de la batterie est détectée',
+  'config.guard.v2lMinSoc': 'V2L : garder au moins',
+  'config.guard.campingMinSoc': 'Camping : garder au moins',
   'config.anomalySettings': "Détecteur d'anomalies",
   'config.anomaly.title': "Détecteur d'anomalies",
   'config.anomaly.subtitle': "Alertes quand un état de l'auto sort de l'ordinaire : une notification par événement",
@@ -708,6 +714,26 @@ const fr: Partial<Record<TranslationKey, string>> = {
     'Un avertissement de pression des pneus est allumé : des pneus sous-gonflés augmentent la consommation, vérifiez la pression.',
   'eco.tip.regen':
     'Bonne consommation! Continuez à anticiper les arrêts pour profiter au maximum du freinage régénératif.',
+
+  // V2L / camping battery guard
+  'guard.title': 'Surveillance de la batterie',
+  'guard.v2lStarted':
+    "Surveillance V2L activée : batterie à {soc} %, alerte à {min} % (environ {range} d'autonomie pour repartir).",
+  'guard.campingStarted':
+    "Surveillance camping activée : batterie à {soc} %, alerte à {min} % (environ {range} d'autonomie pour repartir).",
+  'guard.campingStatus': 'Camping : batterie à {soc} % ({used} % utilisés depuis le début).',
+  'guard.campingMinimum':
+    "Batterie à {soc} % : arrêtez maintenant la climatisation / le mode utilitaire pour garder environ {range} d'autonomie pour repartir.",
+  'guard.stopped': 'Surveillance de la batterie arrêtée.',
+  'guard.none':
+    'Aucune surveillance de la batterie en cours. Dites « mode V2L » ou « mode camping » pour en lancer une.',
+  'guard.v2lStatus': 'V2L : batterie à {soc} % ({used} % utilisés depuis le début).',
+  'guard.power': 'Puissance de décharge : {power} kW.',
+  'guard.timeLeft': "À ce rythme, environ {hours} h avant d'atteindre {min} %.",
+  'guard.noPaceYet': 'Pas encore assez de temps pour estimer le rythme.',
+  'guard.warning': "Batterie à {soc} %, proche du minimum de {min} % (environ {range} d'autonomie).",
+  'guard.v2lMinimum':
+    "Batterie à {soc} % : arrêtez le V2L maintenant pour garder environ {range} d'autonomie pour repartir.",
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

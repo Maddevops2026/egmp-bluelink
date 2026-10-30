@@ -13,6 +13,7 @@ import { geocodeDestination, planTrip, describeTripPlan } from 'lib/tripPlanner'
 import { getMaintenanceSummary } from 'lib/maintenance'
 import { noteCommandSent } from 'lib/commandLog'
 import { getEcoTips } from 'lib/ecoCoach'
+import { startGuard, stopGuard, describeGuard, getActiveGuard } from 'lib/batteryGuard'
 import { describeParking, startParkingMeter } from 'lib/parking'
 import { getMonthlyReports, describeMonthlyReport, getMonthKey, formatMonth } from 'lib/chargingLog'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
@@ -570,6 +571,24 @@ async function ecoTips(bl: Bluelink): Promise<string> {
   return getEcoTips(bl.getConfig(), bl.getCachedStatus()).join(' ')
 }
 
+/**
+ * V2L guard ("mode V2L", "V2L"): starts the battery guard, or gives its status when it is already on.
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function v2lGuard(bl: Bluelink): Promise<string> {
+  const status = await bl.getStatus(false, true)
+  return getActiveGuard() ? describeGuard(status) : startGuard(bl.getConfig(), 'v2l', status)
+}
+
+/**
+ * Stops the V2L / camping guard ("arrête la surveillance", "stop monitoring").
+ * @returns The Siri response
+ */
+async function stopBatteryGuard(): Promise<string> {
+  return stopGuard()
+}
+
 interface commandDetection {
   words: string[]
   function: (bl: Bluelink, data?: any, request?: string) => Promise<string>
@@ -624,6 +643,10 @@ const commandMap: commandDetection[] = [
   { words: ['force', 'charg'], function: forceCharge },
   { words: ['pointe'], function: peakCheck },
   { words: ['peak'], function: peakCheck },
+  // V2L / camping battery guard
+  { words: ['arret', 'surveillance'], function: stopBatteryGuard },
+  { words: ['stop', 'monitoring'], function: stopBatteryGuard },
+  { words: ['v2l'], function: v2lGuard },
   // eco-driving coach ("conseils de conduite", "écoconduite", "driving tips")
   { words: ['conseil', 'conduite'], function: ecoTips },
   { words: ['ecoconduite'], function: ecoTips },

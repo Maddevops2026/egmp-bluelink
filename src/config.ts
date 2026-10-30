@@ -138,6 +138,7 @@ export interface Config {
   maintenanceConfig: MaintenanceConfig
   carbonConfig: CarbonConfig
   anomalyConfig: AnomalyConfig
+  batteryGuardConfig: BatteryGuardConfig
 }
 
 /** Winter features. Temperatures are always stored in Celsius and displayed in the user unit. */
@@ -158,6 +159,15 @@ export interface WinterConfig {
   snowAlertHour: number
   /** Overnight snowfall (centimetres) that triggers the alert - also makes departure preconditioning start earlier */
   snowAlertThresholdCm: number
+}
+
+/** V2L and camping battery guard (see lib/batteryGuard.ts) */
+export interface BatteryGuardConfig {
+  /** Start the V2L guard automatically when the car reports a battery discharge */
+  v2lAutoDetect: boolean
+  /** Minimum battery level kept to drive away (percent) */
+  v2lMinSoc: number
+  campingMinSoc: number
 }
 
 /** Anomaly detector (see lib/anomalies.ts) */
@@ -339,6 +349,7 @@ export interface FlattenedConfig {
   hqPeakConfig: HqPeakConfig
   smartChargeConfig: SmartChargeConfig
   anomalyConfig: AnomalyConfig
+  batteryGuardConfig: BatteryGuardConfig
 }
 
 // const SUPPORTED_REGIONS = ['canada']
@@ -390,6 +401,11 @@ const DEFAULT_CONFIG = {
     snowAlertEnabled: false,
     snowAlertHour: 20,
     snowAlertThresholdCm: 2,
+  },
+  batteryGuardConfig: {
+    v2lAutoDetect: true,
+    v2lMinSoc: 30,
+    campingMinSoc: 25,
   },
   anomalyConfig: {
     enabled: false,
@@ -556,6 +572,15 @@ export function getHqPeakConfig(config: Config): HqPeakConfig {
  */
 export function getSmartChargeConfig(config: Config): SmartChargeConfig {
   return { ...DEFAULT_CONFIG.smartChargeConfig, ...(config.smartChargeConfig || {}) }
+}
+
+/**
+ * Battery guard settings merged with their defaults (older configs may miss some or all of them).
+ * @param config - The loaded config
+ * @returns Complete battery guard settings
+ */
+export function getBatteryGuardConfig(config: Config): BatteryGuardConfig {
+  return { ...DEFAULT_CONFIG.batteryGuardConfig, ...(config.batteryGuardConfig || {}) }
 }
 
 /**
@@ -949,6 +974,13 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
         customIcon: 'gear',
         faded: true,
         onClickFunction: loadGeofenceConfigScreen,
+      },
+      batteryGuardConfig: {
+        type: 'clickable',
+        label: t('config.guardSettings'),
+        customIcon: 'gear',
+        faded: true,
+        onClickFunction: loadBatteryGuardConfigScreen,
       },
       anomalyConfig: {
         type: 'clickable',
@@ -1356,6 +1388,42 @@ export async function loadGeofenceConfigScreen() {
       },
     },
   })(getGeofenceConfig(getConfig()))
+}
+
+export async function loadBatteryGuardConfigScreen() {
+  const levels = [15, 20, 25, 30, 40, 50]
+  return await form<BatteryGuardConfig>({
+    title: t('config.guardSettings'),
+    subtitle: t('config.guard.subtitle'),
+    onSubmit: (guardConfig) => {
+      const config = getConfig()
+      config.batteryGuardConfig = { ...getBatteryGuardConfig(config), ...guardConfig }
+      setConfig(config)
+    },
+    onStateChange: (state, _previousState): Partial<BatteryGuardConfig> => {
+      return state
+    },
+    submitButtonText: t('common.save'),
+    fields: {
+      v2lAutoDetect: { type: 'checkbox', label: t('config.guard.v2lAutoDetect'), isRequired: false },
+      v2lMinSoc: {
+        type: 'dropdown',
+        label: t('config.guard.v2lMinSoc'),
+        options: levels,
+        mapDisplayValue: (value) => `${value} %`,
+        allowCustom: false,
+        isRequired: true,
+      },
+      campingMinSoc: {
+        type: 'dropdown',
+        label: t('config.guard.campingMinSoc'),
+        options: levels,
+        mapDisplayValue: (value) => `${value} %`,
+        allowCustom: false,
+        isRequired: true,
+      },
+    },
+  })(getBatteryGuardConfig(getConfig()))
 }
 
 export async function loadAnomalyConfigScreen() {

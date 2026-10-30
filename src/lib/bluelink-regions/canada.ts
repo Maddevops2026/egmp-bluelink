@@ -472,6 +472,8 @@ export class BluelinkCanada extends Bluelink {
       chargeLimit:
         chargeLimit && chargeLimit.acPercent > 0 ? chargeLimit : this.cache ? this.cache.status.chargeLimit : undefined,
       warnings: extractVehicleWarnings(status),
+      // read from the same response (V2L monitoring), no extra API call
+      dischargePowerKw: Number(status.evStatus?.batteryPower?.batteryDischrgPower) || 0,
     }
   }
 

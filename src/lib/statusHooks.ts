@@ -13,6 +13,7 @@ import { checkBetterProgram } from './carbonCredits'
 import { scheduleClaimReminders } from './claims'
 import { detectAnomalies } from './anomalies'
 import { runSentinel } from './sentinel'
+import { checkBatteryGuard } from './batteryGuard'
 
 /**
  * Runs the status based features. Never throws (each feature handles its own errors).
@@ -22,6 +23,7 @@ import { runSentinel } from './sentinel'
 export async function onStatusUpdate(config: Config, status: Status) {
   await detectAnomalies(config, status)
   await runSentinel(config, status)
+  await checkBatteryGuard(config, status)
   await recordChargingStatus(config, status)
   await updateChargeNotifications(config, status)
   await updateVehicleHealth(config, status)

@@ -231,6 +231,8 @@ Quand l'iPhone est en français, l'app reconnaît aussi les phrases françaises 
 | « **Entretien** de l'auto » | entretien | Prochains entretiens (kilométrage réel) et pneus d'hiver |
 | « **Où est** l'**auto**? » | où est + auto | Adresse où l'auto est stationnée |
 | « **Parcomètre** 2 heures » | parcomètre | Minuteur de parcomètre avec rappel avant l'expiration |
+| « Mode **V2L** » | v2l | Surveillance de la batterie pendant le V2L (ou son état si elle est en cours) |
+| « **Arrête** la **surveillance** » | arrêt + surveillance | Arrête la surveillance V2L / camping |
 | « **Mode tempête** » | tempête | Dégivrage maximal, volant, sièges et rétroviseurs chauffants |
 | « **Rappel** », « Est-ce que l'auto est **branché**e? » | rappel, branché | Vérification du rappel « oubli de brancher » |
 | « **Données** » | données | Données brutes (pour Raccourcis) |

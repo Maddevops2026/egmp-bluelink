@@ -54,6 +54,8 @@ export interface BluelinkStatus {
   location?: Location
   /** Warnings reported by the car - undefined for regions that do not map them yet */
   warnings?: VehicleWarnings
+  /** Battery discharge power (kW), ex: V2L in use - undefined for regions that do not map it */
+  dischargePowerKw?: number
 }
 
 /** Vehicle warnings (true = warning on). Bluelink only gives a tire pressure warning light, not each tire pressure. */

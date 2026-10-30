@@ -218,6 +218,11 @@ const en = {
   'config.geofence.distance': 'Distance from the car',
   'config.geofence.lockWarning':
     'Bluelink locks the car even if a key is inside: never walk away without a key or this iPhone, or you can be locked out.',
+  'config.guardSettings': 'V2L and Camping',
+  'config.guard.subtitle': 'Battery guard: alerts before the battery gets too low to drive away',
+  'config.guard.v2lAutoDetect': 'Start the V2L guard automatically when a battery discharge is detected',
+  'config.guard.v2lMinSoc': 'V2L: keep at least',
+  'config.guard.campingMinSoc': 'Camping: keep at least',
   'config.anomalySettings': 'Anomaly Detector',
   'config.anomaly.title': 'Anomaly Detector',
   'config.anomaly.subtitle': 'Alerts when a car status differs from the usual: one notification per event',
@@ -683,6 +688,23 @@ const en = {
     'Accelerate gently and anticipate stops to recover more energy with regenerative braking (i-PEDAL or level 3).',
   'eco.tip.tires': 'A tire pressure warning is on: under-inflated tires increase consumption, check the pressure.',
   'eco.tip.regen': 'Good consumption! Keep anticipating stops to make the most of regenerative braking.',
+
+  // V2L / camping battery guard (lib/batteryGuard.ts)
+  'guard.title': 'Battery guard',
+  'guard.v2lStarted': 'V2L guard on: battery at {soc}%, alert at {min}% (about {range} of range left to drive away).',
+  'guard.campingStarted':
+    'Camping guard on: battery at {soc}%, alert at {min}% (about {range} of range left to drive away).',
+  'guard.campingStatus': 'Camping: battery at {soc}% ({used}% used since the start).',
+  'guard.campingMinimum':
+    'Battery at {soc}%: turn off the climate / utility mode now to keep about {range} of range to drive away.',
+  'guard.stopped': 'Battery guard off.',
+  'guard.none': 'No battery guard running. Say "V2L mode" or "camping mode" to start one.',
+  'guard.v2lStatus': 'V2L: battery at {soc}% ({used}% used since the start).',
+  'guard.power': 'Discharge power: {power} kW.',
+  'guard.timeLeft': 'At this pace, about {hours} h before reaching {min}%.',
+  'guard.noPaceYet': 'Not enough time yet to estimate the pace.',
+  'guard.warning': 'Battery at {soc}%, getting close to the {min}% minimum (about {range} of range).',
+  'guard.v2lMinimum': 'Battery at {soc}%: stop V2L now to keep about {range} of range to drive away.',
 
   // Language names - always shown in their own language
   'language.en': 'English',

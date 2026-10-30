@@ -22,6 +22,7 @@ import { runPreconditionFromWidget } from './lib/precondition'
 import { runSnowAlertFromWidget } from './lib/snowAlert'
 import { runPeakCheckFromWidget } from './lib/hqPeak'
 import { runSmartChargeFromWidget, runSmartChargeCheck } from './lib/smartCharge'
+import { runBatteryGuardFromWidget } from './lib/batteryGuard'
 import { onStatusUpdate } from './lib/statusHooks'
 ;(async () => {
   // load config on first run if not configured
@@ -170,6 +171,8 @@ import { onStatusUpdate } from './lib/statusHooks'
     await runSnowAlertFromWidget(blConfig, bl.getCachedStatus(), widget)
     // Hydro-Québec peak events: pause / resume home charging
     await runPeakCheckFromWidget(blConfig, bl, widget)
+    // V2L / camping battery guard: refresh every 15 minutes while active
+    await runBatteryGuardFromWidget(blConfig, bl.getCachedStatus(), widget)
     // best time to charge: delayed home charge restart
     await runSmartChargeFromWidget(blConfig, bl, widget)
     // departure preconditioning from the calendar - starts the climate when the next departure is close

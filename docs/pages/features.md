@@ -188,3 +188,11 @@ The Bluelink trip history is not mapped in this app, so the coach (charging log 
 
 L'historique des trajets de Bluelink n'est pas lu par l'app : le coach (écran du journal de recharge, Siri « conseils de conduite ») utilise donc vos propres données. Il compare la consommation entre deux recharges à votre consommation habituelle à température semblable, puis donne des conseils concrets selon les conditions (préconditionner branché et sièges chauffants par temps froid, vitesse sur l'autoroute et conduite en douceur si la consommation est élevée, avertissement de pression des pneus).
 {: .fs-5 .fw-300 }
+
+## V2L Battery Guard / Surveillance V2L
+
+While powering external devices (V2L), the app watches the battery on each status read and alerts 5 % above, then at, a minimum level kept to drive away (30 % by default, Settings > V2L and Camping), with the remaining range. The guard starts automatically when Bluelink reports a battery discharge (Canada status), or with Siri "V2L mode", which also gives its status (level, discharge power, time left at the current pace). The widget asks iOS to refresh every 15 minutes while it runs; plugging the car back in stops it. No remote status request is sent, so the data freshness depends on what the car reports during V2L.
+{: .fs-5 .fw-300 }
+
+Pendant l'alimentation d'appareils externes (V2L), l'app surveille la batterie à chaque état lu et avertit 5 % au-dessus, puis au niveau minimum gardé pour repartir (30 % par défaut, Réglages > V2L et camping), avec l'autonomie restante. La surveillance démarre automatiquement quand Bluelink indique une décharge de la batterie (état Canada), ou avec Siri « mode V2L », qui donne aussi son état (niveau, puissance de décharge, temps restant au rythme actuel). Le widget demande à iOS de se rafraîchir toutes les 15 minutes pendant la surveillance ; rebrancher l'auto l'arrête. Aucune demande d'état à distance n'est envoyée : la fraîcheur des données dépend de ce que l'auto transmet pendant le V2L.
+{: .fs-5 .fw-300 }

@@ -172,8 +172,23 @@ export async function runSmartChargeCheck(config: Config, bl: Bluelink, status: 
     if (!s.isCharging || s.chargingPower > DC_POWER_THRESHOLD || !isCarAtHome(config, status)) return undefined
     const plan = await computeChargePlan(config, status)
     if (!plan || plan.start.getTime() - Date.now() < 30 * 60 * 1000) return undefined
-    if (!(await sendCommandAndWait(bl, 'stopCharge'))) return undefined
+    // The restart plan and the failsafe reminder are saved BEFORE stopping the charge: if the script is interrupted
+    // after the stop, the car is never left stopped without a plan to restart it
     Keychain.set(key, JSON.stringify({ start: plan.start.getTime() }))
+    const failsafe = new Notification()
+    failsafe.identifier = FAILSAFE_ID
+    failsafe.title = t('smart.failsafeTitle')
+    failsafe.body = t('smart.failsafe')
+    failsafe.scriptName = Script.name() // opening the app runs this check and restarts the charge
+    failsafe.setTriggerDate(new Date(plan.start.getTime() + FAILSAFE_DELAY))
+    await failsafe.schedule()
+
+    if (!(await sendCommandAndWait(bl, 'stopCharge'))) {
+      // the charge was not stopped: nothing to restart, forget the plan and the reminder
+      Keychain.remove(key)
+      await Notification.removePending([FAILSAFE_ID])
+      return undefined
+    }
 
     const message = t('smart.delayed', {
       start: formatTime(plan.start),
@@ -186,15 +201,6 @@ export async function runSmartChargeCheck(config: Config, bl: Bluelink, status: 
     notification.body = message
     notification.scriptName = Script.name()
     await notification.schedule()
-
-    // safety net: if nothing restarted the charge, remind the user shortly after the planned start
-    const failsafe = new Notification()
-    failsafe.identifier = FAILSAFE_ID
-    failsafe.title = t('smart.failsafeTitle')
-    failsafe.body = t('smart.failsafe')
-    failsafe.scriptName = Script.name() // opening the app runs this check and restarts the charge
-    failsafe.setTriggerDate(new Date(plan.start.getTime() + FAILSAFE_DELAY))
-    await failsafe.schedule()
     return plan.start
   } catch (_error) {
     return undefined

@@ -63,3 +63,25 @@ Now perform the series of actions you need logs for (i.e simulate the bug you ar
 If you wish to look at the logs outside of the app, they are stored within the Scriptable directory ojn iCloud drive. The in-use file is called `egmp-bluelink.log`. Log files are automatically renamed when they get to 100kb in size, hence you will see older log files named `egmp-bluelink.log.20250318150755-0700` or similar. The timestamp is the date the file was renamed.
 
 All log files are stored within the same Scriptable directory as the scripts themselves. Note as detailed above these log files do contain your credentials. If you are asked, or provide them either directly to myself through email or via a Github issue please ensure you open the log files and redact any of your credentials (login and password)
+
+### What data does the app send, and where?
+
+Your Bluelink login, PIN and commands go only to the Hyundai / Kia / Genesis servers for your region, the same ones the official apps use. Nothing is sent to the author of this project.
+{: .fs-4 .fw-400 }
+
+- **Weather and trips (Open-Meteo, OpenStreetMap Nominatim):** the car's position is sent to Open-Meteo to get the outdoor temperature and the forecast. Destination names you type in the trip planner are sent to the geocoding services.
+- **AI copilot (Anthropic), optional:** only when you use it and have entered your own API key. It sends your question and a short car summary (model, battery, range, charging state, outdoor temperature, your consumption by temperature). It never sends your Bluelink login, PIN, VIN or GPS coordinates, but **anything you type in the question is sent as written**, so do not put personal information in it.
+- **Updates:** checking for and downloading a new version contacts GitHub.
+- **Log files:** logs are stored in the Scriptable folder of iCloud Drive. Tokens, cookies, PINs, identifiers and the VIN are masked when a log entry is written, but logs written by older versions may still contain them. The reset script clears the Keychain keys but **not** the log files, charging log or mileage files: delete them yourself from the Files app if you want them gone.
+{: .fs-4 .fw-400 }
+
+### Quelles données l'app envoie-t-elle, et où?
+
+Votre connexion Bluelink, votre NIP et vos commandes vont seulement aux serveurs Hyundai / Kia / Genesis de votre région, les mêmes que ceux des apps officielles. Rien n'est envoyé à l'auteur du projet.
+{: .fs-4 .fw-400 }
+
+- **Météo et trajets (Open-Meteo, OpenStreetMap Nominatim) :** la position de l'auto est envoyée à Open-Meteo pour obtenir la température extérieure et les prévisions. Les destinations saisies dans le planificateur de trajets sont envoyées aux services de géocodage.
+- **Copilote IA (Anthropic), facultatif :** seulement si vous l'utilisez et avez saisi votre propre clé API. Il envoie votre question et un court résumé de l'auto (modèle, batterie, autonomie, état de recharge, température extérieure, votre consommation selon la température). Il n'envoie jamais votre connexion Bluelink, votre NIP, votre NIV ni vos coordonnées GPS, mais **tout ce que vous écrivez dans la question est envoyé tel quel** : n'y mettez pas de renseignements personnels.
+- **Mises à jour :** la vérification et le téléchargement d'une nouvelle version contactent GitHub.
+- **Fichiers journaux :** les journaux sont conservés dans le dossier Scriptable d'iCloud Drive. Les jetons, cookies, NIP, identifiants et le NIV sont masqués à l'écriture de chaque entrée, mais les journaux écrits par d'anciennes versions peuvent encore en contenir. Le script de réinitialisation efface les clés du Keychain mais **pas** les fichiers journaux, le journal de recharge ni les fichiers de kilométrage : supprimez-les vous-même depuis l'app Fichiers si vous le souhaitez.
+{: .fs-4 .fw-400 }

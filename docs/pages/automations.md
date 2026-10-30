@@ -202,10 +202,16 @@ Ask Siri "best time to charge" ("quand recharger?"): the app computes when to st
 Optionally, the app can automatically delay a home charge that starts too early: it stops it and restarts it at the planned time. It only applies at the home position you save (button in the settings), never on public chargers. Scriptable cannot act at a given time by itself, so the restart happens on a widget refresh (requested for that time), a Shortcuts check with **best time** (or **meilleur moment**), or when you open the app. As a safety net, a notification comes 10 minutes after the planned start: tapping it opens the app, which restarts the charge. **The car's own scheduled charging (car menu or Bluelink app) remains the most reliable option.**
 {: .fs-5 .fw-300 }
 
+**Important limit:** iOS decides when a widget refreshes, so the app cannot guarantee the restart happens at the planned time. If iOS does not refresh the widget, the car stays stopped until the safety notification (10 minutes after the planned start) or until you open the app. Do not rely on this feature when the car must be charged by a precise time; check that it works with your own car before depending on it.
+{: .fs-5 .fw-300 }
+
 ### Recharge au meilleur moment
 
 Demandez à Siri « quand recharger? » : l'app calcule quand commencer la recharge à domicile pour qu'elle se termine juste avant votre départ (prochain départ du calendrier dans les 18 heures, sinon votre heure de départ habituelle, 7 h par défaut), de préférence la nuit (à partir de 23 h, quand le réseau est moins sollicité) et avant une pointe Hydro-Québec si cette fonction est activée. L'estimation se base sur l'énergie nécessaire pour atteindre votre limite de recharge et sur la puissance de votre borne (Réglages > Recharge au meilleur moment).
 {: .fs-5 .fw-300 }
 
 En option, l'app peut reporter automatiquement une recharge à domicile qui commence trop tôt : elle l'arrête puis la relance à l'heure prévue. Cela ne s'applique qu'à la position du domicile enregistrée (bouton dans les réglages), jamais sur une borne publique. Scriptable ne peut pas agir à une heure donnée : la relance se fait lors d'un rafraîchissement du widget (demandé pour cette heure), d'une vérification Raccourcis avec **meilleur moment**, ou à l'ouverture de l'app. Par sécurité, une notification arrive 10 minutes après l'heure prévue : la toucher ouvre l'app, qui relance la recharge. **La recharge programmée de l'auto (menu de l'auto ou app Bluelink) reste l'option la plus fiable.**
+{: .fs-5 .fw-300 }
+
+**Limite importante :** c'est iOS qui décide quand un widget se rafraîchit, donc l'app ne peut pas garantir que la relance se fait à l'heure prévue. Si iOS ne rafraîchit pas le widget, l'auto reste arrêtée jusqu'à la notification de sécurité (10 minutes après l'heure prévue) ou jusqu'à ce que vous ouvriez l'app. Ne comptez pas sur cette fonction quand l'auto doit être chargée à une heure précise, et vérifiez qu'elle fonctionne avec votre auto avant de vous y fier.
 {: .fs-5 .fw-300 }

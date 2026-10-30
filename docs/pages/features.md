@@ -220,3 +220,11 @@ Mark trips with Siri ("start business trip, client meeting", then "end trip at L
 
 Marquez vos trajets avec Siri (« début de trajet d'affaires, réunion client », puis « fin de trajet à Laval ») ou depuis la ligne « Kilométrage d'affaires » : l'odomètre est lu au début et à la fin. Un trajet est classé « affaires » quand un événement de vos calendriers d'affaires est en cours ou commence dans les 2 heures (son titre et son lieu deviennent le motif et la destination), ou quand la phrase le dit ; touchez un trajet pour le modifier. L'écran affiche les totaux annuels affaires / personnel et exporte les trajets d'affaires en CSV (date, destination, motif, distance, odomètre de début et de fin) pour les impôts.
 {: .fs-5 .fw-300 }
+
+### Arrival time sharing / Partage de l'heure d'arrivée
+
+From a trip plan, "Share my arrival time" opens Messages pre-filled with the contact set in the settings and a first-person message ("On my way to Québec City, arriving around 3:40 PM, one charging stop included"): the arrival time adds the estimated charging time at each stop. You send it yourself, for every trip. Siri "share my arrival to Québec" returns the same message, so a Shortcut can send it with the Messages action.
+{: .fs-5 .fw-300 }
+
+Depuis un plan de trajet, « Partager l'heure d'arrivée » ouvre Messages, pré-rempli avec le contact choisi dans les réglages et un message en première personne (« Je pars vers Québec, arrivée prévue vers 15 h 40, un arrêt de recharge compris ») : l'heure d'arrivée ajoute le temps de recharge estimé à chaque arrêt. C'est vous qui l'envoyez, à chaque trajet. Siri « partage mon arrivée vers Québec » renvoie le même message, qu'un raccourci peut envoyer avec l'action Messages.
+{: .fs-5 .fw-300 }

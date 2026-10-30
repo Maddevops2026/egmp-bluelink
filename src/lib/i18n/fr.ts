@@ -516,6 +516,11 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'trip.preconditionTitle': 'Préconditionnez la batterie',
   'trip.preconditionBody':
     "Environ {minutes} min avant la borne rapide {name}, {city} : activez le préconditionnement de la batterie (menu VÉ) ou lancez la navigation de l'auto vers la borne.",
+  'eta.share': "Partager l'heure d'arrivée",
+  'eta.message': 'Je pars vers {destination}, arrivée prévue vers {time}.',
+  'eta.messageOneStop': 'Je pars vers {destination}, arrivée prévue vers {time} (un arrêt de recharge compris).',
+  'eta.messageStops': 'Je pars vers {destination}, arrivée prévue vers {time} ({stops} arrêts de recharge compris).',
+  'config.etaContact': "Contact pour l'heure d'arrivée (téléphone ou courriel)",
   'trip.siriNoDestination': 'Dites par exemple « trajet vers Québec ».',
 
   // Maintenance

@@ -127,6 +127,8 @@ export interface Config {
   widgetConfig: WidgetConfig
   customClimates: CustomClimateConfig[]
   hideDefaultClimates: boolean
+  /** Contact (phone or email) the arrival time is shared with (see the trip planner) */
+  etaContact: string
   chargeLimits: ChargeLimitConfig[]
   language: LanguagePreference
   theme: ThemePreference
@@ -350,6 +352,8 @@ export interface FlattenedConfig {
   widgetConfig: WidgetConfig
   customClimates: CustomClimateConfig[]
   hideDefaultClimates: boolean
+  /** Contact (phone or email) the arrival time is shared with (see the trip planner) */
+  etaContact: string
   chargeLimits: ChargeLimitConfig[]
   language: LanguagePreference
   theme: ThemePreference
@@ -404,6 +408,7 @@ const DEFAULT_CONFIG = {
   carColor: 'white',
   manufacturer: 'hyundai',
   hideDefaultClimates: false,
+  etaContact: '',
   language: 'auto',
   theme: 'auto',
   siriConfirmUnlock: true,
@@ -782,6 +787,7 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
       manufacturer,
       vin,
       hideDefaultClimates,
+      etaContact,
       language,
       theme,
       siriConfirmUnlock,
@@ -811,6 +817,7 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
           manufacturer: manufacturer?.toLowerCase(),
           vin: vin ? vin.toUpperCase().trim() : undefined,
           hideDefaultClimates: hideDefaultClimates,
+          etaContact: etaContact ? etaContact.trim() : '',
           language: language || 'auto',
           theme: theme || 'auto',
           siriConfirmUnlock: siriConfirmUnlock,
@@ -1085,6 +1092,11 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
       hideDefaultClimates: {
         type: 'checkbox',
         label: t('config.hideDefaultClimates'),
+        isRequired: false,
+      },
+      etaContact: {
+        type: 'textInput',
+        label: t('config.etaContact'),
         isRequired: false,
       },
       multiCar: {

@@ -296,7 +296,7 @@ const PRECONDITION_ID_PREFIX = 'egmp-bluelink-battery-precondition-'
  * @param batteryCapacityKwh - Usable battery capacity
  * @returns Minutes
  */
-function estimateChargingMinutes(stop: ChargingStop, batteryCapacityKwh: number): number {
+export function estimateChargingMinutes(stop: ChargingStop, batteryCapacityKwh: number): number {
   const energy = (Math.max(STOP_CHARGE_TARGET - stop.arrivalSoc, 0) / 100) * batteryCapacityKwh
   const power = Math.max(Math.min(stop.site.maxPowerKw, 240) * AVERAGE_DC_POWER_SHARE, 20) // E-GMP peaks ~240 kW
   return (energy / power) * 60

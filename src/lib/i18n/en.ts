@@ -498,6 +498,11 @@ const en = {
   'trip.preconditionTitle': 'Precondition the battery',
   'trip.preconditionBody':
     'About {minutes} min to the fast charger {name}, {city}: turn on battery preconditioning (EV menu) or start the car navigation to the charger.',
+  'eta.share': 'Share my arrival time',
+  'eta.message': 'On my way to {destination}, arriving around {time}.',
+  'eta.messageOneStop': 'On my way to {destination}, arriving around {time} (one charging stop included).',
+  'eta.messageStops': 'On my way to {destination}, arriving around {time} ({stops} charging stops included).',
+  'config.etaContact': 'Contact for the arrival time (phone or email)',
   'trip.siriNoDestination': 'Say for example "trip to Québec".',
 
   // Maintenance (lib/maintenance.ts)

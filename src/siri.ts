@@ -10,6 +10,7 @@ import { saveParkedPosition, runWalkAwayCheck } from 'lib/geofence'
 import { runPeakCheck, forceChargeDuringPeak } from 'lib/hqPeak'
 import { getChargeAdvice, runSmartChargeCheck } from 'lib/smartCharge'
 import { geocodeDestination, planTrip, describeTripPlan } from 'lib/tripPlanner'
+import { describeArrival } from 'tripView'
 import { getMaintenanceSummary } from 'lib/maintenance'
 import { noteCommandSent } from 'lib/commandLog'
 import { getEcoTips } from 'lib/ecoCoach'
@@ -649,6 +650,24 @@ async function endMileageTrip(bl: Bluelink, _data?: any, request?: string, origi
   return endTrip(bl.getConfig(), await bl.getStatus(false, true), destination)
 }
 
+/**
+ * "Partage mon arrivée vers Québec" / "share my arrival to Québec": the arrival message (charging stops included),
+ * for a Shortcut that sends it with the Messages action (confirmed by the owner).
+ * @param bl - Bluelink instance
+ * @param _data - Unused
+ * @param request - Normalized request (destination after the last "vers / pour / à / to")
+ * @returns The arrival message
+ */
+async function shareArrival(bl: Bluelink, _data?: any, request?: string): Promise<string> {
+  const match = (request || '').match(/.*\b(?:vers|pour|jusqu'a|a|to)\s+(.+)$/)
+  const query = match && match[1] ? match[1].replace(/[?.!]+$/, '').trim() : ''
+  if (!query) return t('trip.siriNoDestination')
+  const destination = await geocodeDestination(query)
+  if (!destination) return t('trip.noDestination', { query })
+  const plan = await planTrip(bl.getConfig(), await bl.getStatus(false, true), destination)
+  return plan ? describeArrival(bl.getConfig(), plan) : t('trip.noRoute')
+}
+
 interface commandDetection {
   words: string[]
   function: (bl: Bluelink, data?: any, request?: string, original?: string) => Promise<string>
@@ -690,6 +709,9 @@ const commandMap: commandDetection[] = [
   // maintenance ("entretien", "maintenance")
   { words: ['entretien'], function: maintenanceCheck },
   { words: ['maintenance'], function: maintenanceCheck },
+  // arrival time sharing ("partage mon arrivée vers Québec", "share my arrival to Quebec")
+  { words: ['partage', 'arrivee'], function: shareArrival },
+  { words: ['share', 'arrival'], function: shareArrival },
   // business mileage log (before trip planning: "début de trajet" also contains "trajet")
   { words: ['debut', 'trajet'], function: startMileageTrip },
   { words: ['fin', 'trajet'], function: endMileageTrip },

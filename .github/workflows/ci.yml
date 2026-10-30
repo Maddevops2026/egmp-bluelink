@@ -1,0 +1,31 @@
+name: CI
+
+# Vérifications non destructives: types, style, tests et compilation
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npx tsc
+      - name: Lint (check only)
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Build
+        shell: bash
+        run: |
+          export PATH="$PWD/node_modules/.bin:$PATH"
+          source ./build.sh
+          build ./src/index.ts egmp-bluelink
+          build ./src/reset.ts

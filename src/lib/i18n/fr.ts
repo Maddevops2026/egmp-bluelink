@@ -212,6 +212,8 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.geofenceSettings': "Stationnement et vérification en s'éloignant",
   'config.geofence.title': "Stationnement et vérification en s'éloignant",
   'config.geofence.meterReminder': 'Rappel du parcomètre',
+  'config.geofence.sentinel':
+    "Sentinelle : alerter si l'auto roule ou est déverrouillée pendant que l'iPhone est loin (même distance)",
   'config.geofence.subtitle':
     "Utilisée par les commandes Raccourcis « stationné » et « éloigné » : l'auto n'est jamais déverrouillée",
   'config.geofence.action': "Si vous vous éloignez d'une auto non verrouillée",
@@ -682,6 +684,11 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'anomaly.drain': "La batterie a perdu {drop} % en environ {hours} h à l'arrêt.",
   'anomaly.open': 'Une portière, le coffre, le capot ou une fenêtre est ouvert à {time}, une heure inhabituelle.',
   'anomaly.chargeStopped': "La recharge s'est arrêtée à {soc} % (cible {target} %) avant l'heure prévue.",
+
+  // Sentinel
+  'sentinel.title': 'Sentinelle',
+  'sentinel.moved': "L'auto a roulé {km} alors que cet iPhone est resté près de sa position de stationnement.",
+  'sentinel.unlocked': "L'auto est déverrouillée et cet iPhone est à {distance}.",
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

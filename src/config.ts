@@ -262,6 +262,8 @@ export interface GeofenceConfig {
   distanceMeters: number
   /** Parking meter: reminder this many minutes before it expires (see lib/parking.ts) */
   meterReminderMinutes: number
+  /** Simplified sentinel (see lib/sentinel.ts): car driving / unlocked while the iPhone is away */
+  sentinelEnabled: boolean
 }
 
 /** Vehicle health warnings (see lib/vehicleHealth.ts) */
@@ -448,6 +450,7 @@ const DEFAULT_CONFIG = {
     action: 'alert',
     distanceMeters: 100,
     meterReminderMinutes: 10,
+    sentinelEnabled: false,
   },
   healthConfig: {
     alertsEnabled: false,
@@ -1337,6 +1340,11 @@ export async function loadGeofenceConfigScreen() {
         mapDisplayValue: (value) => formatDistance(Number(value), distanceUnit),
         allowCustom: false,
         isRequired: true,
+      },
+      sentinelEnabled: {
+        type: 'checkbox',
+        label: t('config.geofence.sentinel'),
+        isRequired: false,
       },
       meterReminderMinutes: {
         type: 'dropdown',

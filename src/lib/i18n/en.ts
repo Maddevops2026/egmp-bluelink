@@ -209,6 +209,8 @@ const en = {
   'config.geofenceSettings': 'Parking and Walk Away Check',
   'config.geofence.title': 'Parking and Walk Away Check',
   'config.geofence.meterReminder': 'Parking meter reminder',
+  'config.geofence.sentinel':
+    'Sentinel: alert when the car drives or is unlocked while the iPhone is away (same distance)',
   'config.geofence.subtitle': 'Used by the Shortcuts commands "parked" and "walk away" - the car is never unlocked',
   'config.geofence.action': 'When you walk away from an unlocked car',
   'config.geofence.action.alert': 'Send an alert',
@@ -661,6 +663,11 @@ const en = {
   'anomaly.drain': 'The battery lost {drop}% in about {hours} h while parked.',
   'anomaly.open': 'A door, the trunk, the hood or a window is open at {time}, an unusual hour.',
   'anomaly.chargeStopped': 'Charging stopped at {soc}% (target {target}%) before the expected end.',
+
+  // Sentinel (lib/sentinel.ts)
+  'sentinel.title': 'Sentinel',
+  'sentinel.moved': 'The car drove {km} while this iPhone stayed near its parking position.',
+  'sentinel.unlocked': 'The car is unlocked and this iPhone is {distance} away.',
 
   // Language names - always shown in their own language
   'language.en': 'English',

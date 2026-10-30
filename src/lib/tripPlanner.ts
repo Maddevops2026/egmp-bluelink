@@ -9,7 +9,7 @@
  * All of this is an estimate: the car's own navigation (which also preconditions the battery) stays the reference.
  */
 
-import { Config, getWinterConfig } from 'config'
+import { Config, getChargingLogConfig, getWinterConfig } from '../config'
 import type { Status } from './bluelink-regions/base'
 import { t, getLocale, getLanguage } from './i18n'
 import { getFastChargers, FastChargerSite } from './chargers'
@@ -55,6 +55,8 @@ export interface TripPlan {
   /** True when the plan could not reach the destination with the known chargers */
   incomplete: boolean
   coldReserve: boolean
+  weatherAvailable?: boolean
+  statusFresh?: boolean
 }
 
 /**
@@ -97,24 +99,44 @@ export async function geocodeDestination(query: string): Promise<Place | undefin
  * @param to - Destination
  * @returns The road route (distance, duration and points), or undefined when it cannot be computed
  */
-async function getRoute(
+async function getRoutes(
   from: { latitude: number; longitude: number },
   to: { latitude: number; longitude: number },
-): Promise<{ distanceKm: number; durationMinutes: number; points: [number, number][] } | undefined> {
+  alternatives: boolean,
+): Promise<{ distanceKm: number; durationMinutes: number; points: [number, number][] }[]> {
   try {
     const request = new Request(
-      `${OSRM_URL}/${from.longitude},${from.latitude};${to.longitude},${to.latitude}?overview=full&geometries=geojson`,
+      `${OSRM_URL}/${from.longitude},${from.latitude};${to.longitude},${to.latitude}?overview=full&geometries=geojson&alternatives=${alternatives}`,
     )
     request.timeoutInterval = REQUEST_TIMEOUT_SECONDS
-    const route = (await request.loadJSON())?.routes?.[0]
-    if (!route) return undefined
-    return {
-      distanceKm: route.distance / 1000,
-      durationMinutes: route.duration / 60,
-      points: route.geometry.coordinates as [number, number][], // [longitude, latitude]
-    }
+    const routes = (await request.loadJSON())?.routes
+    if (!Array.isArray(routes)) return []
+    return routes
+      .filter(
+        (route) =>
+          Number.isFinite(route.distance) &&
+          route.distance > 0 &&
+          Number.isFinite(route.duration) &&
+          route.duration >= 0 &&
+          Array.isArray(route.geometry?.coordinates) &&
+          route.geometry.coordinates.length > 1 &&
+          route.geometry.coordinates.every(
+            (point: unknown) =>
+              Array.isArray(point) &&
+              point.length >= 2 &&
+              Number.isFinite(point[0]) &&
+              Number.isFinite(point[1]) &&
+              Math.abs(point[0]) <= 180 &&
+              Math.abs(point[1]) <= 90,
+          ),
+      )
+      .map((route) => ({
+        distanceKm: route.distance / 1000,
+        durationMinutes: route.duration / 60,
+        points: route.geometry.coordinates as [number, number][],
+      }))
   } catch (_error) {
-    return undefined
+    return []
   }
 }
 
@@ -125,96 +147,157 @@ async function getRoute(
  * @param destination - Destination place
  * @returns The plan, or undefined when the route cannot be computed
  */
-export async function planTrip(config: Config, status: Status, destination: Place): Promise<TripPlan | undefined> {
+async function planTrips(
+  config: Config,
+  status: Status,
+  destination: Place,
+  alternatives: boolean,
+  excludedSites: FastChargerSite[] = [],
+): Promise<TripPlan[]> {
   const location = status.status.location
   const carPosition =
-    location && !isNaN(Number(location.latitude))
+    location &&
+    Number.isFinite(Number(location.latitude)) &&
+    Number.isFinite(Number(location.longitude)) &&
+    Math.abs(Number(location.latitude)) <= 90 &&
+    Math.abs(Number(location.longitude)) <= 180
       ? { latitude: Number(location.latitude), longitude: Number(location.longitude) }
       : undefined
   const start = carPosition || (await getPhonePosition())
-  if (!start) return undefined
-  const route = await getRoute(start, destination)
-  if (!route) return undefined
+  if (
+    !start ||
+    !Number.isFinite(start.latitude) ||
+    !Number.isFinite(start.longitude) ||
+    Math.abs(start.latitude) > 90 ||
+    Math.abs(start.longitude) > 180 ||
+    !Number.isFinite(destination.latitude) ||
+    !Number.isFinite(destination.longitude) ||
+    Math.abs(destination.latitude) > 90 ||
+    Math.abs(destination.longitude) > 180
+  )
+    return []
+  if (
+    !Number.isFinite(status.status.soc) ||
+    status.status.soc <= 0 ||
+    status.status.soc > 100 ||
+    !Number.isFinite(status.status.range) ||
+    status.status.range <= 0
+  )
+    return []
+  const routes = await getRoutes(start, destination, alternatives)
+  if (routes.length === 0) return []
 
   // distance units: the Bluelink range is in the user unit, the route in km
   const toKm = getVehicleDistanceUnit(config) === 'mi' ? 1.609 : 1
   const soc = Math.max(status.status.soc, 1)
   const rangeAtFullKm = ((status.status.range * toKm) / soc) * 100
   const weather = await getWeather(status.status.location)
-  const coldReserve = weather !== undefined && weather.currentC <= getWinterConfig(config).coldThresholdC
+  const weatherAvailable = Boolean(
+    weather &&
+      Number.isFinite(weather.currentC) &&
+      weather.fetchedAt <= Date.now() &&
+      Date.now() - weather.fetchedAt <= 3 * 60 * 60 * 1000,
+  )
+  const statusTime = status.status.lastRemoteStatusCheck
+  const statusFresh =
+    Number.isFinite(statusTime) &&
+    statusTime > 0 &&
+    statusTime <= Date.now() &&
+    Date.now() - statusTime <= 60 * 60 * 1000
+  const coldReserve = Boolean(weatherAvailable && weather && weather.currentC <= getWinterConfig(config).coldThresholdC)
   const reserve = coldReserve ? COLD_RESERVE : NORMAL_RESERVE
+  const sites = (await getFastChargers()).filter(
+    (site) =>
+      !excludedSites.some((excluded) => site.latitude === excluded.latitude && site.longitude === excluded.longitude),
+  )
 
-  // cumulative distance along the route points
-  const cumulative: number[] = [0]
-  for (let i = 1; i < route.points.length; i++) {
-    const a = route.points[i - 1] as [number, number]
-    const b = route.points[i] as [number, number]
-    cumulative.push(
-      (cumulative[i - 1] as number) +
-        distanceInMetres({ latitude: a[1], longitude: a[0] }, { latitude: b[1], longitude: b[0] }) / 1000,
-    )
-  }
-  const routeLength = cumulative[cumulative.length - 1] || route.distanceKm
-  const scale = route.distanceKm / Math.max(routeLength, 1) // align point distances with the OSRM distance
+  return routes.slice(0, 3).map((route) => {
+    // cumulative distance along the route points
+    const cumulative: number[] = [0]
+    for (let i = 1; i < route.points.length; i++) {
+      const a = route.points[i - 1] as [number, number]
+      const b = route.points[i] as [number, number]
+      cumulative.push(
+        (cumulative[i - 1] as number) +
+          distanceInMetres({ latitude: a[1], longitude: a[0] }, { latitude: b[1], longitude: b[0] }) / 1000,
+      )
+    }
+    const routeLength = cumulative[cumulative.length - 1] || route.distanceKm
+    const scale = route.distanceKm / Math.max(routeLength, 1) // align point distances with the OSRM distance
 
-  // nearest route position of each charger close to the route
-  const sites = await getFastChargers()
-  const candidates: { site: FastChargerSite; distanceKm: number }[] = []
-  for (const site of sites) {
-    let best = Infinity
-    let bestIndex = -1
-    for (let i = 0; i < route.points.length; i += 2) {
-      const point = route.points[i] as [number, number]
-      const metres = distanceInMetres({ latitude: point[1], longitude: point[0] }, site)
-      if (metres < best) {
-        best = metres
-        bestIndex = i
+    // nearest route position of each charger close to the route
+    const candidates: { site: FastChargerSite; distanceKm: number }[] = []
+    for (const site of sites) {
+      let best = Infinity
+      let bestIndex = -1
+      for (let i = 0; i < route.points.length; i += 2) {
+        const point = route.points[i] as [number, number]
+        const metres = distanceInMetres({ latitude: point[1], longitude: point[0] }, site)
+        if (metres < best) {
+          best = metres
+          bestIndex = i
+        }
+      }
+      if (best <= MAX_DETOUR && bestIndex >= 0) {
+        candidates.push({ site, distanceKm: (cumulative[bestIndex] as number) * scale })
       }
     }
-    if (best <= MAX_DETOUR && bestIndex >= 0) {
-      candidates.push({ site, distanceKm: (cumulative[bestIndex] as number) * scale })
-    }
-  }
 
-  const stops: ChargingStop[] = []
-  let position = 0 // km along the route
-  let currentSoc = status.status.soc
-  let incomplete = false
-  while (stops.length < MAX_STOPS) {
-    const usable = rangeAtFullKm * (currentSoc / 100 - reserve)
-    if (position + usable >= route.distanceKm) break
-    // farthest reachable part of the route: prefer powerful chargers in the last 40 % of the reachable distance
-    const reachable = candidates.filter((x) => x.distanceKm > position + 5 && x.distanceKm <= position + usable)
-    if (reachable.length === 0) {
-      incomplete = true
-      break
+    const stops: ChargingStop[] = []
+    let position = 0 // km along the route
+    let currentSoc = status.status.soc
+    let incomplete = false
+    while (stops.length < MAX_STOPS) {
+      const usable = rangeAtFullKm * (currentSoc / 100 - reserve)
+      if (position + usable >= route.distanceKm) break
+      // farthest reachable part of the route: prefer powerful chargers in the last 40 % of the reachable distance
+      const reachable = candidates.filter((x) => x.distanceKm > position + 5 && x.distanceKm <= position + usable)
+      if (reachable.length === 0) {
+        incomplete = true
+        break
+      }
+      const late = reachable.filter((x) => x.distanceKm >= position + usable * 0.6)
+      const pool = late.length > 0 ? late : reachable
+      const choice = pool.sort((a, b) => b.site.maxPowerKw - a.site.maxPowerKw || b.distanceKm - a.distanceKm)[0] as {
+        site: FastChargerSite
+        distanceKm: number
+      }
+      const arrivalSoc = currentSoc - ((choice.distanceKm - position) / rangeAtFullKm) * 100
+      stops.push({
+        site: choice.site,
+        distanceKm: choice.distanceKm,
+        minutesFromStart: (choice.distanceKm / route.distanceKm) * route.durationMinutes,
+        arrivalSoc: Math.round(arrivalSoc),
+      })
+      position = choice.distanceKm
+      currentSoc = Math.max(STOP_CHARGE_TARGET, arrivalSoc)
     }
-    const late = reachable.filter((x) => x.distanceKm >= position + usable * 0.6)
-    const pool = late.length > 0 ? late : reachable
-    const choice = pool.sort((a, b) => b.site.maxPowerKw - a.site.maxPowerKw || b.distanceKm - a.distanceKm)[0] as {
-      site: FastChargerSite
-      distanceKm: number
+    const arrivalSoc = Math.round(currentSoc - ((route.distanceKm - position) / rangeAtFullKm) * 100)
+    return {
+      destination,
+      distanceKm: route.distanceKm,
+      durationMinutes: route.durationMinutes,
+      stops,
+      arrivalSoc,
+      incomplete: incomplete || position + rangeAtFullKm * (currentSoc / 100 - reserve) < route.distanceKm,
+      coldReserve,
+      weatherAvailable,
+      statusFresh,
     }
-    const arrivalSoc = currentSoc - ((choice.distanceKm - position) / rangeAtFullKm) * 100
-    stops.push({
-      site: choice.site,
-      distanceKm: choice.distanceKm,
-      minutesFromStart: (choice.distanceKm / route.distanceKm) * route.durationMinutes,
-      arrivalSoc: Math.round(arrivalSoc),
-    })
-    position = choice.distanceKm
-    currentSoc = Math.max(STOP_CHARGE_TARGET, arrivalSoc)
-  }
-  const arrivalSoc = Math.round(currentSoc - ((route.distanceKm - position) / rangeAtFullKm) * 100)
-  return {
-    destination,
-    distanceKm: route.distanceKm,
-    durationMinutes: route.durationMinutes,
-    stops,
-    arrivalSoc,
-    incomplete: incomplete || stops.length >= MAX_STOPS,
-    coldReserve,
-  }
+  })
+}
+
+export async function planTrip(config: Config, status: Status, destination: Place): Promise<TripPlan | undefined> {
+  return (await planTrips(config, status, destination, false))[0]
+}
+
+export async function planTripAlternatives(
+  config: Config,
+  status: Status,
+  destination: Place,
+  excludedSites: FastChargerSite[] = [],
+): Promise<TripPlan[]> {
+  return await planTrips(config, status, destination, true, excludedSites)
 }
 
 /**
@@ -259,9 +342,9 @@ export function describeTripPlan(config: Config, plan: TripPlan): string {
       duration: formatDuration(plan.durationMinutes),
     }),
   ]
-  if (plan.stops.length === 0) {
+  if (plan.stops.length === 0 && !plan.incomplete) {
     lines.push(t('trip.noStop', { soc: Math.max(plan.arrivalSoc, 0) }))
-  } else {
+  } else if (plan.stops.length > 0) {
     lines.push(plan.stops.length === 1 ? t('trip.oneStop') : t('trip.stops', { count: plan.stops.length }))
     for (const stop of plan.stops) {
       lines.push(
@@ -275,11 +358,13 @@ export function describeTripPlan(config: Config, plan: TripPlan): string {
         }),
       )
     }
-    lines.push(t('trip.arrival', { soc: Math.max(plan.arrivalSoc, 0) }))
+    if (!plan.incomplete) lines.push(t('trip.arrival', { soc: Math.max(plan.arrivalSoc, 0) }))
   }
   if (plan.stops.length > 0) lines.push(t('trip.preconditionTip'))
   if (plan.incomplete) lines.push(t('trip.incomplete'))
   if (plan.coldReserve) lines.push(t('trip.cold'))
+  if (!plan.weatherAvailable) lines.push(t('trip.weatherUnknown'))
+  if (!plan.statusFresh) lines.push(t('trip.statusStale'))
   lines.push(t('trip.estimate'))
   return lines.join('\n')
 }
@@ -301,6 +386,48 @@ export function estimateChargingMinutes(stop: ChargingStop, batteryCapacityKwh: 
   const energy = (Math.max(STOP_CHARGE_TARGET - stop.arrivalSoc, 0) / 100) * batteryCapacityKwh
   const power = Math.max(Math.min(stop.site.maxPowerKw, 240) * AVERAGE_DC_POWER_SHARE, 20) // E-GMP peaks ~240 kW
   return (energy / power) * 60
+}
+
+export function canEstimateTripCharging(plan: TripPlan, capacity: number): boolean {
+  return (
+    plan.stops.length === 0 ||
+    (Number.isFinite(capacity) &&
+      capacity > 0 &&
+      plan.stops.every(
+        (stop) =>
+          Number.isFinite(stop.site.maxPowerKw) &&
+          stop.site.maxPowerKw >= 20 / AVERAGE_DC_POWER_SHARE &&
+          Number.isFinite(stop.arrivalSoc) &&
+          stop.arrivalSoc >= 0 &&
+          stop.arrivalSoc <= 100,
+      ))
+  )
+}
+
+export function describeTripComparison(config: Config, plans: TripPlan[]): string {
+  const capacity = getChargingLogConfig(config).batteryCapacityKwh
+  const unit = getVehicleDistanceUnit(config)
+  const lines = plans.map((plan, index) => {
+    const canEstimate = canEstimateTripCharging(plan, capacity)
+    const charging = canEstimate
+      ? plan.stops.reduce((total, stop) => total + estimateChargingMinutes(stop, capacity) + 10, 0)
+      : 0
+    const pricing = plan.stops.map((stop) => `${stop.site.name}: ${stop.site.pricing || t('trip.priceUnknown')}`)
+    return [
+      t('trip.compareSummary', {
+        number: index + 1,
+        distance: formatKm(plan.distanceKm, unit),
+        duration: canEstimate ? formatDuration(plan.durationMinutes + charging) : t('trip.timeUnknown'),
+        stops: plan.stops.length,
+        status: t(plan.incomplete ? 'trip.compareIncomplete' : 'trip.compareEstimated'),
+      }),
+      ...pricing,
+    ].join('\n')
+  })
+  if (plans.some((plan) => !plan.weatherAvailable)) lines.push(t('trip.weatherUnknown'))
+  if (plans.some((plan) => !plan.statusFresh)) lines.push(t('trip.statusStale'))
+  lines.push(t('trip.compareDisclaimer'))
+  return lines.join('\n\n')
 }
 
 /**

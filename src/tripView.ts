@@ -1,16 +1,18 @@
-import { quickOptions, textInput, OK } from 'lib/scriptable-utils'
-import { getConfig, getChargingLogConfig, Config } from 'config'
-import type { Bluelink } from 'lib/bluelink-regions/base'
-import { t, getLocale } from 'lib/i18n'
+import { quickOptions, textInput, OK } from './lib/scriptable-utils'
+import { getConfig, getChargingLogConfig, Config } from './config'
+import type { Bluelink } from './lib/bluelink-regions/base'
+import { t, getLocale } from './lib/i18n'
 import {
   geocodeDestination,
-  planTrip,
+  planTripAlternatives,
   describeTripPlan,
+  describeTripComparison,
   getMapsUrl,
   scheduleBatteryPreconditionReminders,
   estimateChargingMinutes,
+  canEstimateTripCharging,
   TripPlan,
-} from 'lib/tripPlanner'
+} from './lib/tripPlanner'
 
 /**
  * Arrival time of a trip leaving now: driving time plus the estimated charging time at each stop (and 10 minutes to
@@ -32,6 +34,10 @@ export function getArrivalTime(config: Config, plan: TripPlan): Date {
  * @returns The message
  */
 export function describeArrival(config: Config, plan: TripPlan): string {
+  if (plan.incomplete) return t('trip.incomplete')
+  if (!plan.statusFresh) return t('trip.statusStale')
+  if (!canEstimateTripCharging(plan, getChargingLogConfig(config).batteryCapacityKwh))
+    return t('trip.timeUnknownNotice')
   const time = getArrivalTime(config, plan).toLocaleTimeString(getLocale(), { hour: 'numeric', minute: '2-digit' })
   const destination = plan.destination.name.split(',')[0] || plan.destination.name
   if (plan.stops.length === 0) return t('eta.message', { destination, time })
@@ -54,23 +60,57 @@ export async function loadTripPlanner(bl: Bluelink) {
     return
   }
   const config = getConfig()
-  const plan = await planTrip(config, bl.getCachedStatus(), destination)
-  if (!plan) {
+  const plans = await planTripAlternatives(config, bl.getCachedStatus(), destination)
+  if (plans.length === 0) {
     await OK(t('trip.noRoute'))
     return
   }
+  let plan = plans[0]!
+  if (plans.length > 1) {
+    const selected = await quickOptions(
+      plans.map((_plan, index) => ({ label: t('trip.compareOption', { number: index + 1 }), value: index })),
+      { title: t('trip.compareTitle'), message: describeTripComparison(config, plans) },
+    )
+    if (selected === null) return
+    plan = plans[selected]!
+  }
+  const canShareArrival =
+    !plan.incomplete &&
+    Boolean(plan.statusFresh) &&
+    canEstimateTripCharging(plan, getChargingLogConfig(config).batteryCapacityKwh)
   const choice = await quickOptions(
     [
-      ...(plan.stops.length > 0 ? [{ label: t('trip.leaveNow'), value: 'leave' }] : []),
+      ...(plan.stops.length > 0 && canShareArrival ? [{ label: t('trip.leaveNow'), value: 'leave' }] : []),
+      ...(plan.stops.length > 0 ? [{ label: t('planB.action'), value: 'planB' }] : []),
       { label: t('trip.openMaps'), value: 'maps' },
-      { label: t('eta.share'), value: 'share' },
+      ...(canShareArrival ? [{ label: t('eta.share'), value: 'share' }] : []),
     ],
     {
       title: t('trip.title'),
-      message: describeTripPlan(config, plan),
+      message: `${plans.length === 1 ? `${describeTripComparison(config, plans)}\n\n` : ''}${describeTripPlan(config, plan)}\n\n${t('trip.mapsRouteDisclaimer')}`,
     },
   )
-  if (choice === 'leave') {
+  if (choice === 'planB') {
+    const index = await quickOptions(
+      plan.stops.map((stop, index) => ({ label: `${index + 1}. ${stop.site.name} — ${stop.site.city}`, value: index })),
+      { title: t('planB.select'), message: t('planB.warning'), presentAsSheet: false },
+    )
+    if (index === null || !plan.stops[index]) return
+    const alternatives = await planTripAlternatives(config, bl.getCachedStatus(), destination, [
+      plan.stops[index]!.site,
+    ])
+    if (!alternatives.length) {
+      await OK(t('planB.title'), { message: t('planB.unavailable') })
+      return
+    }
+    const details = alternatives.map(
+      (alternative, altIndex) =>
+        `${t('trip.compareOption', { number: altIndex + 2 })}\n${describeTripPlan(config, alternative)}`,
+    )
+    await OK(t('planB.title'), {
+      message: `${t('planB.excluded', { site: plan.stops[index]!.site.name })}\n\n${describeTripComparison(config, [plan, ...alternatives])}\n\n${details.join('\n\n')}\n\n${t('planB.warning')}`,
+    })
+  } else if (choice === 'leave') {
     // reminders before each fast charger, then the directions to the first stop
     const count = await scheduleBatteryPreconditionReminders(plan, getChargingLogConfig(config).batteryCapacityKwh)
     await OK(t('trip.remindersScheduled', { count }))

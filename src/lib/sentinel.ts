@@ -7,12 +7,13 @@
  * reference; one notification per event.
  */
 
-import { Config, getGeofenceConfig } from 'config'
+import { Config, getGeofenceConfig } from '../config'
 import type { Status } from './bluelink-regions/base'
 import { t } from './i18n'
 import { getPhonePosition, distanceInMetres } from './location'
 import { getParkedPosition } from './geofence'
 import { formatDistance, getVehicleDistanceUnit } from './format'
+import { evaluateSentinelDoor, SentinelDoorState } from './sentinelDoorState'
 
 interface SentinelState {
   odometer?: number
@@ -21,6 +22,7 @@ interface SentinelState {
   /** Status time of the last "unlocked while away" alert, reset when the car is locked */
   unlockedAlert?: number
   movedAlertOdometer?: number
+  doorsByVehicle?: Record<string, SentinelDoorState>
 }
 
 function getKey(): string {
@@ -96,6 +98,21 @@ export async function runSentinel(config: Config, status: Status) {
         t('sentinel.unlocked', { distance: formatDistance(distance, unit) }),
       )
       state.unlockedAlert = s.lastRemoteStatusCheck
+    }
+
+    const vehicleId = status.car?.id || status.car?.vin
+    if (vehicleId && s.warnings) {
+      const doors = state.doorsByVehicle || {}
+      const result = evaluateSentinelDoor(
+        doors[vehicleId],
+        s.warnings.doorOpen,
+        s.lastRemoteStatusCheck,
+        Date.now(),
+        distance !== undefined && distance >= settings.distanceMeters,
+      )
+      if (result.notify) await notify('egmp-bluelink-sentinel-door', t('sentinel.doorOpen'))
+      if (result.state) doors[vehicleId] = result.state
+      state.doorsByVehicle = doors
     }
 
     if (odometer > 0) {

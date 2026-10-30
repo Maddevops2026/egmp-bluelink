@@ -52,6 +52,16 @@ import { loadBatteryHealthScreen } from 'batteryHealthView'
 import { askCopilot } from 'lib/copilot'
 import { loadMileageScreen } from 'mileageView'
 import { loadSimplifiedScreen } from 'simplifiedView'
+import { getDepartureAdvice } from 'lib/departureAdvice'
+import { getVehicleDistanceUnit } from 'lib/format'
+import { shareFamilyCard, showV2lSimulation } from 'practicalView'
+import { showBreakdownKit, showExpenseSplit, showTripSandbox } from 'tripToolsView'
+import { showCommunityReports, showHomeSnapshot, showPersonalRange } from 'innovationView'
+import { showBreakdownLab, showForecastLearning, showV2lMutualAid } from 'learningLabView'
+import { showWinterLab } from 'winterLabView'
+import { showChargeAudit, showDataRadar, showResiliencePlan } from 'resilienceAuditView'
+import { createDecisionTrace, saveDecisionTrace, showDecisionTraces, showSharedChargerPlan } from 'decisionToolsView'
+import type { DecisionTrace } from 'lib/decisionTrace'
 
 interface updatingActions {
   status?: {
@@ -714,6 +724,166 @@ const pageIcons = connect(
           },
         },
       ),
+      Div(
+        [
+          Img(getTintedIcon('copilot'), { align: 'center' }),
+          P(t('departureAdvice.title'), { align: 'left', width: '70%' }),
+        ],
+        {
+          onTap: async () => {
+            const unit = getVehicleDistanceUnit(getConfig())
+            const prompt = new Alert()
+            prompt.title = t('departureAdvice.title')
+            prompt.message = t('departureAdvice.prompt', { unit })
+            prompt.addTextField(t('departureAdvice.distance'))
+            prompt.addAction(t('common.ok'))
+            prompt.addCancelAction(t('common.cancel'))
+            if ((await prompt.presentAlert()) === -1) return
+            const entered = prompt.textFieldValue(0).trim().replace(',', '.')
+            const distance = entered ? Number(entered) : undefined
+            if (distance !== undefined && (!Number.isFinite(distance) || distance <= 0)) {
+              await OK(t('departureAdvice.title'), { message: t('departureAdvice.invalidDistance') })
+              return
+            }
+            try {
+              let trace: DecisionTrace | undefined
+              const message = await getDepartureAdvice(getConfig(), bl.getCachedStatus(), distance, (input, result) => {
+                trace = createDecisionTrace(input, unit, result)
+              })
+              const choice = await quickOptions(trace ? [{ label: t('trace.save'), value: 'save' }] : [], {
+                title: t('departureAdvice.title'),
+                message,
+                presentAsSheet: false,
+              })
+              if (!trace) await OK(t('departureAdvice.title'), { message })
+              else if (choice === 'save') await saveDecisionTrace(trace)
+            } catch (_error) {
+              await OK(t('departureAdvice.title'), { message: t('departureAdvice.failed') })
+            }
+          },
+        },
+      ),
+      Div(
+        [
+          Img(getTintedIcon('copilot'), { align: 'center' }),
+          P(t('practical.v2lTitle'), { align: 'left', width: '70%' }),
+        ],
+        {
+          onTap: async () => {
+            await showV2lSimulation(bl)
+          },
+        },
+      ),
+      Div(
+        [
+          Img(getTintedIcon('copilot'), { align: 'center' }),
+          P(t('practical.familyTitle'), { align: 'left', width: '70%' }),
+        ],
+        {
+          onTap: async () => {
+            await shareFamilyCard(bl)
+          },
+        },
+      ),
+      Div(
+        [Img(getTintedIcon('trip'), { align: 'center' }), P(t('tripTools.sandbox'), { align: 'left', width: '70%' })],
+        {
+          onTap: async () => {
+            await showTripSandbox()
+          },
+        },
+      ),
+      Div(
+        [Img(getTintedIcon('trip'), { align: 'center' }), P(t('tripTools.expenses'), { align: 'left', width: '70%' })],
+        {
+          onTap: async () => {
+            await showExpenseSplit()
+          },
+        },
+      ),
+      Div(
+        [Img(getTintedIcon('trip'), { align: 'center' }), P(t('tripTools.breakdown'), { align: 'left', width: '70%' })],
+        {
+          onTap: async () => {
+            await showBreakdownKit()
+          },
+        },
+      ),
+      Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('innovation.twin'), { align: 'left', width: '70%' })], {
+        onTap: async () => {
+          await showPersonalRange(bl)
+        },
+      }),
+      Div(
+        [
+          Img(getTintedIcon('trip'), { align: 'center' }),
+          P(t('innovation.community'), { align: 'left', width: '70%' }),
+        ],
+        {
+          onTap: async () => {
+            await showCommunityReports()
+          },
+        },
+      ),
+      Div(
+        [Img(getTintedIcon('copilot'), { align: 'center' }), P(t('innovation.home'), { align: 'left', width: '70%' })],
+        {
+          onTap: async () => {
+            await showHomeSnapshot(bl)
+          },
+        },
+      ),
+      Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('learning.title'), { align: 'left', width: '70%' })], {
+        onTap: async () => {
+          await showForecastLearning()
+        },
+      }),
+      Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('winter.title'), { align: 'left', width: '70%' })], {
+        onTap: async () => {
+          await showWinterLab()
+        },
+      }),
+      Div([Img(getTintedIcon('copilot'), { align: 'center' }), P(t('aid.title'), { align: 'left', width: '70%' })], {
+        onTap: async () => {
+          await showV2lMutualAid()
+        },
+      }),
+      Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('lab.title'), { align: 'left', width: '70%' })], {
+        onTap: async () => {
+          await showBreakdownLab()
+        },
+      }),
+      Div(
+        [Img(getTintedIcon('trip'), { align: 'center' }), P(t('resilience.title'), { align: 'left', width: '70%' })],
+        {
+          onTap: async () => {
+            await showResiliencePlan()
+          },
+        },
+      ),
+      Div(
+        [Img(getTintedIcon('trip'), { align: 'center' }), P(t('chargeAudit.title'), { align: 'left', width: '70%' })],
+        {
+          onTap: async () => {
+            await showChargeAudit()
+          },
+        },
+      ),
+      Div([Img(getTintedIcon('copilot'), { align: 'center' }), P(t('radar.title'), { align: 'left', width: '70%' })], {
+        onTap: async () => {
+          await showDataRadar(bl)
+        },
+      }),
+      Div([Img(getTintedIcon('copilot'), { align: 'center' }), P(t('trace.title'), { align: 'left', width: '70%' })], {
+        onTap: async () => {
+          await showDecisionTraces()
+        },
+      }),
+      Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('shared.title'), { align: 'left', width: '70%' })], {
+        onTap: async () => {
+          await showSharedChargerPlan()
+        },
+      }),
       // AI copilot: a question in natural language, answered with the car context
       Div(
         [Img(getTintedIcon('copilot'), { align: 'center' }), P(t('copilot.title'), { align: 'left', width: '70%' })],

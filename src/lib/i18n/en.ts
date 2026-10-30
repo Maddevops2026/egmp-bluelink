@@ -6,7 +6,280 @@
  *
  * Parameters are written as {name} and replaced at runtime by t('key', { name: 'value' }).
  */
+import { winterEn } from './winter'
+import { decisionToolsEn } from './decisionTools'
+
 const en = {
+  ...winterEn,
+  ...decisionToolsEn,
+  'resilience.title': 'Multi-day resilience simulator',
+  'resilience.prompt':
+    'Hypothetical inputs only. Enter usable battery capacity, starting charge, minimum reserve and constant consumption. No vehicle data is read.',
+  'resilience.capacity': 'Capacity kWh (1–200)',
+  'resilience.soc': 'Starting battery %',
+  'resilience.reserve': 'Minimum reserve %',
+  'resilience.consumption': 'Consumption kWh/100 km',
+  'resilience.schedulePrompt':
+    'One day: km/V2L output kWh/recharge into battery kWh/outage (0 or 1). Separate days with ;. Order: driving, V2L, then recharge; outage blocks that day’s recharge. Max 14 days.',
+  'resilience.schedule': 'Days: km/V2L/charge/outage',
+  'resilience.invalid':
+    'Invalid inputs. Use 1–14 days, capacity 1–200 kWh, battery and reserve 0–100%, consumption 5–100 kWh/100 km, daily km 0–1500 and energy 0–200 kWh.',
+  'resilience.day': 'Day {day}: {soc}% after planned activities.',
+  'resilience.outage': 'Planned charging skipped due to outage.',
+  'resilience.initialFailure': 'Starting charge is below the reserve; simulation stopped.',
+  'resilience.driveFailure': 'Day {day}: driving would cross the reserve; simulation stopped before the trip.',
+  'resilience.v2lFailure': 'Day {day}: V2L use would cross the reserve; simulation stopped before V2L.',
+  'resilience.completed': 'All entered days simulated without crossing the reserve.',
+  'resilience.warning':
+    'Illustrative only, not a guarantee or power plan. Assumes fixed consumption, 90% V2L efficiency and entered energy reaches the battery immediately, capped at capacity. No charger power, time, weather, losses, battery limits or device compatibility are checked. Never use V2L for life-support equipment.',
+  'chargeAudit.title': 'Charging discrepancy explorer',
+  'chargeAudit.noSessions': 'No completed charging session found in the local log.',
+  'chargeAudit.select': 'Choose a completed charging session',
+  'chargeAudit.historyWarning':
+    'History may mix vehicles, locations and currencies; only compare entries you know are compatible. Sessions and input stay local.',
+  'chargeAudit.prompt':
+    'Enter the receipt’s billed energy and total, plus the reference rate and fixed fee in the same currency, including taxes if applicable. These inputs are not saved.',
+  'chargeAudit.energy': 'Receipt billed kWh',
+  'chargeAudit.paid': 'Receipt total paid',
+  'chargeAudit.rate': 'Reference cost per kWh',
+  'chargeAudit.fee': 'Reference fixed fee',
+  'chargeAudit.invalid':
+    'Use a valid closed session, capacity 1–200 kWh, billed energy over 0–500 kWh, nonnegative total and fee up to 10000 and rate up to 100.',
+  'chargeAudit.result':
+    'Estimated energy stored in battery: {battery} kWh; billed: {billed} kWh. Paid: {paid}; expected from entered tariff: {expected}; difference: {diff}.',
+  'chargeAudit.tariffFlag': 'Amount difference exceeds 0.01 currency units; review the inputs and invoice.',
+  'chargeAudit.tariffNoFlag': 'Amount difference is at most 0.01 currency units.',
+  'chargeAudit.historyFlag':
+    'Receipt rate differs from the historical median by more than 25%; this arbitrary threshold is only a prompt to review.',
+  'chargeAudit.historyMissing': 'Historical comparison unavailable: {count} qualifying sessions; at least 3 required.',
+  'chargeAudit.historyResult':
+    'Median paid per measured charger kWh for {count} other sessions of the same AC/DC category over 180 days: {rate}; this receipt: {actual}.',
+  'chargeAudit.warning':
+    'Difference is not proof of an error: charging losses, sparse readings, taxes, idle fees, rates and timing can differ. The battery figure is an estimate based on current configured capacity. History is not separated by vehicle, station or currency, and may be incomparable. Verify the receipt and tariff; nothing is changed or submitted.',
+  'radar.title': 'Data reliability radar',
+  'radar.fresh': 'Cached vehicle timestamp: {age} minutes old (one-hour threshold).',
+  'radar.stale': 'Cached vehicle timestamp: {age} minutes old (stale: over one hour).',
+  'radar.missing': 'Cached vehicle timestamp missing, invalid or in the future.',
+  'radar.socValid': 'Battery value: within 0–100%; availability and accuracy are not verified.',
+  'radar.socInvalid': 'Battery value missing or outside 0–100%.',
+  'radar.rangeValid': 'Displayed range: positive and numeric; it is not guaranteed.',
+  'radar.rangeInvalid': 'Displayed range missing, zero or invalid.',
+  'radar.capacityValid': 'Configured battery capacity: within 1–200 kWh; not independently verified.',
+  'radar.capacityInvalid': 'Configured battery capacity missing or outside 1–200 kWh.',
+  'radar.warning':
+    'Value validity does not prove freshness or accuracy. Vehicle fields share the cached status timestamp; zero may be a provider fallback. Check the vehicle before relying on estimates.',
+  'radar.notChecked':
+    'Weather, history, location and actual vehicle condition are not checked here. No vehicle request is made.',
+  'radar.departureScope': 'Weather and departure inputs are assessed separately in the following departure result.',
+  'radar.twinScope':
+    'History vehicle and unit consistency cannot be verified; matching samples are assessed separately.',
+  'learning.title': 'Self-correcting forecasts — local',
+  'learning.warning':
+    'Metric only. Manually compare the same vehicle and similar trips. The correction is experimental, not calibrated or a guarantee; weather, speed and route vary. Do not rely on it for safety.',
+  'learning.newForecast': 'Record a forecast',
+  'learning.complete': 'Add a trip observation',
+  'learning.delete': 'Delete forecast history',
+  'learning.deleteWarning': 'Delete all local forecasts and observations, including pending trips?',
+  'learning.newPrompt':
+    'Use a distinct profile for each vehicle and comparable conditions. Before the trip, enter your baseline consumption forecast in kWh/100 km. After the trip, record its observed consumption.',
+  'learning.profile': 'Vehicle and conditions profile',
+  'learning.baseline': 'Baseline kWh/100 km',
+  'learning.energy': 'Usable energy after reserve (kWh)',
+  'learning.range':
+    'Illustrative range: {range} km using {energy} kWh of manually entered usable energy after reserve.',
+  'learning.invalid':
+    'Use a profile of 1–40 letters, numbers, spaces, underscores or hyphens, consumption from 5 to 100 kWh/100 km and usable energy over 0 and up to 200 kWh.',
+  'learning.corrected':
+    'Experimental forecast: {predicted} kWh/100 km. Based on {count} observations; mean absolute past error: {error} kWh/100 km.',
+  'learning.uncorrected':
+    'Forecast: {predicted} kWh/100 km. No correction yet: at least three comparable observations are required.',
+  'learning.save': 'Save forecast locally',
+  'learning.select': 'Choose the forecast for this trip',
+  'learning.observedPrompt':
+    'Enter the actual trip consumption in kWh/100 km from your vehicle. Use the same trip and conditions; do not enter a range or another unit.',
+  'learning.observed': 'Observed kWh/100 km',
+  'learning.comparison':
+    'Forecast: {predicted}; observed: {observed}; signed error (observed minus forecast): {error} kWh/100 km. Saved locally.',
+  'aid.title': 'Private V2L mutual aid',
+  'aid.warning':
+    'Manual sharing only: no network, nearby discovery, location, verification or guarantee of help. Not an emergency service. Never power life-support equipment.',
+  'aid.offer': 'Prepare an offer',
+  'aid.request': 'Prepare a request',
+  'aid.prompt':
+    'Optional details are shared only if you choose to share after preview. Avoid precise location, contact information and identifiers unless you accept sharing them.',
+  'aid.details': 'Optional details',
+  'aid.invalid': 'Use at most 200 characters on one line.',
+  'aid.offerText':
+    'I am offering to discuss voluntary V2L assistance. Availability and compatibility must be confirmed directly.',
+  'aid.requestText':
+    'I am looking for voluntary V2L assistance. Please discuss availability and compatibility directly.',
+  'aid.cardWarning':
+    'Not an emergency service. Check the vehicle and equipment instructions, electrical limits and battery reserve. Never use for life-support equipment.',
+  'lab.title': 'Virtual breakdown lab',
+  'lab.warning':
+    'Simulation only, not a diagnosis or emergency service. No vehicle command is sent. Follow local emergency guidance and your vehicle manual.',
+  'lab.lowBattery': 'Low battery',
+  'lab.charging': 'Charging problem',
+  'lab.smoke': 'Smoke or fire',
+  'lab.batteryQuestion': 'Simulation: battery is critically low and a safe stop is nearby. What do you do?',
+  'lab.batterySafe': 'Stop safely and contact assistance',
+  'lab.batteryUnsafe': 'Keep driving until the vehicle stops',
+  'lab.chargingQuestion': 'Simulation: charging fails repeatedly at a public station. What do you do?',
+  'lab.chargingSafe': 'Stop and contact the operator or assistance',
+  'lab.chargingUnsafe': 'Force or dismantle the connector',
+  'lab.smokeQuestion': 'Simulation: smoke comes from the vehicle. What do you do?',
+  'lab.smokeSafe': 'Get away and call emergency services',
+  'lab.smokeUnsafe': 'Stay nearby and investigate the battery',
+  'lab.correct': 'Safer choice.',
+  'lab.incorrect': 'Unsafe choice.',
+  'lab.batteryFeedback':
+    'Stop in a safe place when possible, follow the vehicle warnings, and contact roadside assistance.',
+  'lab.chargingFeedback':
+    'Do not force or dismantle equipment. Follow station and vehicle instructions and contact the operator or roadside assistance.',
+  'lab.smokeFeedback':
+    'Leave the vehicle, move people away, and call emergency services. Do not touch the vehicle or attempt to diagnose the battery.',
+  'innovation.twin': 'Personal range twin',
+  'innovation.twinPrompt':
+    'Continue only if the charging history is for this vehicle and distance unit: the existing log does not separate vehicles or unit changes. Enter expected temperature °C and battery reserve %. Uses cached battery and configured capacity.',
+  'innovation.temperature': 'Expected temperature °C',
+  'innovation.reserve': 'Battery reserve %',
+  'innovation.twinInvalid': 'Enter a temperature from −40 to 40 °C and a reserve from 0 to 100%.',
+  'innovation.stale': 'Vehicle data is missing or over one hour old. Refresh the vehicle status first.',
+  'innovation.twinUnavailable':
+    'Insufficient valid data: at least three driving periods from the last 180 days with temperature within 5 °C are required, plus a valid battery level and capacity.',
+  'innovation.twinResult':
+    'At {temperature} °C, using battery {soc}% and reserve {reserve}%: {min}–{max} {unit}, based on {count} recorded driving periods.',
+  'innovation.twinWarning':
+    'Uncertainty is not statistically calibrated: the interval uses the lowest and highest recorded consumption, not a confidence interval. Consumption is estimated between charges from state of charge and odometer, not a direct measurement; logged temperature is measured at charging, not throughout the trip. The log may mix vehicles or units. Weather, speed, route, heating, battery changes and charging stops are not modelled. Not a guarantee or navigation advice; keep a margin.',
+  'innovation.community': 'Community charger reports — local',
+  'innovation.communityWarning':
+    'Manual peer-to-peer exchange only: no server, verification or live availability. Reports may be wrong, old or unrelated to a specific connector. Names can be ambiguous and reveal travel. Review before sharing.',
+  'innovation.noReports': 'No local reports.',
+  'innovation.add': 'Add observation',
+  'innovation.import': 'Import reports',
+  'innovation.export': 'Export reports',
+  'innovation.clear': 'Delete local reports',
+  'innovation.site': 'Station name and city',
+  'innovation.sitePrompt':
+    'Enter the public station name and city (2–100 characters). Do not include personal information.',
+  'innovation.reportStatus': 'Observed condition',
+  'innovation.report.occupied': 'Occupied (observed)',
+  'innovation.report.broken': 'Broken (reported)',
+  'innovation.report.available': 'Available (observed)',
+  'innovation.reportLine': '{site}: {status}, {age} minutes ago.',
+  'innovation.invalidReport':
+    'Invalid report or import. Names must contain 2–100 characters; timestamps must be within the last 30 days and not in the future.',
+  'innovation.savedLocal': 'Saved on this device only. Nothing was published.',
+  'innovation.importPrompt':
+    'Paste a version 1 report bundle shared by another user. Importing does not authenticate the source. Review before saving.',
+  'innovation.previewImport': 'Review imported reports',
+  'innovation.importWarning': 'Unverified reports; timestamps and station names can be false.',
+  'innovation.confirmImport': 'Import locally',
+  'innovation.exportWarning':
+    'Sharing these reports reveals station names and observation times. Recipients can redistribute them.',
+  'innovation.confirmClear': 'Confirm deletion',
+  'innovation.clearWarning': 'Delete all local charger reports? Shared copies remain with their recipients.',
+  'innovation.home': 'Home automation JSON',
+  'innovation.homeWarning':
+    'Read-only cached status; no VIN, location or credentials. Battery and range can still be sensitive. Stale or invalid values are null. You choose whether to share. For Shortcuts, run this script with “home assistant json”. No data is sent to Home Assistant automatically.',
+  'tripTools.sandbox': 'Trip scenario sandbox',
+  'tripTools.sandboxPrompt':
+    'Hypothetical inputs only. Example values are not your vehicle status. Enter starting battery %, reserve % and total distance in km. Uses your configured battery capacity.',
+  'tripTools.soc': 'Starting battery %',
+  'tripTools.reserve': 'Reserve %',
+  'tripTools.distance': 'Distance km',
+  'tripTools.conditionsPrompt':
+    'Enter baseline consumption in kWh/100 km at 20°C and 90 km/h, hypothetical temperature °C and speed km/h. The default consumption is an example, not a measurement.',
+  'tripTools.baseline': 'Baseline kWh/100 km',
+  'tripTools.temperature': 'Temperature °C',
+  'tripTools.speed': 'Speed km/h',
+  'tripTools.invalidScenario':
+    'Use battery and reserve 0–100%, capacity 1–200 kWh, distance 0–3000 km (greater than zero), consumption 5–60 kWh/100 km, temperature −40–40°C and speed 30–140 km/h.',
+  'tripTools.scenarioResult':
+    'Hypothetical trip: {distance} km, {soc}% battery, {reserve}% reserve, {capacity} kWh capacity, {baseline} kWh/100 km baseline, {temperature}°C and {speed} km/h. Modelled consumption: {consumption} kWh/100 km; energy above reserve: {energy} kWh; modelled range: {range} km.',
+  'tripTools.scenarioDisclaimer':
+    'Illustration only, NOT a validated vehicle or trip prediction. Cold factor adds 1% per °C below 20°C; speed factor is 1 + 0.3 × ((speed/90)² − 1). These arbitrary assumptions ignore wind, terrain, traffic, heating, battery condition, stops and charging. Do not rely on this to plan a trip; check the vehicle and keep a safety margin. No vehicle command is sent.',
+  'tripTools.expenses': 'Split trip expenses',
+  'tripTools.expensesPrompt':
+    'Enter actual expenses in the same currency, separated by +, then the total number of people sharing, including the driver if applicable. Two decimal places maximum. Nothing is saved.',
+  'tripTools.amounts': 'Amounts, e.g. 23.50+12',
+  'tripTools.people': 'Number of people',
+  'tripTools.invalidExpenses':
+    'Enter 1–100 non-negative amounts separated by + (at most two decimals, total ≤ 10,000,000) and 1–99 people.',
+  'tripTools.expenseTotal': 'Total: {total}.',
+  'tripTools.expenseEqual': '{people} people pay {amount} each.',
+  'tripTools.expenseRemainder': '{extraPeople} people pay {higher}; the other {others} pay {lower} each.',
+  'tripTools.expensesDisclaimer':
+    'All amounts use the currency you entered. Equal split only; no payments or reimbursements are sent.',
+  'tripTools.breakdown': 'Breakdown kit',
+  'tripTools.checklist':
+    'If safe, stop away from traffic and turn on hazard lights. Move people to a safe place when possible. For smoke, fire or immediate danger, move away and contact local emergency services. Do not touch orange high-voltage cables or damaged components. Contact roadside assistance from a safe place. Follow your vehicle manual and emergency responders. This checklist is not a diagnosis.',
+  'tripTools.prepareCard': 'Prepare an assistance card',
+  'tripTools.assistanceCard': 'Roadside assistance card',
+  'tripTools.assistancePrompt':
+    'Optional: describe the issue in 200 characters or less. Do not include private information unless you intend to share it. Preview before opening the share sheet. No vehicle information or location is added automatically.',
+  'tripTools.symptoms': 'Description (optional)',
+  'tripTools.tooLong': 'The description must be 200 characters or less.',
+  'tripTools.assistanceDescription': 'Issue described: {description}',
+  'tripTools.assistanceNoDescription': 'No issue description provided.',
+  'tripTools.assistanceDisclaimer':
+    'This is not a diagnosis. Please contact roadside assistance or local emergency services as appropriate.',
+  'practical.v2lTitle': 'V2L outage simulator',
+  'practical.v2lPrompt':
+    'Enter each appliance’s continuous power in watts separated by +, and the battery reserve percentage. No command is sent.',
+  'practical.watts': 'Watts, e.g. 500+100',
+  'practical.reserve': 'Battery reserve %',
+  'practical.stale': 'Vehicle data is missing or more than one hour old. Refresh the vehicle status first.',
+  'practical.invalid':
+    'Enter positive appliance powers, a reserve from 0 to 100%, and a valid battery capacity and level.',
+  'practical.v2lResult': 'About {hours} h at {watts} W before reaching the {reserve}% reserve.',
+  'practical.v2lDisclaimer':
+    'Rough estimate with 90% efficiency and configured battery capacity, not a guarantee. Actual loads, battery condition, temperature, vehicle cutoff and V2L power limits can reduce runtime. Check appliance starting power and vehicle limits. Not for life-critical equipment. No command or continuous monitoring.',
+  'practical.familyTitle': 'Family departure card',
+  'practical.familyPrompt':
+    'Optional departure time in 24-hour HH:MM format. Preview before sharing. The card includes vehicle status time, battery and range, but no VIN, location, account or calendar details. This information may still be sensitive.',
+  'practical.familyDeparture': 'Planned departure time: {time} (date not specified).',
+  'practical.familyStatus': 'Vehicle reading at {time}: battery {soc}%, displayed range {range} {unit}.',
+  'practical.familyUnknown':
+    'Vehicle data is invalid, unavailable or more than one hour old; refresh before departure.',
+  'practical.familyDisclaimer': 'Range is an estimate, not a guarantee. Check the vehicle before departure.',
+  'practical.invalidTime': 'Enter a time in HH:MM format or leave it blank.',
+  'practical.preview': 'Preview before sharing',
+  'practical.share': 'Open share sheet',
+  'maintenance.predictedDistance': 'Estimated by recent driving: around {date}.',
+  'maintenance.predictedTime': 'Time interval deadline: around {date}.',
+  'maintenance.predictionUnavailable':
+    'Distance-based date unavailable: at least seven days of recent odometer readings are needed.',
+  'departureAdvice.title': 'Departure energy check',
+  'departureAdvice.prompt':
+    'Optional: enter the total planned distance in {unit}, including your return. The check reads your calendar and weather for the car or phone location. No vehicle command is sent.',
+  'departureAdvice.distance': 'Distance (optional)',
+  'departureAdvice.invalidDistance': 'Enter a positive distance or leave the field blank.',
+  'departureAdvice.failed': 'The check could not be completed. Try again later.',
+  'departureAdvice.calendar': 'Calendar departure: {time}. A calendar event may not be a trip.',
+  'departureAdvice.fixed': 'Assumed departure from settings: {time}.',
+  'departureAdvice.status': 'Vehicle data from {time}: battery {soc}%, displayed range {range} {unit}.',
+  'departureAdvice.stale':
+    'Vehicle data is missing or over one hour old. Refresh the vehicle status before relying on this check.',
+  'departureAdvice.invalidStatus':
+    'Some cached vehicle data is invalid. Refresh the vehicle status before relying on this check.',
+  'departureAdvice.rangeEnough':
+    'The current displayed range, reduced by 20%, covers {distance} {unit}. This is not a guarantee of trip range.',
+  'departureAdvice.rangeShort':
+    'The current displayed range, reduced by 20%, does not cover {distance} {unit}. Consider charging or a charging stop.',
+  'departureAdvice.rangeUnknown': 'Trip range cannot be assessed without a fresh, valid range and a planned distance.',
+  'departureAdvice.atTarget': 'The cached battery level is already at or above the AC charge limit.',
+  'departureAdvice.chargePossible':
+    'Using the configured {power} kW home charger, start by about {latest} to reach {target}% with a 30-minute departure margin. Starting now would finish around {time}.',
+  'departureAdvice.chargeLate':
+    'If you start charging now on the configured {power} kW home charger, reaching {target}% is estimated around {time}; the 30-minute departure margin may not be met.',
+  'departureAdvice.chargeUnknown': 'Charging time cannot be estimated from the available vehicle data and settings.',
+  'departureAdvice.weather': 'Forecast near the car or phone at departure: {temperature}.',
+  'departureAdvice.weatherUnknown': 'A recent forecast for the departure time is unavailable.',
+  'departureAdvice.warm': 'Consider preheating about {minutes} minutes before departure.',
+  'departureAdvice.cool': 'Consider cooling about {minutes} minutes before departure.',
+  'departureAdvice.disclaimer':
+    'Advice only: no vehicle command is sent. Charging assumes the configured home charger is available and connected now. Estimates exclude traffic, elevation and route weather; verify the car and keep a safety margin.',
   // Common buttons / labels (also used by the bundled scriptable-utils UI library)
   'common.ok': 'OK',
   'common.cancel': 'Cancel',
@@ -482,6 +755,17 @@ const en = {
   // Trip planner (lib/tripPlanner.ts)
   'app.tripPlanner': 'Plan a Trip',
   'trip.title': 'Trip plan',
+  'trip.compareTitle': 'Compare routes',
+  'trip.compareOption': 'Choose route {number}',
+  'trip.compareSummary':
+    'Route {number}: {distance}, total {duration} including estimated charging, {stops} stops — {status}.',
+  'trip.compareIncomplete': 'incomplete',
+  'trip.compareEstimated': 'estimated',
+  'trip.priceUnknown': 'price unavailable',
+  'trip.compareDisclaimer':
+    'Published stop pricing is shown as provided; total cost, tolls, charger detours, availability and live traffic are not calculated. The same departure-area weather is used for all routes. Estimates are not guarantees.',
+  'trip.mapsRouteDisclaimer':
+    'Apple Maps may choose a different route; verify the route and charging stops before leaving.',
   'trip.askDestination': 'Destination (city or address)',
   'trip.destinationExample': 'Québec',
   'trip.summary': '{destination}: {distance}, about {duration} of driving.',
@@ -492,6 +776,12 @@ const en = {
   'trip.arrival': 'Arrival at the destination with about {soc}%.',
   'trip.incomplete': 'Warning: not enough known Circuit électrique fast chargers on this route for a complete plan.',
   'trip.cold': 'Range reserve raised to 25% because of the cold.',
+  'trip.weatherUnknown':
+    'Recent departure-area weather is unavailable; the cold-weather reserve could not be assessed.',
+  'trip.statusStale': 'Vehicle data is missing or over one hour old; refresh it before relying on this plan.',
+  'trip.timeUnknown': 'unknown time',
+  'trip.timeUnknownNotice':
+    'Charging time cannot be estimated from the available charger data, so arrival time is unavailable.',
   'trip.estimate': "Estimate only: the car's navigation remains the reference.",
   'trip.noDestination': 'I could not find the destination "{query}".',
   'trip.noRoute': 'I could not compute the route (car position or network unavailable).',
@@ -664,6 +954,11 @@ const en = {
   'soh.csv.capacity': 'Estimated capacity (kWh)',
   'soh.csv.soh': 'Estimated state of health (%)',
   'resale.export': 'Export the resale file (HTML, print to PDF)',
+  'resale.withoutVin': 'Export without VIN',
+  'resale.withVin': 'Export with VIN',
+  'resale.vinOmitted': 'omitted',
+  'resale.privacyNote':
+    'Even without the VIN, the report contains vehicle, mileage and maintenance information. Review it before sharing.',
   'resale.fileName': 'resale-file.html',
   'resale.title': 'Vehicle file - resale',
   'resale.car': '{car} · VIN {vin} · Odometer {odometer} · Nominal battery {capacity} kWh · Report of {date}',
@@ -690,6 +985,8 @@ const en = {
   'sentinel.title': 'Sentinel',
   'sentinel.moved': 'The car drove {km} while this iPhone stayed near its parking position.',
   'sentinel.unlocked': 'The car is unlocked and this iPhone is {distance} away.',
+  'sentinel.doorOpen':
+    'The last recent vehicle status reports an open door while this iPhone is away. Verify the car; monitoring is not continuous.',
 
   // Eco-driving coach (lib/ecoCoach.ts)
   'eco.title': 'Eco-driving coach',

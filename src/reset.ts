@@ -7,6 +7,7 @@ const keychain_keys = ['egmp-bluelink-config', 'egmp-bluelink-cache', 'egmp-blue
 // Keep this list in sync when a feature stores a new key. The charging log and mileage files are kept on purpose
 // (history and tax records).
 const feature_key_prefixes = [
+  'egmp-winter-lab', // manual winter experiments (winterLabView.ts)
   'egmp-bluelink-claude-api-key', // copilot API key (lib/copilotKey.ts)
   'egmp-bluelink-siri-pending',
   'egmp-bluelink-parked',

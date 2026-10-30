@@ -34,8 +34,10 @@ function currentOdometer(bl: Bluelink): number {
  */
 export async function loadMaintenanceScreen(bl: Bluelink) {
   const odometer = currentOdometer(bl)
+  const status = bl.getCachedStatus()
+  const vehicleId = status.car?.id || status.car?.vin
   return present({
-    defaultState: { items: getMaintenanceStatus(getConfig(), odometer), odometer },
+    defaultState: { items: getMaintenanceStatus(getConfig(), odometer, vehicleId), odometer },
     render: () => [pageTitle(), intro(), itemRows(), winterTires(), Spacer({ rowHeight: 20 }), settingsRow()],
   })
 }
@@ -72,7 +74,7 @@ const itemRows = connect(({ state: { items, odometer } }) => {
             confirmButtonTitle: t('maintenance.markDone'),
             onConfirm: () => {
               markMaintenanceDone(item.key, odometer)
-              setState({ items: getMaintenanceStatus(getConfig(), odometer) })
+              setState({ items: getMaintenanceStatus(getConfig(), odometer, item.vehicleId) })
             },
           })
         },
@@ -86,11 +88,11 @@ const winterTires = connect(() => {
   return Div([P(t('maintenance.winterTiresRule'), { align: 'left', fontSize: 14 })], { height: 70 })
 })
 
-const settingsRow = connect(({ state: { odometer } }) =>
+const settingsRow = connect(({ state: { odometer, items } }) =>
   Div([P(t('maintenance.settings'), { color: statusColor('blue'), align: 'left' })], {
     onTap: async () => {
       await loadMaintenanceConfigScreen()
-      setState({ items: getMaintenanceStatus(getConfig(), odometer) })
+      setState({ items: getMaintenanceStatus(getConfig(), odometer, items[0]?.vehicleId) })
     },
   }),
 )

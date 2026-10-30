@@ -1,4 +1,4 @@
-import { getTable, Div, P, Img, Spacer } from 'lib/scriptable-utils'
+import { getTable, Div, P, Img, Spacer, quickOptions } from 'lib/scriptable-utils'
 import { getConfig, getChargingLogConfig } from 'config'
 import { t, getLocale } from 'lib/i18n'
 import { statusColor } from 'lib/theme'
@@ -83,7 +83,18 @@ const note = connect(() => Div([P(t('soh.note'), { align: 'left', fontSize: 12 }
 const resaleRow = connect((_props, bl: Bluelink) =>
   Div([P(t('resale.export'), { color: statusColor('blue'), align: 'left' })], {
     onTap: async () => {
-      await DocumentPicker.exportString(buildResaleReport(getConfig(), bl.getCachedStatus()), t('resale.fileName'))
+      const choice = await quickOptions(
+        [
+          { label: t('resale.withoutVin'), value: 'without' },
+          { label: t('resale.withVin'), value: 'with' },
+        ],
+        { title: t('resale.export'), message: t('resale.privacyNote') },
+      )
+      if (!choice) return
+      await DocumentPicker.exportString(
+        buildResaleReport(getConfig(), bl.getCachedStatus(), choice === 'with'),
+        t('resale.fileName'),
+      )
     },
   }),
 )

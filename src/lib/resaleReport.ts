@@ -3,7 +3,7 @@
  * history (open it, then share > print > save as PDF - Scriptable has no PDF API). Estimates are labelled as such.
  */
 
-import { Config, getChargingLogConfig } from 'config'
+import { Config, getChargingLogConfig } from '../config'
 import type { Status } from './bluelink-regions/base'
 import { t, getLocale } from './i18n'
 import { getBatteryHealth } from './batteryHealth'
@@ -21,7 +21,7 @@ function escape(text: string): string {
  * @param status - Car status (car, odometer)
  * @returns The HTML document
  */
-export function buildResaleReport(config: Config, status: Status): string {
+export function buildResaleReport(config: Config, status: Status, includeVin = true): string {
   const number = (value: number, decimals = 0) => value.toLocaleString(getLocale(), { maximumFractionDigits: decimals })
   const percent = (value: number) => `${number(value * 100, 1)} %`
   const date = (time: number) => new Date(time).toLocaleDateString(getLocale(), { dateStyle: 'medium' })
@@ -82,7 +82,7 @@ th{background:#f2f2f2}.note{font-size:12px;color:#444}</style></head><body>
 <p>${escape(
     t('resale.car', {
       car: [car?.modelYear, car?.modelName, car?.modelTrim].filter(Boolean).join(' '),
-      vin: car?.vin || '-',
+      vin: includeVin ? car?.vin || '-' : t('resale.vinOmitted'),
       odometer: `${number(odometer)} ${unit}`,
       capacity: getChargingLogConfig(config).batteryCapacityKwh,
       date: date(Date.now()),

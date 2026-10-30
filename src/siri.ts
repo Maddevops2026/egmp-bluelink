@@ -22,6 +22,8 @@ import { getMonthlyReports, describeMonthlyReport, getMonthKey, formatMonth } fr
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getWarmClimateRequest, getCoolClimateRequest, getClimateOffRequest } from 'lib/climate'
 import { runPreconditionCheck, setManualDeparture, MAX_MANUAL_DEPARTURE } from 'lib/precondition'
+import { createHomeSnapshot, isHomeSnapshotRequest } from 'lib/innovation'
+import { getVehicleDistanceUnit } from 'lib/format'
 
 const SIRI_LOG_FILE = 'egmp-bluelink-siri.log'
 
@@ -79,6 +81,9 @@ export async function processSiriRequest(config: Config, bl: Bluelink, shortcutP
   const normalizedRequest = normalizeForMatching(shortcutParameterAsString)
   const logger = new Logger(SIRI_LOG_FILE, 100)
   if (config.debugLogging) logger.log(`Siri request: ${shortcutParameterAsString}`)
+  if (isHomeSnapshotRequest(normalizedRequest.trim())) return getHomeSnapshot(bl)
+  if (/^(?:domotique json|home assistant json)(?:\s|$)/.test(normalizedRequest.trim()))
+    return t('siri.unsupported', { request: shortcutParameterAsString })
 
   const commands = commandMap
   for (const value of config.customClimates) {
@@ -174,6 +179,12 @@ async function getStatus(bl: Bluelink): Promise<string> {
 async function getStatusData(bl: Bluelink): Promise<string> {
   const status = await bl.getStatus(false, true)
   return JSON.stringify(status, null, 2)
+}
+
+async function getHomeSnapshot(bl: Bluelink): Promise<string> {
+  return JSON.stringify(
+    createHomeSnapshot(bl.getCachedStatus().status, getVehicleDistanceUnit(bl.getConfig()), Date.now()),
+  )
 }
 
 async function waitForCommandSent(
@@ -662,7 +673,7 @@ async function shareArrival(bl: Bluelink, _data?: any, request?: string): Promis
   const destination = await geocodeDestination(query)
   if (!destination) return t('trip.noDestination', { query })
   const plan = await planTrip(bl.getConfig(), await bl.getStatus(false, true), destination)
-  return plan ? describeArrival(bl.getConfig(), plan) : t('trip.noRoute')
+  return plan ? (plan.incomplete ? t('trip.incomplete') : describeArrival(bl.getConfig(), plan)) : t('trip.noRoute')
 }
 
 interface commandDetection {

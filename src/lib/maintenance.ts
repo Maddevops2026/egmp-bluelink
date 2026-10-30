@@ -7,10 +7,11 @@
  * putting summer tires back on.
  */
 
-import { Config, getMaintenanceConfig, getMaintenanceIntervals, MaintenanceItemKey, MAINTENANCE_ITEMS } from 'config'
+import { Config, getMaintenanceConfig, getMaintenanceIntervals, MaintenanceItemKey, MAINTENANCE_ITEMS } from '../config'
 import type { Status } from './bluelink-regions/base'
 import { t, TranslationKey, getLocale } from './i18n'
 import { getVehicleDistanceUnit } from './format'
+import { estimateMaintenanceDate, isFreshStatus, OdometerSample } from './practicalEstimates'
 
 export interface MaintenanceRecord {
   odometer: number
@@ -25,6 +26,8 @@ interface MaintenanceState {
   notified: string[]
   /** Highest odometer seen */
   odometer?: number
+  historyVehicle?: string
+  history?: OdometerSample[]
 }
 
 export interface MaintenanceStatus {
@@ -36,6 +39,7 @@ export interface MaintenanceStatus {
   remainingMonths?: number
   due: boolean
   last?: MaintenanceRecord
+  vehicleId?: string
 }
 
 // Winter tire reminders (Québec): [id, month (0-11), first day, last day of the reminder window]
@@ -55,7 +59,13 @@ function readState(): MaintenanceState {
   if (!Keychain.contains(key)) return { done: {}, notified: [] }
   try {
     const saved = JSON.parse(Keychain.get(key)) as Partial<MaintenanceState>
-    return { done: saved.done || {}, notified: saved.notified || [], odometer: saved.odometer }
+    return {
+      done: saved.done || {},
+      notified: saved.notified || [],
+      odometer: saved.odometer,
+      historyVehicle: saved.historyVehicle,
+      history: Array.isArray(saved.history) ? saved.history : [],
+    }
   } catch (_error) {
     return { done: {}, notified: [] }
   }
@@ -79,7 +89,7 @@ function getOdometer(status: Status): number {
  * @param odometer - Current odometer (defaults to the highest one seen)
  * @returns One entry per item, in display order
  */
-export function getMaintenanceStatus(config: Config, odometer?: number): MaintenanceStatus[] {
+export function getMaintenanceStatus(config: Config, odometer?: number, vehicleId?: string): MaintenanceStatus[] {
   const intervals = getMaintenanceIntervals(config)
   const state = readState()
   const currentOdometer = odometer || state.odometer || 0
@@ -97,6 +107,7 @@ export function getMaintenanceStatus(config: Config, odometer?: number): Mainten
         (remainingDistance !== undefined && remainingDistance <= 0) ||
         (remainingMonths !== undefined && remainingMonths <= 0),
       last,
+      vehicleId,
     }
   })
 }
@@ -131,7 +142,25 @@ export function describeMaintenanceItem(config: Config, item: MaintenanceStatus)
         })
       : t('maintenance.overdueTime', { item: item.label })
   }
-  return t('maintenance.dueIn', { item: item.label, distance: `${number(item.remainingDistance as number)} ${unit}` })
+  const description = t('maintenance.dueIn', {
+    item: item.label,
+    distance: `${number(item.remainingDistance as number)} ${unit}`,
+  })
+  const state = readState()
+  const expectedOdometer =
+    item.last.odometer + getMaintenanceIntervals(config)[item.key].distance - (item.remainingDistance as number)
+  const estimate =
+    item.vehicleId && state.historyVehicle === item.vehicleId
+      ? estimateMaintenanceDate(state.history || [], expectedOdometer, item.remainingDistance as number, Date.now())
+      : undefined
+  const timeDeadline =
+    item.remainingMonths !== undefined
+      ? item.last.date + getMaintenanceIntervals(config)[item.key].months! * MONTH
+      : undefined
+  const next = estimate && timeDeadline ? Math.min(estimate, timeDeadline) : estimate || timeDeadline
+  if (!next || !Number.isFinite(next) || next > 8640000000000000)
+    return `${description}\n${t('maintenance.predictionUnavailable')}`
+  return `${description}\n${t(estimate && next === estimate ? 'maintenance.predictedDistance' : 'maintenance.predictedTime', { date: new Date(next).toLocaleDateString(getLocale()) })}${!estimate ? ` ${t('maintenance.predictionUnavailable')}` : ''}`
 }
 
 async function notify(identifier: string, title: string, body: string) {
@@ -156,8 +185,25 @@ export async function updateMaintenance(config: Config, status: Status) {
     const state = readState()
     const odometer = getOdometer(status)
     if (odometer > (state.odometer || 0)) state.odometer = odometer
+    const now = Date.now()
+    const vehicle = status.car?.id || status.car?.vin
+    const readingTime = status.status.lastRemoteStatusCheck
+    if (vehicle && isFreshStatus(readingTime, now) && Number.isFinite(odometer) && odometer > 0) {
+      if (state.historyVehicle !== vehicle) {
+        state.historyVehicle = vehicle
+        state.history = []
+      }
+      const history = (state.history || []).filter((sample) => sample.time >= now - 90 * 86400000 && sample.time <= now)
+      const last = history[history.length - 1]
+      if (!last || (readingTime > last.time && odometer >= last.odometer)) {
+        if (last && Math.floor(readingTime / 86400000) === Math.floor(last.time / 86400000)) history.pop()
+        history.push({ time: readingTime, odometer })
+      }
+      state.history = history.slice(-100)
+    }
+    writeState(state)
 
-    for (const item of getMaintenanceStatus(config, state.odometer)) {
+    for (const item of getMaintenanceStatus(config, state.odometer, vehicle)) {
       if (!item.due || !item.last) continue
       const id = `${item.key}-${item.last.odometer}`
       if (state.notified.includes(id)) continue
@@ -196,7 +242,11 @@ export async function updateMaintenance(config: Config, status: Status) {
  * @returns The summary
  */
 export function getMaintenanceSummary(config: Config, status: Status): string {
-  const items = getMaintenanceStatus(config, Math.max(getOdometer(status), readState().odometer || 0))
+  const items = getMaintenanceStatus(
+    config,
+    Math.max(getOdometer(status), readState().odometer || 0),
+    status.car?.id || status.car?.vin,
+  )
   const lines = items.map((item) => describeMaintenanceItem(config, item))
   const month = new Date().getMonth()
   // December 1 to March 15: winter tires are mandatory in Québec

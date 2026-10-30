@@ -145,6 +145,7 @@ export interface Config {
   batteryGuardConfig: BatteryGuardConfig
   /** AI copilot (see lib/copilot.ts) - the Claude API key is stored separately in the Keychain */
   copilotEnabled: boolean
+  mileageConfig: MileageConfig
 }
 
 /** Winter features. Temperatures are always stored in Celsius and displayed in the user unit. */
@@ -165,6 +166,12 @@ export interface WinterConfig {
   snowAlertHour: number
   /** Overnight snowfall (centimetres) that triggers the alert - also makes departure preconditioning start earlier */
   snowAlertThresholdCm: number
+}
+
+/** Business mileage log (see lib/mileage.ts) */
+export interface MileageConfig {
+  /** Calendar titles whose events make a trip "business" */
+  businessCalendars: string[]
 }
 
 /** V2L and camping battery guard (see lib/batteryGuard.ts) */
@@ -411,6 +418,9 @@ const DEFAULT_CONFIG = {
     snowAlertThresholdCm: 2,
   },
   copilotEnabled: false,
+  mileageConfig: {
+    businessCalendars: [],
+  },
   batteryGuardConfig: {
     v2lAutoDetect: true,
     v2lMinSoc: 30,
@@ -581,6 +591,15 @@ export function getHqPeakConfig(config: Config): HqPeakConfig {
  */
 export function getSmartChargeConfig(config: Config): SmartChargeConfig {
   return { ...DEFAULT_CONFIG.smartChargeConfig, ...(config.smartChargeConfig || {}) }
+}
+
+/**
+ * Business mileage settings merged with their defaults (older configs may miss some or all of them).
+ * @param config - The loaded config
+ * @returns Complete business mileage settings
+ */
+export function getMileageConfig(config: Config): MileageConfig {
+  return { ...DEFAULT_CONFIG.mileageConfig, ...(config.mileageConfig || {}) }
 }
 
 /**

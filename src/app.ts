@@ -50,6 +50,7 @@ import { loadParkingMenu } from 'parkingView'
 import { loadProfitScreen } from 'profitView'
 import { loadBatteryHealthScreen } from 'batteryHealthView'
 import { askCopilot } from 'lib/copilot'
+import { loadMileageScreen } from 'mileageView'
 
 interface updatingActions {
   status?: {
@@ -720,6 +721,15 @@ const pageIcons = connect(
             const question = await textInput(t('copilot.ask'), { placeholder: t('copilot.example') })
             if (!question || !question.trim()) return
             OK(t('copilot.title'), { message: await askCopilot(getConfig(), bl.getCachedStatus(), question.trim()) })
+          },
+        },
+      ),
+      // business mileage log (taxes)
+      Div(
+        [Img(getTintedIcon('mileage'), { align: 'center' }), P(t('mileage.title'), { align: 'left', width: '70%' })],
+        {
+          onTap() {
+            loadMileageScreen()
           },
         },
       ),

@@ -15,6 +15,7 @@ import { noteCommandSent } from 'lib/commandLog'
 import { getEcoTips } from 'lib/ecoCoach'
 import { startGuard, stopGuard, describeGuard, getActiveGuard } from 'lib/batteryGuard'
 import { askCopilot, hasCopilotKey } from 'lib/copilot'
+import { startTrip, endTrip } from 'lib/mileage'
 import { describeParking, startParkingMeter } from 'lib/parking'
 import { getMonthlyReports, describeMonthlyReport, getMonthKey, formatMonth } from 'lib/chargingLog'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
@@ -113,7 +114,12 @@ export async function processSiriRequest(config: Config, bl: Bluelink, shortcutP
     }
 
     if (found) {
-      const response = await commandDetection.function(bl, commandDetection.data, normalizedRequest)
+      const response = await commandDetection.function(
+        bl,
+        commandDetection.data,
+        normalizedRequest,
+        shortcutParameterAsString,
+      )
       if (config.debugLogging) logger.log(`Siri response: ${response}`)
       return response
     }
@@ -606,9 +612,46 @@ async function stopBatteryGuard(): Promise<string> {
   return stopGuard()
 }
 
+/**
+ * "Début de trajet d'affaires, réunion client" / "start business trip": starts a mileage log trip.
+ * @param bl - Bluelink instance
+ * @param _data - Unused
+ * @param request - Normalized request (category)
+ * @param original - Sentence as dictated (purpose, with its capitals and accents for the tax log)
+ * @returns The Siri response
+ */
+async function startMileageTrip(bl: Bluelink, _data?: any, request?: string, original?: string): Promise<string> {
+  const text = request || ''
+  const category = /affaire|business|travail|work/.test(text)
+    ? 'business'
+    : /personnel|perso|personal/.test(text)
+      ? 'personal'
+      : undefined
+  // purpose: what follows the category word or "pour" / "for" (ex: "début de trajet d'affaires, réunion client")
+  const purpose = ((original || text).match(/(?:affaires?|business|pour|for)[,\s]+(.+)$/i) || [])[1]
+    ?.replace(/[?.!]+$/, '')
+    .trim()
+  return await startTrip(bl.getConfig(), await bl.getStatus(false, true), category, purpose)
+}
+
+/**
+ * "Fin de trajet à Laval" / "end trip": ends the mileage log trip.
+ * @param bl - Bluelink instance
+ * @param _data - Unused
+ * @param request - Normalized request
+ * @param original - Sentence as dictated (destination after the last "à" / "to", capitals and accents kept)
+ * @returns The Siri response
+ */
+async function endMileageTrip(bl: Bluelink, _data?: any, request?: string, original?: string): Promise<string> {
+  const destination = ((original || request || '').match(/.*(?:^|\s)(?:à|a|to|at)\s+(.+)$/i) || [])[1]
+    ?.replace(/[?.!]+$/, '')
+    .trim()
+  return endTrip(bl.getConfig(), await bl.getStatus(false, true), destination)
+}
+
 interface commandDetection {
   words: string[]
-  function: (bl: Bluelink, data?: any, request?: string) => Promise<string>
+  function: (bl: Bluelink, data?: any, request?: string, original?: string) => Promise<string>
   data?: any
 }
 
@@ -647,6 +690,11 @@ const commandMap: commandDetection[] = [
   // maintenance ("entretien", "maintenance")
   { words: ['entretien'], function: maintenanceCheck },
   { words: ['maintenance'], function: maintenanceCheck },
+  // business mileage log (before trip planning: "début de trajet" also contains "trajet")
+  { words: ['debut', 'trajet'], function: startMileageTrip },
+  { words: ['fin', 'trajet'], function: endMileageTrip },
+  { words: ['start', 'trip'], function: startMileageTrip },
+  { words: ['end', 'trip'], function: endMileageTrip },
   // trip planning ("trajet vers Québec", "trip to Quebec City")
   { words: ['trajet'], function: tripPlan },
   { words: ['itineraire'], function: tripPlan },

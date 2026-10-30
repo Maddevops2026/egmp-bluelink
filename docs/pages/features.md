@@ -212,3 +212,11 @@ Optional (Settings > AI Copilot, with your own Claude API key, paid per use and 
 
 En option (Réglages > Copilote IA, avec votre propre clé d'API Claude, payée à l'usage et gardée seulement dans le trousseau de l'iPhone) : posez des questions en langage naturel depuis la ligne « Copilote IA » de l'app, ou par Siri - toute question qui ne correspond à aucune commande va au copilote (« Est-ce que je peux aller à Québec demain avec -20 °C? »). L'app appelle l'API Claude (Anthropic, modèle Claude Opus 5.5) avec les données de l'auto utiles à la réponse : modèle, batterie, autonomie, recharge, température extérieure et prévision de la nuit, et votre historique de consommation selon la température. Elle n'envoie jamais vos identifiants Bluelink, votre NIP, votre NIV ni votre position GPS. Les réponses sont courtes, dans la langue de l'iPhone, et les estimations sont présentées comme telles.
 {: .fs-5 .fw-300 }
+
+## Business Mileage Log / Registre de kilométrage d'affaires
+
+Mark trips with Siri ("start business trip, client meeting", then "end trip at Laval") or from the "Business Mileage" row: the odometer is read at each end. A trip is classified as business when an event of your chosen business calendars is ongoing or starts within 2 hours (its title and location become the purpose and destination), or when the sentence says so; tap a trip to change it. The screen shows the yearly business / personal totals and exports the business trips as CSV (date, destination, purpose, distance, odometer start / end) for taxes.
+{: .fs-5 .fw-300 }
+
+Marquez vos trajets avec Siri (« début de trajet d'affaires, réunion client », puis « fin de trajet à Laval ») ou depuis la ligne « Kilométrage d'affaires » : l'odomètre est lu au début et à la fin. Un trajet est classé « affaires » quand un événement de vos calendriers d'affaires est en cours ou commence dans les 2 heures (son titre et son lieu deviennent le motif et la destination), ou quand la phrase le dit ; touchez un trajet pour le modifier. L'écran affiche les totaux annuels affaires / personnel et exporte les trajets d'affaires en CSV (date, destination, motif, distance, odomètre de début et de fin) pour les impôts.
+{: .fs-5 .fw-300 }

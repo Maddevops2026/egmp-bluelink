@@ -62,8 +62,8 @@ import { onStatusUpdate } from './lib/statusHooks'
           switch (opt) {
             case 'Share Debug Logs': {
               const blRedactedLogs = getBluelinkLogger().readAndRedact()
-              const widgetLogs = getWidgetLogger().read()
-              const appLogs = getAppLogger().read()
+              const widgetLogs = getWidgetLogger().readAndRedact()
+              const appLogs = getAppLogger().readAndRedact()
               await ShareSheet.present([
                 'Bluelink API logs:',
                 blRedactedLogs,

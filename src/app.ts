@@ -223,8 +223,8 @@ const settings = (bl: Bluelink) => {
             switch (opt) {
               case 'Share Debug Logs': {
                 const blRedactedLogs = bl.getLogger().readAndRedact()
-                const widgetLogs = getWidgetLogger().read()
-                const appLogs = getAppLogger().read()
+                const widgetLogs = getWidgetLogger().readAndRedact()
+                const appLogs = getAppLogger().readAndRedact()
                 ShareSheet.present([
                   'Bluelink API logs:',
                   blRedactedLogs,

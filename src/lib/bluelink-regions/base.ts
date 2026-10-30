@@ -1,6 +1,6 @@
 import { Config } from '../../config'
 import { defaultImage } from '../../resources/defaultImage'
-import { Logger } from '../logger'
+import { Logger, redactHeaders, redactSensitiveText } from '../logger'
 import { Buffer } from 'buffer'
 const KEYCHAIN_CACHE_KEY = 'egmp-bluelink-cache'
 export const DEFAULT_STATUS_CHECK_INTERVAL = 3600 * 1000
@@ -637,9 +637,10 @@ export class Bluelink {
     this.debugLastRequest = {
       url: props.url,
       method: req.method,
-      headers: req.headers,
+      // Version caviardée: debugLastRequest est reprise dans les journaux et dans les messages d'erreur partagés
+      headers: redactHeaders(req.headers),
       ...(props.data && {
-        data: req.body,
+        data: redactSensitiveText(`${req.body}`),
       }),
     }
     try {

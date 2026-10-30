@@ -11,6 +11,70 @@ const loggingDateStringOptions = {
   fractionalSecondDigits: 3,
 } as Intl.DateTimeFormatOptions
 
+// Attributs dont la valeur ne doit jamais apparaître dans un journal, une exception ou un partage
+const SENSITIVE_ATTRIBUTES = [
+  'Accesstoken',
+  'access_token',
+  'id_token',
+  'Authorization',
+  'Authentication',
+  'Cookie',
+  'Set-Cookie',
+  'refreshToken',
+  'refresh_token',
+  'sid',
+  'password',
+  'username',
+  'email',
+  'userId',
+  'loginId',
+  'pin',
+  'blueLinkServicePin',
+  'vin',
+]
+
+// Noms d'en-têtes HTTP dont la valeur est entièrement masquée (comparaison structurelle, insensible à la casse)
+const SENSITIVE_HEADER_PATTERN = /authori[sz]ation|cookie|token|pin|secret|password|signature/i
+
+/**
+ * Masque les valeurs sensibles (jetons, cookies, NIP, identifiants, NIV) dans un texte libre ou du JSON sérialisé.
+ * Appliqué avant toute écriture dans un fichier de journal, et aussi à la lecture pour les anciens journaux.
+ * @param contents - Texte à caviarder
+ * @returns Le texte sans les valeurs sensibles
+ */
+export function redactSensitiveText(contents: string): string {
+  for (const attr of SENSITIVE_ATTRIBUTES) {
+    // Matches:
+    //   key":"value"
+    //   key=value&
+    //   \"key\":\"value\" (JSON-in-string)
+    //   key=...&
+    const regex = new RegExp(`${attr}"\\s*:\\s*".*?"|${attr}=.*?&|\\\\?"${attr}\\\\?"\\s*:\\s*\\\\?".*?\\\\?"`, 'gi')
+    contents = contents.replaceAll(regex, (match) => {
+      if (match.includes('":') || match.includes('\\"')) {
+        // Handles both normal and escaped JSON
+        return match.startsWith('\\') ? `\\"${attr}\\":\\"REDACTED\\"` : `${attr}":"REDACTED"`
+      } else {
+        return `${attr}=REDACTED&`
+      }
+    })
+  }
+  return contents
+}
+
+/**
+ * Copie des en-têtes HTTP où les valeurs sensibles (Authorization, Cookie, jetons, NIP...) sont remplacées.
+ * @param headers - En-têtes de la requête
+ * @returns Nouvel objet d'en-têtes sûr à journaliser
+ */
+export function redactHeaders(headers: Record<string, string>): Record<string, string> {
+  const safe: Record<string, string> = {}
+  for (const [name, value] of Object.entries(headers)) {
+    safe[name] = SENSITIVE_HEADER_PATTERN.test(name) ? 'REDACTED' : value
+  }
+  return safe
+}
+
 export class Logger {
   private filepath: string
   private previousFilepath: string | undefined
@@ -51,50 +115,16 @@ export class Logger {
   public log(input: string) {
     this.rotateFileIfNeeded()
     let currentData = this.readFile()
-    currentData = currentData + '\n' + this.formatLogEntry(input)
+    // Caviardage avant écriture: le fichier ne contient jamais de secret, même s'il est lu sans readAndRedact
+    currentData = currentData + '\n' + this.formatLogEntry(redactSensitiveText(`${input}`))
     this.writeFile(currentData)
   }
 
   private redact(filepath: string): string {
     let contents = ''
     if (this.fm.fileExists(filepath)) {
-      contents = this.fm.readString(filepath)
-
-      const attributes = [
-        'Accesstoken',
-        'Authorization',
-        'Authentication',
-        'refreshToken',
-        'refresh_token',
-        'sid',
-        'password',
-        'username',
-        'email',
-        'userId',
-        'loginId',
-        'pin',
-        'blueLinkServicePin',
-      ]
-
-      for (const attr of attributes) {
-        // Matches:
-        //   key":"value"
-        //   key=value&
-        //   \"key\":\"value\" (JSON-in-string)
-        //   key=...&
-        const regex = new RegExp(
-          `${attr}"\\s*:\\s*".*?"|${attr}=.*?&|\\\\?"${attr}\\\\?"\\s*:\\s*\\\\?".*?\\\\?"`,
-          'gi',
-        )
-        contents = contents.replaceAll(regex, (match) => {
-          if (match.includes('":') || match.includes('\\"')) {
-            // Handles both normal and escaped JSON
-            return match.startsWith('\\') ? `\\"${attr}\\":\\"REDACTED\\"` : `${attr}":"REDACTED"`
-          } else {
-            return `${attr}=REDACTED&`
-          }
-        })
-      }
+      // Les anciens journaux (écrits avant le caviardage à l'écriture) sont aussi nettoyés ici
+      contents = redactSensitiveText(this.fm.readString(filepath))
     }
 
     return contents

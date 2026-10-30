@@ -6,7 +6,8 @@
   "scripts": {
     "build": "source ./build.sh; build",
     "prebuild": "npm run lint",
-    "lint": "npm run prettier && eslint \"*.ts\" \"src/**/*.ts\" --fix",
+    "lint": "prettier --log-level warn --check \"*.ts\" \"src/**/*.ts\" && eslint \"*.ts\" \"src/**/*.ts\"",
+    "format": "npm run prettier && eslint \"*.ts\" \"src/**/*.ts\" --fix",
     "watch": "source ./build.sh; build_and_watch",
     "prettier": "prettier --log-level warn --write \"*.ts\" \"src/**/*.ts\""
   },

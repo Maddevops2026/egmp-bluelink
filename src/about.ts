@@ -143,16 +143,13 @@ const latestVersion = connect(({ state: { currentVersion, release } }) => {
       font: (n) => Font.boldRoundedSystemFont(n),
       fontSize: 20,
       align: 'right',
-      color:
-        Version.versionToNumber(currentVersion) >= Version.versionToNumber(release.version)
-          ? statusColor('green')
-          : statusColor('blue'),
+      color: Version.compareVersions(currentVersion, release.version) >= 0 ? statusColor('green') : statusColor('blue'),
     }),
   ])
 })
 
 const upgrade = connect(({ state: { currentVersion, release } }) => {
-  if (!release || Version.versionToNumber(currentVersion) >= Version.versionToNumber(release.version)) return Spacer()
+  if (!release || Version.compareVersions(currentVersion, release.version) >= 0) return Spacer()
 
   return Div(
     [
@@ -187,7 +184,7 @@ const upgrade = connect(({ state: { currentVersion, release } }) => {
 })
 
 const upgradeNotes = connect(({ state: { currentVersion, release } }) => {
-  if (!release || Version.versionToNumber(currentVersion) >= Version.versionToNumber(release.version)) return Spacer()
+  if (!release || Version.compareVersions(currentVersion, release.version) >= 0) return Spacer()
 
   return Div(
     [

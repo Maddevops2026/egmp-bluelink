@@ -25,18 +25,40 @@ export class Version {
     this.githubLatestRelease = undefined
   }
 
-  public static versionToNumber(version: string): number {
-    return Number(version.replace('v', '').replace(/\./g, ''))
+  /**
+   * Découpe une version "v1.7.0" en [majeur, mineur, correctif]; les parties absentes ou invalides valent 0
+   * @param version - Version au format semver, avec ou sans "v"
+   */
+  private static parseVersion(version: string): [number, number, number] {
+    const [major, minor, patch] = version
+      .replace(/^v/i, '')
+      .split('.')
+      .map((part) => parseInt(part, 10) || 0)
+    return [major ?? 0, minor ?? 0, patch ?? 0]
+  }
+
+  /**
+   * Compare deux versions composante par composante (v1.10.0 est plus récente que v1.9.10)
+   * @returns Négatif si a < b, 0 si égales, positif si a > b
+   */
+  public static compareVersions(a: string, b: string): number {
+    const pa = Version.parseVersion(a)
+    const pb = Version.parseVersion(b)
+    for (let i = 0; i < 3; i++) {
+      const diff = pa[i]! - pb[i]!
+      if (diff !== 0) return diff
+    }
+    return 0
   }
 
   public async promptForUpdate(): Promise<boolean> {
     const latestRelease = await this.getLatestGithubRelease()
-    // releases are in the format v1.7.0 converted to number this ends up as 170.
-    // Hence we take off the patch version and check if the minor version is greater than the current one
-    const latest = Math.floor(Version.versionToNumber(latestRelease.version) / 10)
-    const current = Math.floor(Version.versionToNumber(this.currentVersion) / 10)
+    // Politique: l'invite automatique ne signale que les nouvelles versions majeures ou mineures.
+    // Les correctifs (x.y.Z) restent disponibles dans l'écran À propos, sans interrompre l'utilisateur.
+    const [latestMajor, latestMinor] = Version.parseVersion(latestRelease.version)
+    const [currentMajor, currentMinor] = Version.parseVersion(this.currentVersion)
 
-    return latest > current
+    return latestMajor > currentMajor || (latestMajor === currentMajor && latestMinor > currentMinor)
   }
 
   public async getReleaseVersion(): Promise<string> {

@@ -29,5 +29,5 @@ build() {
 }
 
 build_and_watch() {
-  build "$1" --watch
+  build "$1" "$2" --watch
 }

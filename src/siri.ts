@@ -12,6 +12,7 @@ import { getChargeAdvice, runSmartChargeCheck } from 'lib/smartCharge'
 import { geocodeDestination, planTrip, describeTripPlan } from 'lib/tripPlanner'
 import { getMaintenanceSummary } from 'lib/maintenance'
 import { noteCommandSent } from 'lib/commandLog'
+import { getEcoTips } from 'lib/ecoCoach'
 import { describeParking, startParkingMeter } from 'lib/parking'
 import { getMonthlyReports, describeMonthlyReport, getMonthKey, formatMonth } from 'lib/chargingLog'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
@@ -560,6 +561,15 @@ async function parkingMeter(bl: Bluelink, _data?: any, request?: string): Promis
   return await startParkingMeter(bl.getConfig(), minutes)
 }
 
+/**
+ * Eco-driving tips ("conseils de conduite", "écoconduite", "driving tips").
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function ecoTips(bl: Bluelink): Promise<string> {
+  return getEcoTips(bl.getConfig(), bl.getCachedStatus()).join(' ')
+}
+
 interface commandDetection {
   words: string[]
   function: (bl: Bluelink, data?: any, request?: string) => Promise<string>
@@ -614,6 +624,10 @@ const commandMap: commandDetection[] = [
   { words: ['force', 'charg'], function: forceCharge },
   { words: ['pointe'], function: peakCheck },
   { words: ['peak'], function: peakCheck },
+  // eco-driving coach ("conseils de conduite", "écoconduite", "driving tips")
+  { words: ['conseil', 'conduite'], function: ecoTips },
+  { words: ['ecoconduite'], function: ecoTips },
+  { words: ['driving', 'tip'], function: ecoTips },
   // monthly report ("bilan du mois", "monthly report")
   { words: ['bilan'], function: monthlyReport },
   { words: ['monthly'], function: monthlyReport },

@@ -669,6 +669,21 @@ const en = {
   'sentinel.moved': 'The car drove {km} while this iPhone stayed near its parking position.',
   'sentinel.unlocked': 'The car is unlocked and this iPhone is {distance} away.',
 
+  // Eco-driving coach (lib/ecoCoach.ts)
+  'eco.title': 'Eco-driving coach',
+  'eco.noData': 'Not enough data yet: the coach needs the charging log with the odometer of at least two charges.',
+  'eco.latest': 'Latest trip: {consumption} over {distance} km.',
+  'eco.compare': 'Latest trip: {consumption}, your usual at a similar temperature: {usual} ({diff}%).',
+  'eco.tip.preconditionPlugged':
+    'Cold: precondition the car while plugged in, so the heat comes from the grid, not the battery.',
+  'eco.tip.seatHeating':
+    'Use the heated seats and steering wheel and a lower cabin temperature: they use far less energy than heating the air.',
+  'eco.tip.speed': 'High consumption: on the highway, 100 km/h instead of 115 km/h saves about 15 % of energy.',
+  'eco.tip.smooth':
+    'Accelerate gently and anticipate stops to recover more energy with regenerative braking (i-PEDAL or level 3).',
+  'eco.tip.tires': 'A tire pressure warning is on: under-inflated tires increase consumption, check the pressure.',
+  'eco.tip.regen': 'Good consumption! Keep anticipating stops to make the most of regenerative braking.',
+
   // Language names - always shown in their own language
   'language.en': 'English',
   'language.fr': 'Français',

@@ -690,6 +690,25 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'sentinel.moved': "L'auto a roulé {km} alors que cet iPhone est resté près de sa position de stationnement.",
   'sentinel.unlocked': "L'auto est déverrouillée et cet iPhone est à {distance}.",
 
+  // Eco-driving coach
+  'eco.title': "Coach d'écoconduite",
+  'eco.noData':
+    "Pas encore assez de données : le coach a besoin du journal de recharge avec l'odomètre d'au moins deux recharges.",
+  'eco.latest': 'Dernier trajet : {consumption} sur {distance} km.',
+  'eco.compare': 'Dernier trajet : {consumption}, votre moyenne à température semblable : {usual} ({diff} %).',
+  'eco.tip.preconditionPlugged':
+    "Froid : préconditionnez l'auto pendant qu'elle est branchée, la chaleur vient alors du réseau et non de la batterie.",
+  'eco.tip.seatHeating':
+    "Utilisez le siège et le volant chauffants avec une température d'habitacle plus basse : ils consomment beaucoup moins que chauffer l'air.",
+  'eco.tip.speed':
+    "Consommation élevée : sur l'autoroute, rouler à 100 km/h plutôt qu'à 115 km/h économise environ 15 % d'énergie.",
+  'eco.tip.smooth':
+    "Accélérez en douceur et anticipez les arrêts pour récupérer plus d'énergie au freinage régénératif (i-PEDAL ou niveau 3).",
+  'eco.tip.tires':
+    'Un avertissement de pression des pneus est allumé : des pneus sous-gonflés augmentent la consommation, vérifiez la pression.',
+  'eco.tip.regen':
+    'Bonne consommation! Continuez à anticiper les arrêts pour profiter au maximum du freinage régénératif.',
+
   // Login / MFA
   'login.successTitle': 'Connexion réussie',
   'login.successMessage': 'Cet écran devrait se fermer tout seul. Sinon, fermez la fenêtre.',

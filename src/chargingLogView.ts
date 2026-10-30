@@ -3,6 +3,7 @@ import { getConfig, setConfig, getChargingLogConfig, ChargingLogConfig, Config }
 import { t, getLocale } from 'lib/i18n'
 import { statusColor } from 'lib/theme'
 import { getMonthCredits } from 'lib/carbonCredits'
+import { getEcoTips } from 'lib/ecoCoach'
 import { celsiusToUnit } from 'lib/weather'
 import {
   ChargingSession,
@@ -133,6 +134,7 @@ export async function loadChargingLogScreen() {
     render: () => [
       pageTitle(),
       summary(),
+      ecoSection(),
       monthlySection(),
       temperatureSection(),
       chargerSection(),
@@ -178,6 +180,14 @@ function describeMonthWithCredits(config: Config, sessions: ChargingSession[], r
   const base = `${formatMonth(report.month)} · ${describeMonthlyReport(config, report)}`
   return credits > 0 ? `${base} · ${t('report.credits', { credits: formatMoney(config, credits) })}` : base
 }
+
+const ecoSection = connect(({ state: { sessions } }) => {
+  if (sessions.length < 2) return Spacer()
+  return [
+    Div([P(t('eco.title'), { font: (n) => Font.boldSystemFont(n), fontSize: 20, align: 'left' })]),
+    ...getEcoTips(getConfig()).map((line) => Div([P(line, { align: 'left', fontSize: 14 })], { height: 55 })),
+  ]
+})
 
 const monthlySection = connect(({ state: { sessions } }) => {
   const config = getConfig()

@@ -180,3 +180,11 @@ Optional (Settings > Anomaly Detector): each new car status is compared with the
 
 En option (Réglages > Détecteur d'anomalies) : chaque nouvel état de l'auto est comparé au précédent et à vos habitudes. Vous recevez une notification par événement quand la batterie perd au moins 3 % (réglable) à l'arrêt (odomètre inchangé, pas de recharge, sur au moins 6 heures), quand une portière, le coffre, le capot ou une fenêtre est ouvert pendant les heures calmes (22 h à 6 h par défaut) sauf si c'est une habitude à cette heure, ou quand la recharge s'arrête plus de 10 % sous sa cible et avant l'heure prévue sans arrêt demandé par l'app ou Siri. Chaque type d'alerte peut être désactivé.
 {: .fs-5 .fw-300 }
+
+## Eco-Driving Coach / Coach d'écoconduite
+
+The Bluelink trip history is not mapped in this app, so the coach (charging log screen, Siri "driving tips") uses your own data: the consumption between two charges, compared with your usual consumption at a similar outdoor temperature, then concrete tips for the conditions (preconditioning while plugged in and heated seats in the cold, highway speed and smooth driving when consumption is high, tire pressure warning).
+{: .fs-5 .fw-300 }
+
+L'historique des trajets de Bluelink n'est pas lu par l'app : le coach (écran du journal de recharge, Siri « conseils de conduite ») utilise donc vos propres données. Il compare la consommation entre deux recharges à votre consommation habituelle à température semblable, puis donne des conseils concrets selon les conditions (préconditionner branché et sièges chauffants par temps froid, vitesse sur l'autoroute et conduite en douceur si la consommation est élevée, avertissement de pression des pneus).
+{: .fs-5 .fw-300 }

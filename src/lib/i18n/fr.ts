@@ -649,6 +649,23 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'soh.fileName': 'sante-batterie.csv',
   'soh.csv.capacity': 'Capacité estimée (kWh)',
   'soh.csv.soh': 'État de santé estimé (%)',
+  'resale.export': 'Exporter le dossier de revente (HTML, impression en PDF)',
+  'resale.fileName': 'dossier-revente.html',
+  'resale.title': 'Dossier du véhicule - revente',
+  'resale.car': '{car} · NIV {vin} · Odomètre {odometer} · Batterie nominale {capacity} kWh · Rapport du {date}',
+  'resale.healthTitle': 'Santé de la batterie (estimation)',
+  'resale.health': "État de santé estimé : {soh}, d'après {count} recharges. Tendance : {trend} par année.",
+  'resale.noHealth':
+    'Aucune estimation de la santé de la batterie disponible (pas assez de recharges mesurées par la borne).',
+  'resale.month': 'Mois',
+  'resale.soh': 'État de santé (estimation)',
+  'resale.maintenanceTitle': 'Entretien (dernier entretien noté)',
+  'resale.chargingTitle': 'Historique de recharge',
+  'resale.charging':
+    'Depuis le {since} : {sessions} recharges, {kwh} kWh, {fast} sur bornes rapides, niveau moyen en fin de recharge {avgEnd} %.',
+  'resale.noCharging': 'Aucune recharge enregistrée.',
+  'resale.note':
+    "Rapport produit par l'app e-GMP Bluelink d'après les états de l'auto lus et les données saisies par le propriétaire. La santé de la batterie est une ESTIMATION (pourcentage de l'auto, compteur de la borne et pertes de recharge) : le test de batterie du concessionnaire fait foi. Les quantités d'énergie sont estimées d'après le pourcentage de la batterie.",
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

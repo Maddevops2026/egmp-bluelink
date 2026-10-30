@@ -164,3 +164,11 @@ The "Battery Health" row estimates the usable capacity from home sessions adding
 
 La ligne « Santé de la batterie » estime la capacité utile d'après les recharges à domicile ajoutant au moins 20 % dont les kWh ont été mesurés par la borne : kWh de la borne × 0,9 (pertes de recharge) / pourcentage gagné. Elle affiche l'état de santé estimé avec sa marge, la tendance annuelle, un graphique mensuel et un export CSV pour un dossier de garantie. C'est une estimation, pas une mesure : seule la tendance sur de nombreuses recharges a du sens, et le test de batterie du concessionnaire fait foi.
 {: .fs-5 .fw-300 }
+
+### Resale file / Dossier de revente
+
+From the battery health screen, "Export the resale file" creates a printable HTML report (open it, then share > print > save as PDF): car, VIN and odometer, estimated battery health with its monthly history, last recorded maintenance, and a charging history summary (sessions, kWh, share of DC fast charging, average end-of-charge level). Estimated data are clearly labelled.
+{: .fs-5 .fw-300 }
+
+Depuis l'écran de santé de la batterie, « Exporter le dossier de revente » crée un rapport HTML imprimable (ouvrez-le, puis Partager > Imprimer > Enregistrer en PDF) : auto, NIV et odomètre, santé estimée de la batterie avec son historique mensuel, derniers entretiens notés, et résumé de l'historique de recharge (recharges, kWh, part de recharge rapide, niveau moyen en fin de recharge). Les données estimées sont clairement indiquées.
+{: .fs-5 .fw-300 }

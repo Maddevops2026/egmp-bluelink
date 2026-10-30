@@ -714,7 +714,7 @@ const pageIcons = connect(
         [Img(getTintedIcon('battery-health'), { align: 'center' }), P(t('soh.title'), { align: 'left', width: '70%' })],
         {
           onTap() {
-            loadBatteryHealthScreen()
+            loadBatteryHealthScreen(bl)
           },
         },
       ),

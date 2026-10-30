@@ -4,6 +4,8 @@ import { t, getLocale } from 'lib/i18n'
 import { statusColor } from 'lib/theme'
 import { getBatteryHealth, buildBatteryHealthCsv, drawBatteryHealthChart, BatteryHealth } from 'lib/batteryHealth'
 import { formatMonth } from 'lib/chargingLog'
+import { buildResaleReport } from 'lib/resaleReport'
+import type { Bluelink } from 'lib/bluelink-regions/base'
 
 const { present, connect } = getTable<{ health: BatteryHealth }>({ name: 'Battery Health' })
 
@@ -14,10 +16,19 @@ function percent(value: number, decimals = 0): string {
 /**
  * Battery health screen: estimated SOH, trend, monthly chart and CSV export.
  */
-export async function loadBatteryHealthScreen() {
+export async function loadBatteryHealthScreen(bl: Bluelink) {
   return present({
     defaultState: { health: getBatteryHealth(getConfig()) },
-    render: () => [title(), summary(), chart(), monthRows(), Spacer({ rowHeight: 20 }), note(), exportRow()],
+    render: () => [
+      title(),
+      summary(),
+      chart(),
+      monthRows(),
+      Spacer({ rowHeight: 20 }),
+      note(),
+      exportRow(),
+      resaleRow(bl),
+    ],
   })
 }
 
@@ -67,6 +78,15 @@ const monthRows = connect(({ state: { health } }) =>
 )
 
 const note = connect(() => Div([P(t('soh.note'), { align: 'left', fontSize: 12 })], { height: 90 }))
+
+/** Resale file: printable HTML report (print to PDF from iOS) */
+const resaleRow = connect((_props, bl: Bluelink) =>
+  Div([P(t('resale.export'), { color: statusColor('blue'), align: 'left' })], {
+    onTap: async () => {
+      await DocumentPicker.exportString(buildResaleReport(getConfig(), bl.getCachedStatus()), t('resale.fileName'))
+    },
+  }),
+)
 
 const exportRow = connect(({ state: { health } }) => {
   if (health.estimates.length === 0) return Spacer()

@@ -582,6 +582,18 @@ async function v2lGuard(bl: Bluelink): Promise<string> {
 }
 
 /**
+ * Camping mode ("mode camping", "camping mode"): battery guard with the camping minimum, safety reminders, and the
+ * car's utility mode (Bluelink can only run the climate 30 minutes per remote command).
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function campingGuard(bl: Bluelink): Promise<string> {
+  const status = await bl.getStatus(false, true)
+  if (getActiveGuard()?.mode === 'camping') return describeGuard(status)
+  return `${startGuard(bl.getConfig(), 'camping', status)} ${t('guard.campingSafety')}`
+}
+
+/**
  * Stops the V2L / camping guard ("arrête la surveillance", "stop monitoring").
  * @returns The Siri response
  */
@@ -647,6 +659,7 @@ const commandMap: commandDetection[] = [
   { words: ['arret', 'surveillance'], function: stopBatteryGuard },
   { words: ['stop', 'monitoring'], function: stopBatteryGuard },
   { words: ['v2l'], function: v2lGuard },
+  { words: ['camping'], function: campingGuard },
   // eco-driving coach ("conseils de conduite", "écoconduite", "driving tips")
   { words: ['conseil', 'conduite'], function: ecoTips },
   { words: ['ecoconduite'], function: ecoTips },

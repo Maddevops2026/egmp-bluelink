@@ -196,3 +196,11 @@ While powering external devices (V2L), the app watches the battery on each statu
 
 Pendant l'alimentation d'appareils externes (V2L), l'app surveille la batterie à chaque état lu et avertit 5 % au-dessus, puis au niveau minimum gardé pour repartir (30 % par défaut, Réglages > V2L et camping), avec l'autonomie restante. La surveillance démarre automatiquement quand Bluelink indique une décharge de la batterie (état Canada), ou avec Siri « mode V2L », qui donne aussi son état (niveau, puissance de décharge, temps restant au rythme actuel). Le widget demande à iOS de se rafraîchir toutes les 15 minutes pendant la surveillance ; rebrancher l'auto l'arrête. Aucune demande d'état à distance n'est envoyée : la fraîcheur des données dépend de ce que l'auto transmet pendant le V2L.
 {: .fs-5 .fw-300 }
+
+### Camping mode / Mode camping
+
+Bluelink can only run the climate 30 minutes per remote command (and each command wakes the car), so keeping a stable temperature all night relies on the car's own utility mode. Siri "camping mode" starts the battery guard with the camping minimum (25 % by default): an alert asks you to turn off the climate / utility mode when it is reached, keeping range to drive away, and the response reminds the safety rules.
+{: .fs-5 .fw-300 }
+
+Bluelink ne peut faire fonctionner la climatisation que 30 minutes par commande à distance (et chaque commande réveille l'auto) : garder une température stable toute la nuit passe donc par le mode utilitaire de l'auto. Siri « mode camping » lance la surveillance de la batterie avec le minimum du camping (25 % par défaut) : une alerte vous demande d'arrêter la climatisation / le mode utilitaire quand il est atteint, pour garder de l'autonomie pour repartir, et la réponse rappelle les consignes de sécurité.
+{: .fs-5 .fw-300 }

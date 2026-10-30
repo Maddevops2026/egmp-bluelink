@@ -698,6 +698,8 @@ const en = {
   'guard.campingMinimum':
     'Battery at {soc}%: turn off the climate / utility mode now to keep about {range} of range to drive away.',
   'guard.stopped': 'Battery guard off.',
+  'guard.campingSafety':
+    'Turn on the car utility mode to keep the climate all night (a remote climate command only lasts 30 minutes). Check the overnight forecast, keep a window slightly open for fresh air, and never leave a child or a pet alone in the car.',
   'guard.none': 'No battery guard running. Say "V2L mode" or "camping mode" to start one.',
   'guard.v2lStatus': 'V2L: battery at {soc}% ({used}% used since the start).',
   'guard.power': 'Discharge power: {power} kW.',

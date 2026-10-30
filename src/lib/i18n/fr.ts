@@ -725,6 +725,8 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'guard.campingMinimum':
     "Batterie à {soc} % : arrêtez maintenant la climatisation / le mode utilitaire pour garder environ {range} d'autonomie pour repartir.",
   'guard.stopped': 'Surveillance de la batterie arrêtée.',
+  'guard.campingSafety':
+    "Activez le mode utilitaire de l'auto pour garder la climatisation toute la nuit (une commande de climatisation à distance ne dure que 30 minutes). Vérifiez la prévision de la nuit, gardez une fenêtre légèrement ouverte pour l'air frais, et ne laissez jamais un enfant ou un animal seul dans l'auto.",
   'guard.none':
     'Aucune surveillance de la batterie en cours. Dites « mode V2L » ou « mode camping » pour en lancer une.',
   'guard.v2lStatus': 'V2L : batterie à {soc} % ({used} % utilisés depuis le début).',

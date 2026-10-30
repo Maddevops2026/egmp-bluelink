@@ -308,6 +308,148 @@ By voice, without a calendar: **"I'm leaving in 10 minutes"** (**« Je pars dans
 3. Pour ouvrir l'app directement dans ce mode, activez le mode simplifié dans les **Réglages**. Les boutons **Ouvrir l'app complète** et **Réglages** permettent d'en sortir.
 {: .fs-5 .fw-300 }
 
+### Departure energy check / Bilan énergie avant départ
+
+1. Open the app and tap **Departure energy check**.
+2. Optional: type the total distance of the trip, return included, in the unit of your car, then tap **OK**. Leave the field empty to use only the calendar and the weather.
+3. Read the result. It compares the range shown by the car with a 20 % margin and estimates the charge to the AC limit with your configured home charger. Missing or old data are named in the result.
+4. To keep the calculation, choose **Record calculation** and confirm. At most 20 are kept, without location, VIN or calendar title.
+{: .fs-5 .fw-300 }
+
+The check sends no command to the car. The first time, iOS may ask for access to the calendar and to the location used for the weather.
+{: .fs-5 .fw-300 }
+
+1. Ouvrez l'app et touchez **Bilan énergie avant départ**.
+2. Facultatif : tapez la distance totale du trajet, retour compris, dans l'unité de votre auto, puis touchez **OK**. Laissez le champ vide pour utiliser seulement le calendrier et la météo.
+3. Lisez le résultat. Il compare l'autonomie affichée par l'auto avec une marge de 20 % et estime la recharge jusqu'à la limite CA avec la borne résidentielle configurée. Les données manquantes ou trop anciennes sont signalées.
+4. Pour garder le calcul, choisissez **Enregistrer le calcul** et confirmez. Vingt calculs au maximum sont conservés, sans position, NIV ni titre de calendrier.
+{: .fs-5 .fw-300 }
+
+Le bilan n'envoie aucune commande à l'auto. La première fois, iOS peut demander l'accès au calendrier et à la position utilisée pour la météo.
+{: .fs-5 .fw-300 }
+
+### Trip scenario sandbox / Bac à sable de trajet
+
+1. Open the app and tap **Trip scenario sandbox**.
+2. In the first window, type the starting battery % (80 is proposed), the reserve % (20) and the distance in km (200), then tap **OK**.
+3. In the second window, type the baseline consumption in kWh/100 km (20, measured at 20 °C and 90 km/h), the temperature in °C (20) and the speed in km/h (90), then tap **OK**.
+4. Read the estimated range, consumption and energy. Open the sandbox again with other values to compare cases, for example -15 °C and 110 km/h.
+{: .fs-5 .fw-300 }
+
+The values proposed are examples, not the state of your car. Everything is in metric units, and the usable battery capacity comes from the charging log settings. It is an illustration, not a prediction: wind, terrain, traffic and heating are not included.
+{: .fs-5 .fw-300 }
+
+1. Ouvrez l'app et touchez **Bac à sable de trajet**.
+2. Dans la première fenêtre, tapez la batterie au départ en % (80 est proposé), la réserve en % (20) et la distance en km (200), puis touchez **OK**.
+3. Dans la deuxième, tapez la consommation de référence en kWh/100 km (20, mesurée à 20 °C et 90 km/h), la température en °C (20) et la vitesse en km/h (90), puis touchez **OK**.
+4. Lisez l'autonomie, la consommation et l'énergie estimées. Rouvrez le bac à sable avec d'autres valeurs pour comparer des cas, par exemple -15 °C et 110 km/h.
+{: .fs-5 .fw-300 }
+
+Les valeurs proposées sont des exemples, pas l'état de votre auto. Tout est en unités métriques, et la capacité utile de la batterie vient des réglages du journal de recharge. C'est une illustration, pas une prévision : vent, relief, circulation et chauffage ne sont pas inclus.
+{: .fs-5 .fw-300 }
+
+### Split trip expenses / Partager les frais de trajet
+
+1. Open the app and tap **Split trip expenses**.
+2. In **Amounts**, type the expenses separated by **+**, for example **23.50+12** (same currency, two decimals at most).
+3. In **Number of people**, type how many share the cost, the driver included if they pay too (1 to 99). Tap **OK**.
+4. The app shows the total and what each person pays. When the cents do not divide evenly, some people pay one cent more.
+{: .fs-5 .fw-300 }
+
+Nothing is saved and no payment is sent.
+{: .fs-5 .fw-300 }
+
+1. Ouvrez l'app et touchez **Partager les frais de trajet**.
+2. Dans **Montants**, tapez les dépenses séparées par **+**, par exemple **23,50+12** (une seule devise, deux décimales au plus).
+3. Dans **Nombre de personnes**, tapez combien de personnes se partagent le coût, conducteur compris s'il paie aussi (de 1 à 99). Touchez **OK**.
+4. L'app affiche le total et ce que chaque personne paie. Quand les cents ne se divisent pas également, certaines personnes paient un cent de plus.
+{: .fs-5 .fw-300 }
+
+Rien n'est enregistré et aucun paiement n'est envoyé.
+{: .fs-5 .fw-300 }
+
+### Breakdown kit / Kit de dépannage
+
+1. Open the app and tap **Breakdown kit**. The safety checklist is shown.
+2. Tap **Prepare an assistance card**. You can describe the problem in 200 characters or less, or leave it empty.
+3. Check the card in the preview. To send it to roadside assistance, tap **Open share sheet** and choose how to send it.
+{: .fs-5 .fw-300 }
+
+The card adds no car data or location by itself: only what you typed. It is not a diagnosis. In case of smoke, fire or immediate danger, move away and call the emergency services.
+{: .fs-5 .fw-300 }
+
+1. Ouvrez l'app et touchez **Kit de dépannage**. La liste de sécurité s'affiche.
+2. Touchez **Préparer une fiche d'assistance**. Vous pouvez décrire le problème en 200 caractères ou moins, ou laisser vide.
+3. Vérifiez la fiche dans l'aperçu. Pour l'envoyer à l'assistance routière, touchez **Ouvrir les options de partage** et choisissez comment l'envoyer.
+{: .fs-5 .fw-300 }
+
+La fiche n'ajoute d'elle-même ni données de l'auto ni position : seulement ce que vous avez tapé. Ce n'est pas un diagnostic. En cas de fumée, de feu ou de danger immédiat, éloignez-vous et appelez les secours.
+{: .fs-5 .fw-300 }
+
+### Self-correcting forecasts / Prévisions qui se corrigent
+
+1. Open the app, tap **Self-correcting forecasts — local** and choose **Record a forecast**.
+2. Type a **profile** name for one car in comparable conditions, for example "Ioniq winter" (1 to 40 letters, digits, spaces, _ or -). Then type your **baseline** in kWh/100 km (between 5 and 100) and the **usable energy after reserve** in kWh.
+3. Read the forecast, then choose **Save forecast locally**.
+4. After the trip, open the screen again, choose **Add a trip observation**, pick the forecast and type the consumption shown by the car, in kWh/100 km.
+5. Repeat on similar trips. From **three observations** of the same profile in the last 180 days, the next forecast corrects your baseline with the average observed ratio and shows the average error.
+{: .fs-5 .fw-300 }
+
+Metric units only, and the correction is experimental: weather, speed and route are not taken into account. **Delete forecast history** erases everything stored.
+{: .fs-5 .fw-300 }
+
+1. Ouvrez l'app, touchez **Prévisions qui se corrigent — local** et choisissez **Enregistrer une prévision**.
+2. Tapez un nom de **profil** pour une auto dans des conditions comparables, par exemple « Ioniq hiver » (1 à 40 lettres, chiffres, espaces, _ ou -). Tapez ensuite votre **base** en kWh/100 km (entre 5 et 100) et l'**énergie utilisable après réserve** en kWh.
+3. Lisez la prévision, puis choisissez **Enregistrer localement**.
+4. Après le trajet, rouvrez l'écran, choisissez **Ajouter une observation**, sélectionnez la prévision et tapez la consommation indiquée par l'auto, en kWh/100 km.
+5. Recommencez sur des trajets semblables. À partir de **trois observations** du même profil durant les 180 derniers jours, la prochaine prévision corrige votre base avec le rapport moyen observé et affiche l'erreur moyenne.
+{: .fs-5 .fw-300 }
+
+Unités métriques seulement, et la correction est expérimentale : la météo, la vitesse et le parcours ne sont pas pris en compte. **Effacer l'historique des prévisions** supprime tout ce qui est enregistré.
+{: .fs-5 .fw-300 }
+
+### Personal winter lab / Laboratoire d'hiver personnel
+
+1. Open the app and tap **Personal winter lab**, then **Create an A/B experiment**. Give nicknames to the car and the route (no address), then enter the usable battery capacity, the route distance in km, the cabin temperature you aim for and two different preheating durations, for example 5 and 15 minutes.
+2. On a cold day, right **before preheating**, choose **Begin an observation**. Enter the battery %, the odometer in km and the outdoor temperature. If the car is plugged in, also note the charger meter.
+3. Preheat and drive yourself. The lab never sends a command to the car.
+4. Right after driving, open the lab and choose **Finish the pending observation**: final battery %, final odometer, driving minutes and your comfort from 1 to 5.
+5. Alternate A and B on comparable days. With three pairs (six observations), choose **Compare routines**.
+{: .fs-5 .fw-300 }
+
+The comparison is exploratory, never proof of savings. The rules for plugged trials and for pairing observations are on the [Winter lab](./winter-lab.md) page.
+{: .fs-5 .fw-300 }
+
+1. Ouvrez l'app et touchez **Personal winter lab** (**Laboratoire d'hiver personnel**), puis **Créer une expérience A/B**. Donnez des surnoms à l'auto et au parcours (sans adresse), puis entrez la capacité utile de la batterie, la distance du parcours en km, la température d'habitacle visée et deux durées de préchauffage différentes, par exemple 5 et 15 minutes.
+2. Par temps froid, juste **avant de préchauffer**, choisissez **Commencer une observation**. Entrez le % de batterie, l'odomètre en km et la température extérieure. Si l'auto est branchée, notez aussi le compteur de la borne.
+3. Préchauffez et conduisez vous-même. Le laboratoire n'envoie jamais de commande à l'auto.
+4. Juste après la conduite, ouvrez le laboratoire et choisissez **Terminer l'observation en cours** : % final de batterie, odomètre final, minutes de conduite et confort de 1 à 5.
+5. Alternez A et B lors de journées comparables. Avec trois paires (six observations), choisissez **Comparer les routines**.
+{: .fs-5 .fw-300 }
+
+Le bilan est exploratoire et ne prouve jamais une économie. Les règles des essais branchés et de l'appariement sont sur la page [Laboratoire d'hiver](./winter-lab.md).
+{: .fs-5 .fw-300 }
+
+### Home automation data / Données pour la domotique
+
+1. In the Shortcuts app, create a shortcut and add the action **Run Script** (Scriptable) with the app script.
+2. In **Parameter**, type exactly **home assistant json** (or **domotique json**), with nothing else.
+3. Add the action **Show Result** after it, then tap **Play**. You get a JSON text with `schema`, `generatedAt`, `observedAt`, `stale`, `distanceUnit`, `batteryPercent`, `range`, `charging` and `pluggedIn`.
+4. Optional: to feed Home Assistant, add an action that sends a web request (**Get Contents of URL**, method POST) to your webhook automation. Keep that URL secret.
+{: .fs-5 .fw-300 }
+
+The app only reads the status it already stored: it does not ask the car for a new one, and a measurement older than one hour is returned as `null` (refresh from a widget or the app first). The JSON has no VIN, credentials or location, and no command. Check `schema` and `stale` before using the data. If the parameter has any other text after these words, the app answers that the request is not supported.
+{: .fs-5 .fw-300 }
+
+1. Dans l'app Raccourcis, créez un raccourci et ajoutez l'action **Exécuter le script** (Scriptable) avec le script de l'app.
+2. Dans **Paramètre**, tapez exactement **domotique json** (ou **home assistant json**), sans rien d'autre.
+3. Ajoutez après elle l'action **Afficher le résultat**, puis touchez **Lire**. Vous obtenez un texte JSON avec `schema`, `generatedAt`, `observedAt`, `stale`, `distanceUnit`, `batteryPercent`, `range`, `charging` et `pluggedIn`.
+4. Facultatif : pour alimenter Home Assistant, ajoutez une action qui envoie une requête web (**Obtenir le contenu de l'URL**, méthode POST) vers votre automatisation webhook. Gardez cette URL secrète.
+{: .fs-5 .fw-300 }
+
+L'app lit seulement l'état qu'elle a déjà enregistré : elle ne demande pas un nouvel état à l'auto, et une mesure vieille de plus d'une heure est renvoyée à `null` (rafraîchissez d'abord depuis un widget ou l'app). Le JSON ne contient ni NIV, ni identifiants, ni position, et aucune commande. Vérifiez `schema` et `stale` avant d'utiliser les données. Si le paramètre contient autre chose après ces mots, l'app répond que la demande n'est pas prise en charge.
+{: .fs-5 .fw-300 }
+
 ### AI Copilot / Copilote IA
 
 1. Get an API key from the Claude developer console (it is your own account and your own cost).

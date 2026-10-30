@@ -15,7 +15,7 @@ An alternative Bluelink app to use on Hyundai / Kia E-GMP Electric Cars. Its a [
 
 ## Docs
 
-See [https://bluelink.andyfase.com](https://bluelink.andyfase.com) for all documentation on feature set, installation instructions and usgae of the app.
+See [https://bluelink.andyfase.com](https://bluelink.andyfase.com) for all documentation on feature set, installation instructions and usage of the app. The step by step [tutorials](./docs/pages/tutorials.md) (English and French) cover widgets, Shortcuts, Siri, automations and the other functions of the app.
 
 ## In-use
 
@@ -26,20 +26,37 @@ See [https://bluelink.andyfase.com](https://bluelink.andyfase.com) for all docum
 
 ### Repo Structure / Codebase
 
-The code is written in typescipt and transpiled to Javascript, which the scriptable app requires. 
+The code is written in TypeScript and transpiled to JavaScript, which the Scriptable app requires. The result is a single file.
 
 `/src` is the main source code of the app  
-`/docs` is a Jekyll static CMS, which Gtihub pages supports.  
-`/.github/docs.yml` is the GitHub Action pipeline that builds and deploys the Github Pages  
-`/exampleData` is a set of exampke API payloads 
+`/tests` holds the vitest unit tests  
+`/docs` is a Jekyll static site, which GitHub Pages supports  
+`/.github/workflows/docs.yml` is the GitHub Action pipeline that builds and deploys the GitHub Pages  
+`/.github/workflows/ci.yml` runs the type check, lint, tests and build on every pull request  
+`/exampleData` is a set of example API payloads
 
 ### Building the code
 
+Run everything from the repository root, in a bash shell (Git Bash on Windows):
+
 ```
-cd src
-npm i
-npm run build ./src/index.ts egmp-bluelink
+npm ci
+export PATH="$PWD/node_modules/.bin:$PATH"
+source ./build.sh
+build ./src/index.ts egmp-bluelink
 ```
+
+This creates `build/egmp-bluelink.js`. Copy it to iCloud Drive > Scriptable on the iPhone to try it. `npm run build` does not work on Windows, because npm runs its scripts with cmd, which has no `source`.
+
+### Checking the code
+
+```
+npx tsc        # type check
+npm run lint   # prettier --check + eslint (npm run format fixes the files)
+npm test       # vitest
+```
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) (in French) for the full contributor guide: tests, adding a region, storing new data and the pull request checklist.
 
 ### Translations / Adding a language
 
@@ -55,7 +72,7 @@ To add a language (example: Spanish, `es`):
 1. Copy `src/lib/i18n/fr.ts` to `src/lib/i18n/es.ts` and translate the values. Keep the keys and the `{parameters}` unchanged.
 2. In `src/lib/i18n/index.ts`, add `'es'` to the `Language` type and to `SUPPORTED_LANGUAGES`, register `es` in `translations`, and update `getDeviceLanguage()` so iPhone language codes starting with `es` select it.
 3. Add a `'language.es': 'Español'` key to `en.ts` so the language shows in the Settings dropdown.
-4. Rebuild with `npm run build ./src/index.ts egmp-bluelink` (`npm run lint` and `npx tsc` catch unknown keys).
+4. Rebuild as shown in "Building the code" above (`npm run lint` and `npx tsc` catch unknown keys).
 
 Stored config values (seat levels, climate options, colors) stay in English. Only how they are displayed is translated, so changing the language never changes saved settings.
 
@@ -73,7 +90,7 @@ Pour ajouter une langue (exemple : l'espagnol, `es`) :
 1. Copier `src/lib/i18n/fr.ts` vers `src/lib/i18n/es.ts` et traduire les valeurs, sans changer les clés ni les `{paramètres}`.
 2. Dans `src/lib/i18n/index.ts`, ajouter `'es'` au type `Language` et à `SUPPORTED_LANGUAGES`, inscrire `es` dans `translations`, puis adapter `getDeviceLanguage()` pour que les codes de langue de l'iPhone qui commencent par `es` la sélectionnent.
 3. Ajouter une clé `'language.es': 'Español'` dans `en.ts` pour que la langue apparaisse dans le menu des réglages.
-4. Recompiler avec `npm run build ./src/index.ts egmp-bluelink` (`npm run lint` et `npx tsc` signalent les clés inconnues).
+4. Recompiler comme indiqué dans « Building the code » plus haut (`npm run lint` et `npx tsc` signalent les clés inconnues).
 
 Les valeurs enregistrées dans la configuration (niveaux des sièges, options de climatisation, couleurs) restent en anglais. Seul leur affichage est traduit : changer de langue ne modifie donc jamais les réglages enregistrés.
 

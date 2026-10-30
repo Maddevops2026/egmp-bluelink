@@ -129,6 +129,8 @@ export interface Config {
   hideDefaultClimates: boolean
   /** Contact (phone or email) the arrival time is shared with (see the trip planner) */
   etaContact: string
+  /** Open the app in the simplified mode (big buttons, spoken feedback) */
+  simplifiedMode: boolean
   chargeLimits: ChargeLimitConfig[]
   language: LanguagePreference
   theme: ThemePreference
@@ -354,6 +356,8 @@ export interface FlattenedConfig {
   hideDefaultClimates: boolean
   /** Contact (phone or email) the arrival time is shared with (see the trip planner) */
   etaContact: string
+  /** Open the app in the simplified mode (big buttons, spoken feedback) */
+  simplifiedMode: boolean
   chargeLimits: ChargeLimitConfig[]
   language: LanguagePreference
   theme: ThemePreference
@@ -409,6 +413,7 @@ const DEFAULT_CONFIG = {
   manufacturer: 'hyundai',
   hideDefaultClimates: false,
   etaContact: '',
+  simplifiedMode: false,
   language: 'auto',
   theme: 'auto',
   siriConfirmUnlock: true,
@@ -788,6 +793,7 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
       vin,
       hideDefaultClimates,
       etaContact,
+      simplifiedMode,
       language,
       theme,
       siriConfirmUnlock,
@@ -818,6 +824,7 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
           vin: vin ? vin.toUpperCase().trim() : undefined,
           hideDefaultClimates: hideDefaultClimates,
           etaContact: etaContact ? etaContact.trim() : '',
+          simplifiedMode: simplifiedMode,
           language: language || 'auto',
           theme: theme || 'auto',
           siriConfirmUnlock: siriConfirmUnlock,
@@ -1097,6 +1104,11 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
       etaContact: {
         type: 'textInput',
         label: t('config.etaContact'),
+        isRequired: false,
+      },
+      simplifiedMode: {
+        type: 'checkbox',
+        label: t('config.simplifiedMode'),
         isRequired: false,
       },
       multiCar: {

@@ -108,6 +108,10 @@ const icons: Record<string, icon> = {
     iconName: 'minus.plus.batteryblock',
     color: Color.dynamic(Color.black(), Color.white()),
   },
+  simplified: {
+    iconName: 'hand.tap',
+    color: Color.dynamic(Color.black(), Color.white()),
+  },
   mileage: {
     iconName: 'briefcase',
     color: Color.dynamic(Color.black(), Color.white()),

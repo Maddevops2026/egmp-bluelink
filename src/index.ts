@@ -23,6 +23,7 @@ import { runSnowAlertFromWidget } from './lib/snowAlert'
 import { runPeakCheckFromWidget } from './lib/hqPeak'
 import { runSmartChargeFromWidget, runSmartChargeCheck } from './lib/smartCharge'
 import { runBatteryGuardFromWidget } from './lib/batteryGuard'
+import { loadSimplifiedScreen } from './simplifiedView'
 import { onStatusUpdate } from './lib/statusHooks'
 ;(async () => {
   // load config on first run if not configured
@@ -195,7 +196,8 @@ import { onStatusUpdate } from './lib/statusHooks'
 
       // opening the app restarts a delayed charge when its time has come (also from the safety notification)
       runSmartChargeCheck(blConfig, bl, bl.getCachedStatus())
-      const resp = await createApp(blConfig, bl)
+      // simplified mode (big buttons, spoken feedback) when chosen in the settings
+      const resp = blConfig.simplifiedMode ? await loadSimplifiedScreen(blConfig, bl) : await createApp(blConfig, bl)
       // @ts-ignore - undocumented api
       App.close() // add this back after dev
       Script.complete()

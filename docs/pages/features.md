@@ -228,3 +228,15 @@ From a trip plan, "Share my arrival time" opens Messages pre-filled with the con
 
 Depuis un plan de trajet, « Partager l'heure d'arrivée » ouvre Messages, pré-rempli avec le contact choisi dans les réglages et un message en première personne (« Je pars vers Québec, arrivée prévue vers 15 h 40, un arrêt de recharge compris ») : l'heure d'arrivée ajoute le temps de recharge estimé à chaque arrêt. C'est vous qui l'envoyez, à chaque trajet. Siri « partage mon arrivée vers Québec » renvoie le même message, qu'un raccourci peut envoyer avec l'action Messages.
 {: .fs-5 .fw-300 }
+
+## Accessibility / Accessibilité
+
+**Simplified mode.** The "Simplified Mode" row of the app (or Settings > open the app in the simplified mode) shows big buttons (large text and touch targets) for the main functions: announce the car status, lock, unlock (with a confirmation), warm, cool, stop the climate, start and stop charging. Each action is spoken aloud with the iPhone voice, in the iPhone language.
+
+**VoiceOver audit.** All app rows, menus, alerts and Siri answers are text, translated in the iPhone language, so VoiceOver reads them; every icon in the app is next to a text describing it. Known Scriptable limits: images cannot carry a VoiceOver label (they are decorative here), widget text uses fixed sizes (Dynamic Type is not applied to widgets so the layout keeps working - the simplified mode and the app follow the system text size where Scriptable allows it), and there is no haptic feedback API (spoken feedback is used instead). Status texts use darker colors on light backgrounds for contrast.
+{: .fs-5 .fw-300 }
+
+**Mode simplifié.** La ligne « Mode simplifié » de l'app (ou Réglages > ouvrir l'app en mode simplifié) affiche de gros boutons (grand texte et grandes zones à toucher) pour les fonctions principales : annoncer l'état de l'auto, verrouiller, déverrouiller (avec confirmation), réchauffer, rafraîchir, arrêter la climatisation, démarrer et arrêter la recharge. Chaque action est annoncée à voix haute avec la voix de l'iPhone, dans la langue de l'iPhone.
+
+**Audit VoiceOver.** Toutes les lignes, menus, alertes et réponses Siri de l'app sont du texte, traduit dans la langue de l'iPhone : VoiceOver les lit, et chaque icône de l'app est accompagnée d'un texte qui la décrit. Limites connues de Scriptable : les images ne peuvent pas porter d'étiquette VoiceOver (elles sont décoratives ici), le texte des widgets a une taille fixe (la taille de texte dynamique n'est pas appliquée aux widgets pour que la mise en page tienne), et il n'existe aucune API de retour haptique (un retour vocal la remplace). Les textes d'état utilisent des couleurs plus foncées sur fond clair pour le contraste.
+{: .fs-5 .fw-300 }

@@ -51,6 +51,7 @@ import { loadProfitScreen } from 'profitView'
 import { loadBatteryHealthScreen } from 'batteryHealthView'
 import { askCopilot } from 'lib/copilot'
 import { loadMileageScreen } from 'mileageView'
+import { loadSimplifiedScreen } from 'simplifiedView'
 
 interface updatingActions {
   status?: {
@@ -721,6 +722,15 @@ const pageIcons = connect(
             const question = await textInput(t('copilot.ask'), { placeholder: t('copilot.example') })
             if (!question || !question.trim()) return
             OK(t('copilot.title'), { message: await askCopilot(getConfig(), bl.getCachedStatus(), question.trim()) })
+          },
+        },
+      ),
+      // simplified mode: big buttons, spoken feedback
+      Div(
+        [Img(getTintedIcon('simplified'), { align: 'center' }), P(t('a11y.title'), { align: 'left', width: '70%' })],
+        {
+          onTap() {
+            loadSimplifiedScreen(getConfig(), bl)
           },
         },
       ),

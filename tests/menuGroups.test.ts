@@ -25,6 +25,15 @@ describe('main screen tool groups', () => {
     expect(fr['menu.groupTitle']).toContain('{count}')
   })
 
+  it('has the same short row labels in English and in French', () => {
+    const shortKeys = (dictionary: Record<string, string>) =>
+      Object.keys(dictionary)
+        .filter((key) => key.startsWith('menu.item.'))
+        .sort()
+    expect(shortKeys(en)).toHaveLength(7)
+    expect(shortKeys(fr)).toEqual(shortKeys(en))
+  })
+
   it('opens a closed group and closes an open one without touching the others', () => {
     expect(toggleMenuGroup([], 'trips')).toEqual(['trips'])
     expect(toggleMenuGroup(['trips', 'labs'], 'trips')).toEqual(['labs'])

@@ -111,7 +111,7 @@ The "Parking" row of the app saves the parking position (iPhone position; the "p
 
 ### Rappel de stationnement
 
-La ligne « Stationnement » de l'app enregistre la position de stationnement (position de l'iPhone ; la commande Raccourcis « stationné » fait de même, voir l'automatisation de vérification en s'éloignant), ouvre l'itinéraire à pied dans Plans pour retourner à l'auto et lance un minuteur de parcomètre : une notification arrive quelques minutes avant l'expiration (10 par défaut, Réglages > Stationnement et vérification en s'éloignant) puis à l'expiration. Sans position enregistrée, la dernière position Bluelink est utilisée. Siri : « où est l'auto? », « parcomètre 2 heures ».
+La ligne « Stationnement » de l'app enregistre la position de stationnement (position de l'iPhone ; la commande Raccourcis « stationné » fait de même, voir l'automatisation de vérification en s'éloignant), ouvre l'itinéraire à pied dans Plans pour retourner à l'auto et lance un minuteur de parcomètre : une notification arrive quelques minutes avant l'expiration (10 par défaut, Réglages > Stationnement et éloignement) puis à l'expiration. Sans position enregistrée, la dernière position Bluelink est utilisée. Siri : « où est l'auto? », « parcomètre 2 heures ».
 {: .fs-5 .fw-300 }
 
 ## Home Charger Profitability and Carbon Credits (Québec)

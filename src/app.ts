@@ -751,7 +751,7 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
     departureAdvice: () =>
       Div(
         [
-          Img(getTintedIcon('copilot'), { align: 'center' }),
+          Img(getTintedIcon('menu-departure'), { align: 'center' }),
           P(t('departureAdvice.title'), { align: 'left', width: '70%' }),
         ],
         {
@@ -791,7 +791,7 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
     v2lSimulation: () =>
       Div(
         [
-          Img(getTintedIcon('copilot'), { align: 'center' }),
+          Img(getTintedIcon('menu-v2l'), { align: 'center' }),
           P(t('practical.v2lTitle'), { align: 'left', width: '70%' }),
         ],
         {
@@ -803,7 +803,7 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
     familyCard: () =>
       Div(
         [
-          Img(getTintedIcon('copilot'), { align: 'center' }),
+          Img(getTintedIcon('menu-family'), { align: 'center' }),
           P(t('practical.familyTitle'), { align: 'left', width: '70%' }),
         ],
         {
@@ -814,7 +814,10 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
       ),
     tripSandbox: () =>
       Div(
-        [Img(getTintedIcon('trip'), { align: 'center' }), P(t('tripTools.sandbox'), { align: 'left', width: '70%' })],
+        [
+          Img(getTintedIcon('menu-sandbox'), { align: 'center' }),
+          P(t('tripTools.sandbox'), { align: 'left', width: '70%' }),
+        ],
         {
           onTap: async () => {
             await showTripSandbox()
@@ -823,7 +826,10 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
       ),
     expenses: () =>
       Div(
-        [Img(getTintedIcon('trip'), { align: 'center' }), P(t('tripTools.expenses'), { align: 'left', width: '70%' })],
+        [
+          Img(getTintedIcon('menu-expenses'), { align: 'center' }),
+          P(t('tripTools.expenses'), { align: 'left', width: '70%' }),
+        ],
         {
           onTap: async () => {
             await showExpenseSplit()
@@ -832,7 +838,10 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
       ),
     breakdownKit: () =>
       Div(
-        [Img(getTintedIcon('trip'), { align: 'center' }), P(t('tripTools.breakdown'), { align: 'left', width: '70%' })],
+        [
+          Img(getTintedIcon('menu-breakdown'), { align: 'center' }),
+          P(t('tripTools.breakdown'), { align: 'left', width: '70%' }),
+        ],
         {
           onTap: async () => {
             await showBreakdownKit()
@@ -840,16 +849,22 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
         },
       ),
     rangeTwin: () =>
-      Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('innovation.twin'), { align: 'left', width: '70%' })], {
-        onTap: async () => {
-          await showPersonalRange(bl)
+      Div(
+        [
+          Img(getTintedIcon('menu-twin'), { align: 'center' }),
+          P(t('menu.item.rangeTwin'), { align: 'left', width: '70%' }),
+        ],
+        {
+          onTap: async () => {
+            await showPersonalRange(bl)
+          },
         },
-      }),
+      ),
     communityReports: () =>
       Div(
         [
-          Img(getTintedIcon('trip'), { align: 'center' }),
-          P(t('innovation.community'), { align: 'left', width: '70%' }),
+          Img(getTintedIcon('menu-community'), { align: 'center' }),
+          P(t('menu.item.communityReports'), { align: 'left', width: '70%' }),
         ],
         {
           onTap: async () => {
@@ -859,7 +874,10 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
       ),
     homeSnapshot: () =>
       Div(
-        [Img(getTintedIcon('copilot'), { align: 'center' }), P(t('innovation.home'), { align: 'left', width: '70%' })],
+        [
+          Img(getTintedIcon('menu-home'), { align: 'center' }),
+          P(t('innovation.home'), { align: 'left', width: '70%' }),
+        ],
         {
           onTap: async () => {
             await showHomeSnapshot(bl)
@@ -867,32 +885,50 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
         },
       ),
     forecastLearning: () =>
-      Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('learning.title'), { align: 'left', width: '70%' })], {
-        onTap: async () => {
-          await showForecastLearning()
+      Div(
+        [
+          Img(getTintedIcon('menu-forecast'), { align: 'center' }),
+          P(t('menu.item.forecastLearning'), { align: 'left', width: '70%' }),
+        ],
+        {
+          onTap: async () => {
+            await showForecastLearning()
+          },
         },
-      }),
+      ),
     winterLab: () =>
-      Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('winter.title'), { align: 'left', width: '70%' })], {
-        onTap: async () => {
-          await showWinterLab()
+      Div(
+        [Img(getTintedIcon('menu-winter'), { align: 'center' }), P(t('winter.title'), { align: 'left', width: '70%' })],
+        {
+          onTap: async () => {
+            await showWinterLab()
+          },
         },
-      }),
+      ),
     mutualAid: () =>
-      Div([Img(getTintedIcon('copilot'), { align: 'center' }), P(t('aid.title'), { align: 'left', width: '70%' })], {
+      Div([Img(getTintedIcon('menu-aid'), { align: 'center' }), P(t('aid.title'), { align: 'left', width: '70%' })], {
         onTap: async () => {
           await showV2lMutualAid()
         },
       }),
     breakdownLab: () =>
-      Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('lab.title'), { align: 'left', width: '70%' })], {
-        onTap: async () => {
-          await showBreakdownLab()
+      Div(
+        [
+          Img(getTintedIcon('menu-lab'), { align: 'center' }),
+          P(t('menu.item.breakdownLab'), { align: 'left', width: '70%' }),
+        ],
+        {
+          onTap: async () => {
+            await showBreakdownLab()
+          },
         },
-      }),
+      ),
     resilience: () =>
       Div(
-        [Img(getTintedIcon('trip'), { align: 'center' }), P(t('resilience.title'), { align: 'left', width: '70%' })],
+        [
+          Img(getTintedIcon('menu-resilience'), { align: 'center' }),
+          P(t('menu.item.resilience'), { align: 'left', width: '70%' }),
+        ],
         {
           onTap: async () => {
             await showResiliencePlan()
@@ -901,7 +937,10 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
       ),
     chargeAudit: () =>
       Div(
-        [Img(getTintedIcon('trip'), { align: 'center' }), P(t('chargeAudit.title'), { align: 'left', width: '70%' })],
+        [
+          Img(getTintedIcon('menu-audit'), { align: 'center' }),
+          P(t('menu.item.chargeAudit'), { align: 'left', width: '70%' }),
+        ],
         {
           onTap: async () => {
             await showChargeAudit()
@@ -909,23 +948,35 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
         },
       ),
     dataRadar: () =>
-      Div([Img(getTintedIcon('copilot'), { align: 'center' }), P(t('radar.title'), { align: 'left', width: '70%' })], {
-        onTap: async () => {
-          await showDataRadar(bl)
+      Div(
+        [Img(getTintedIcon('menu-radar'), { align: 'center' }), P(t('radar.title'), { align: 'left', width: '70%' })],
+        {
+          onTap: async () => {
+            await showDataRadar(bl)
+          },
         },
-      }),
+      ),
     decisionTraces: () =>
-      Div([Img(getTintedIcon('copilot'), { align: 'center' }), P(t('trace.title'), { align: 'left', width: '70%' })], {
-        onTap: async () => {
-          await showDecisionTraces()
+      Div(
+        [
+          Img(getTintedIcon('menu-trace'), { align: 'center' }),
+          P(t('menu.item.decisionTraces'), { align: 'left', width: '70%' }),
+        ],
+        {
+          onTap: async () => {
+            await showDecisionTraces()
+          },
         },
-      }),
+      ),
     sharedCharger: () =>
-      Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('shared.title'), { align: 'left', width: '70%' })], {
-        onTap: async () => {
-          await showSharedChargerPlan()
+      Div(
+        [Img(getTintedIcon('menu-shared'), { align: 'center' }), P(t('shared.title'), { align: 'left', width: '70%' })],
+        {
+          onTap: async () => {
+            await showSharedChargerPlan()
+          },
         },
-      }),
+      ),
     // AI copilot: a question in natural language, answered with the car context
     copilot: () =>
       Div(

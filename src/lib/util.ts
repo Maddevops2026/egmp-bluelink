@@ -104,6 +104,25 @@ const icons: Record<string, icon> = {
     iconName: 'info.circle',
     color: Color.dynamic(Color.black(), Color.white()),
   },
+  // one icon per tool row of the main screen menu (see getMenuItems in app.ts)
+  'menu-departure': { iconName: 'timer', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-v2l': { iconName: 'bolt.batteryblock', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-family': { iconName: 'person.3', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-sandbox': { iconName: 'slider.horizontal.3', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-expenses': { iconName: 'person.2', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-breakdown': { iconName: 'cross.case', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-twin': { iconName: 'speedometer', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-community': { iconName: 'bubble.left.and.bubble.right', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-home': { iconName: 'house', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-forecast': { iconName: 'chart.line.uptrend.xyaxis', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-winter': { iconName: 'snowflake', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-aid': { iconName: 'bolt.horizontal.circle', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-lab': { iconName: 'exclamationmark.triangle', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-resilience': { iconName: 'shield', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-audit': { iconName: 'doc.text.magnifyingglass', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-radar': { iconName: 'dot.radiowaves.left.and.right', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-trace': { iconName: 'archivebox', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-shared': { iconName: 'calendar.badge.clock', color: Color.dynamic(Color.black(), Color.white()) },
   'chevron-right': {
     iconName: 'chevron.right',
     color: Color.dynamic(Color.black(), Color.white()),
@@ -223,7 +242,9 @@ export function getBatteryPercentColor(batteryPercent: number): Color {
 export async function loadTintedIcons(): Promise<void> {
   const loading: Promise<{ name: string; image: Image }>[] = []
   for (const [key, value] of Object.entries(icons)) {
-    loading.push(tintSFSymbol(key, SFSymbol.named(value.iconName).image, value.color))
+    // an unknown symbol name must not stop the app from starting: fall back to a question mark
+    const symbol = SFSymbol.named(value.iconName) ?? SFSymbol.named('questionmark.app')
+    loading.push(tintSFSymbol(key, symbol.image, value.color))
   }
 
   await Promise.all(loading).then((values) => {

@@ -13,30 +13,14 @@ import type { Status } from './bluelink-regions/base'
 import { t, getLanguage } from './i18n'
 import { getWeather, getMinimumTemperature } from './weather'
 import { readChargingSessions, getTemperatureBuckets } from './chargingLog'
+import { hasCopilotKey, getCopilotKey } from './copilotKey'
+
+export { hasCopilotKey, setCopilotKey } from './copilotKey'
 
 const API_URL = 'https://api.anthropic.com/v1/messages'
 const API_VERSION = '2026-10-21'
 const MODEL = 'claude-opus-5-5'
 const REQUEST_TIMEOUT_SECONDS = 60
-
-function getKeyName(): string {
-  return `egmp-bluelink-claude-api-key-${Script.name().replaceAll(' ', '')}`
-}
-
-/** @returns True when an API key is saved */
-export function hasCopilotKey(): boolean {
-  return Keychain.contains(getKeyName())
-}
-
-/**
- * Saves (or removes, when empty) the Claude API key - kept alone in the Keychain, never in the app config.
- * @param apiKey - Claude API key
- */
-export function setCopilotKey(apiKey: string | undefined) {
-  const key = getKeyName()
-  if (apiKey && apiKey.trim()) Keychain.set(key, apiKey.trim())
-  else if (Keychain.contains(key)) Keychain.remove(key)
-}
 
 /**
  * Car context sent with the question (no credentials, PIN, VIN or coordinates).
@@ -90,7 +74,7 @@ export async function askCopilot(config: Config, status: Status, question: strin
     request.method = 'POST'
     request.timeoutInterval = REQUEST_TIMEOUT_SECONDS
     request.headers = {
-      'x-api-key': Keychain.get(getKeyName()),
+      'x-api-key': getCopilotKey(),
       'anthropic-version': API_VERSION,
       'anthropic-beta': 'server-side-fallback-2026-07-01',
       'content-type': 'application/json',

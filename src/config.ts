@@ -14,7 +14,7 @@ import { ThemePreference, THEME_OPTIONS, setThemePreference } from './lib/theme'
 import { formatTemperature, formatSnowfall } from './lib/weather'
 import { formatDistance } from './lib/format'
 import { getPhonePosition } from './lib/location'
-import { setCopilotKey, hasCopilotKey } from './lib/copilot'
+import { setCopilotKey, hasCopilotKey } from './lib/copilotKey'
 
 // Shown (masked) in the settings when a key is saved - the real key never goes back into the form
 const COPILOT_KEY_PLACEHOLDER = 'saved-key'

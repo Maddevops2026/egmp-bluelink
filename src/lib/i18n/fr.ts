@@ -475,6 +475,9 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'peak.none': 'Aucune pointe Hydro-Québec annoncée.',
   'peak.overridden': 'Pointe {period} : recharge forcée, elle ne sera pas suspendue.',
   'peak.forced': 'Recharge lancée, la pointe en cours est ignorée.',
+  'peak.resumeFailedTitle': 'Recharge non relancée',
+  'peak.resumeFailed':
+    "La pointe Hydro-Québec est terminée, mais la recharge n'a pas pu être relancée. Je réessaierai; vous pouvez aussi la démarrer depuis l'app.",
   'peak.failed': "Je n'ai pas pu envoyer la commande de recharge. Veuillez réessayer.",
 
   // Best time to charge

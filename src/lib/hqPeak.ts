@@ -20,6 +20,8 @@ const REQUEST_TIMEOUT_SECONDS = 5
 // Above this power the car is on a DC fast charger (never on the home meter)
 const DC_POWER_THRESHOLD = 11 // kW
 const ANNOUNCED_TO_KEEP = 30
+// When the charge cannot be resumed after a peak, the next try happens after this delay
+const RETRY_DELAY = 10 * 60 * 1000
 
 export interface PeakEvent {
   /** Unique id (offer + start) */
@@ -31,6 +33,8 @@ export interface PeakEvent {
 interface PeakState {
   /** Event during which this app paused the charge (to resume it after) */
   pausedEventId?: string
+  /** Paused event whose charge could not be resumed, already notified (one notification per event) */
+  resumeFailedEventId?: string
   /** Event the user chose to ignore ("force la recharge") */
   overrideEventId?: string
   /** Events already announced by a notification */
@@ -181,13 +185,30 @@ export async function runPeakCheck(
     if (state.pausedEventId) {
       // the peak this app paused the charge for is over: resume if the car is still plugged in
       const pausedId = state.pausedEventId
-      state.pausedEventId = undefined
       if (s.isPluggedIn && !s.isCharging) {
-        const sent = await sendCommandAndWait(bl, 'startCharge')
-        const message = sent ? t('peak.resumed') : t('peak.failed')
-        if (sent) await notify(`egmp-bluelink-hq-resumed-${pausedId}`, t('peak.resumedTitle'), message)
-        result = { outcome: sent ? 'resumed' : 'failed', message }
+        if (await sendCommandAndWait(bl, 'startCharge')) {
+          state.pausedEventId = undefined
+          state.resumeFailedEventId = undefined
+          const message = t('peak.resumed')
+          await notify(`egmp-bluelink-hq-resumed-${pausedId}`, t('peak.resumedTitle'), message)
+          result = { outcome: 'resumed', message }
+        } else {
+          // keep the paused event so the next check tries again, and tell the owner once (the car would otherwise
+          // stay plugged in without charging)
+          if (state.resumeFailedEventId !== pausedId) {
+            state.resumeFailedEventId = pausedId
+            await notify(
+              `egmp-bluelink-hq-resume-failed-${pausedId}`,
+              t('peak.resumeFailedTitle'),
+              t('peak.resumeFailed'),
+            )
+          }
+          result = { outcome: 'failed', message: t('peak.failed'), nextCheck: new Date(now + RETRY_DELAY) }
+        }
       } else {
+        // unplugged or already charging: nothing to resume
+        state.pausedEventId = undefined
+        state.resumeFailedEventId = undefined
         result = next
           ? { outcome: 'upcoming', message: t('peak.next', { period: formatPeriod(next) }) }
           : { outcome: 'noEvent', message: t('peak.none') }
@@ -197,7 +218,7 @@ export async function runPeakCheck(
     } else {
       result = { outcome: 'noEvent', message: t('peak.none') }
     }
-    if (next) result.nextCheck = new Date(next.start + 60 * 1000)
+    if (next && !result.nextCheck) result.nextCheck = new Date(next.start + 60 * 1000)
   }
 
   writeState(state)

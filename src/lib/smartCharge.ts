@@ -31,6 +31,8 @@ const HOME_RADIUS = 300 // metres
 // Above this power the car is on a DC fast charger
 const DC_POWER_THRESHOLD = 11 // kW
 const FAILSAFE_DELAY = 10 * 60 * 1000
+// When the restart command fails, the plan is kept and the restart is tried again after this delay
+const RETRY_DELAY = 10 * 60 * 1000
 const FAILSAFE_ID = 'egmp-bluelink-smart-charge-failsafe'
 
 export interface ChargePlan {
@@ -156,8 +158,9 @@ export async function runSmartChargeCheck(config: Config, bl: Bluelink, status: 
         return undefined
       }
       if (Date.now() >= saved.start) {
-        // time to charge: restart (once), then forget the plan
-        if (!s.isCharging) await sendCommandAndWait(bl, 'startCharge')
+        // time to charge: restart, then forget the plan. If the command fails, the plan and the failsafe reminder are
+        // kept so the next check tries again (and the owner is still reminded if nothing works)
+        if (!s.isCharging && !(await sendCommandAndWait(bl, 'startCharge'))) return new Date(Date.now() + RETRY_DELAY)
         Keychain.remove(key)
         await Notification.removePending([FAILSAFE_ID])
         return undefined

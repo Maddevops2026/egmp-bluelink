@@ -461,6 +461,9 @@ const en = {
   'peak.none': 'No Hydro-Québec peak announced.',
   'peak.overridden': 'Peak {period}: charging forced, it will not be paused.',
   'peak.forced': 'Charging started, the current peak is ignored.',
+  'peak.resumeFailedTitle': 'Charging not resumed',
+  'peak.resumeFailed':
+    'The Hydro-Québec peak is over, but the charge could not be restarted. I will try again; you can also start it from the app.',
   'peak.failed': 'I could not send the charge command, please try again.',
 
   // Best time to charge (lib/smartCharge.ts)

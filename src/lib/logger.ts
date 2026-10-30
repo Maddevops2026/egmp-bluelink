@@ -1,5 +1,7 @@
 const SCRIPTABLE_DIR = '/var/mobile/Library/Mobile Documents/iCloud~dk~simonbs~Scriptable/Documents'
 const DEFAULT_MAX_SIZE = 100
+// Les journaux archivés plus vieux que ceci sont supprimés lors de la rotation (ils peuvent contenir des données sensibles)
+const ARCHIVE_MAX_AGE_DAYS = 14
 
 const loggingDateStringOptions = {
   year: 'numeric',
@@ -95,6 +97,27 @@ export class Logger {
       df.dateFormat = 'yyyyMMddHHmmssZ'
       this.previousFilepath = this.filepath.slice(0, this.filepath.length - 4) + '_' + df.string(date) + '.log'
       this.fm.move(this.filepath, this.previousFilepath)
+      this.purgeOldArchives()
+    }
+  }
+
+  /**
+   * Supprime les journaux archivés (nom_AAAAMMJJ....log) plus vieux que ARCHIVE_MAX_AGE_DAYS.
+   * Appelé à chaque rotation; ne doit jamais empêcher d'écrire dans le journal.
+   */
+  private purgeOldArchives() {
+    try {
+      const slash = this.filepath.lastIndexOf('/')
+      const dir = this.filepath.slice(0, slash)
+      const prefix = `${this.filepath.slice(slash + 1, -4)}_`
+      const limit = Date.now() - ARCHIVE_MAX_AGE_DAYS * 24 * 60 * 60 * 1000
+      for (const name of this.fm.listContents(dir)) {
+        if (!name.startsWith(prefix) || !name.endsWith('.log')) continue
+        const path = `${dir}/${name}`
+        if (path !== this.previousFilepath && this.fm.modificationDate(path)!.getTime() < limit) this.fm.remove(path)
+      }
+    } catch (_error) {
+      // purge is best effort
     }
   }
 

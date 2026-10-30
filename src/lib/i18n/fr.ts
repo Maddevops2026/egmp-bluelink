@@ -220,6 +220,16 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.geofence.distance': "Distance de l'auto",
   'config.geofence.lockWarning':
     "Bluelink verrouille l'auto même si une clé est à l'intérieur : ne vous éloignez jamais sans une clé ou cet iPhone, sinon vous pourriez rester enfermé dehors.",
+  'config.anomalySettings': "Détecteur d'anomalies",
+  'config.anomaly.title': "Détecteur d'anomalies",
+  'config.anomaly.subtitle': "Alertes quand un état de l'auto sort de l'ordinaire : une notification par événement",
+  'config.anomaly.enabled': 'Détecter les anomalies',
+  'config.anomaly.drainAlert': "Baisse de batterie à l'arrêt",
+  'config.anomaly.drainThreshold': "Alerter à partir d'une baisse de",
+  'config.anomaly.openAlert': 'Portière / fenêtre ouverte pendant les heures calmes (sauf habitude)',
+  'config.anomaly.quietStart': 'Début des heures calmes',
+  'config.anomaly.quietEnd': 'Fin des heures calmes',
+  'config.anomaly.chargeStopAlert': 'Recharge interrompue trop tôt',
   'config.healthSettings': 'Santé du véhicule',
   'config.health.title': 'Santé du véhicule',
   'config.health.subtitle':
@@ -666,6 +676,12 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'resale.noCharging': 'Aucune recharge enregistrée.',
   'resale.note':
     "Rapport produit par l'app e-GMP Bluelink d'après les états de l'auto lus et les données saisies par le propriétaire. La santé de la batterie est une ESTIMATION (pourcentage de l'auto, compteur de la borne et pertes de recharge) : le test de batterie du concessionnaire fait foi. Les quantités d'énergie sont estimées d'après le pourcentage de la batterie.",
+
+  // Anomaly detector
+  'anomaly.title': "État inhabituel de l'auto",
+  'anomaly.drain': "La batterie a perdu {drop} % en environ {hours} h à l'arrêt.",
+  'anomaly.open': 'Une portière, le coffre, le capot ou une fenêtre est ouvert à {time}, une heure inhabituelle.',
+  'anomaly.chargeStopped': "La recharge s'est arrêtée à {soc} % (cible {target} %) avant l'heure prévue.",
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

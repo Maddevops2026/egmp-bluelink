@@ -5,6 +5,7 @@
 import { Config, ClimateSeatSettingCool, ClimateSeatSettingWarm } from 'config'
 import type { Bluelink, ClimateRequest } from './bluelink-regions/base'
 import { sleep } from './util'
+import { noteCommandSent } from './commandLog'
 
 const DEFAULT_CLIMATE_DURATION = 15 // minutes
 
@@ -69,6 +70,7 @@ export function getCoolClimateRequest(config: Config, durationMinutes = DEFAULT_
 export async function sendCommandAndWait(bl: Bluelink, type: string, payload?: any): Promise<boolean> {
   const startTime = Date.now()
   let commandSent = false
+  noteCommandSent(type)
   bl.processRequest(type, payload, async () => {
     const lastCommand = bl.getLastCommandSent()
     if (lastCommand && lastCommand > startTime) commandSent = true

@@ -11,6 +11,7 @@ import { runPeakCheck, forceChargeDuringPeak } from 'lib/hqPeak'
 import { getChargeAdvice, runSmartChargeCheck } from 'lib/smartCharge'
 import { geocodeDestination, planTrip, describeTripPlan } from 'lib/tripPlanner'
 import { getMaintenanceSummary } from 'lib/maintenance'
+import { noteCommandSent } from 'lib/commandLog'
 import { describeParking, startParkingMeter } from 'lib/parking'
 import { getMonthlyReports, describeMonthlyReport, getMonthKey, formatMonth } from 'lib/chargingLog'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
@@ -303,6 +304,7 @@ async function stopCharge(bl: Bluelink): Promise<string> {
 }
 
 async function blRequest(bl: Bluelink, type: string, message: string, payload?: any): Promise<string> {
+  noteCommandSent(type) // lets the anomaly detector know a stop was intentional
   const startTime = Date.now()
   let commandSent = false
   let counter = 1

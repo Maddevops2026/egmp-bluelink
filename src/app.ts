@@ -41,6 +41,7 @@ import { statusColor } from 'lib/theme'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getHealthIssues, getHealthSummary } from 'lib/vehicleHealth'
 import { onStatusUpdate } from 'lib/statusHooks'
+import { noteCommandSent } from 'lib/commandLog'
 import { loadChargingLogScreen } from 'chargingLogView'
 import { loadTripPlanner } from 'tripView'
 import { loadMaintenanceScreen } from 'maintenanceView'
@@ -850,6 +851,7 @@ interface doAsyncUpdateProps {
 }
 async function doAsyncUpdate(props: doAsyncUpdateProps) {
   isUpdating = true
+  noteCommandSent(props.command) // lets the anomaly detector know a stop was intentional
 
   props.bl.processRequest(props.command, props.payload || undefined, async (isComplete, didSucceed, data) => {
     // deal with completion - set icon to checkmark to show success / fail

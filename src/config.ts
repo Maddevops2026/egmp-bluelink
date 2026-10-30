@@ -137,6 +137,7 @@ export interface Config {
   smartChargeConfig: SmartChargeConfig
   maintenanceConfig: MaintenanceConfig
   carbonConfig: CarbonConfig
+  anomalyConfig: AnomalyConfig
 }
 
 /** Winter features. Temperatures are always stored in Celsius and displayed in the user unit. */
@@ -157,6 +158,19 @@ export interface WinterConfig {
   snowAlertHour: number
   /** Overnight snowfall (centimetres) that triggers the alert - also makes departure preconditioning start earlier */
   snowAlertThresholdCm: number
+}
+
+/** Anomaly detector (see lib/anomalies.ts) */
+export interface AnomalyConfig {
+  enabled: boolean
+  drainAlert: boolean
+  /** Battery drop while parked (percent) that triggers an alert */
+  drainThreshold: number
+  openAlert: boolean
+  /** Quiet hours (local time) for the open door / window alert */
+  quietStart: number
+  quietEnd: number
+  chargeStopAlert: boolean
 }
 
 /** Home charging carbon credits (see lib/carbonCredits.ts) */
@@ -322,6 +336,7 @@ export interface FlattenedConfig {
   geofenceConfig: GeofenceConfig
   hqPeakConfig: HqPeakConfig
   smartChargeConfig: SmartChargeConfig
+  anomalyConfig: AnomalyConfig
 }
 
 // const SUPPORTED_REGIONS = ['canada']
@@ -373,6 +388,15 @@ const DEFAULT_CONFIG = {
     snowAlertEnabled: false,
     snowAlertHour: 20,
     snowAlertThresholdCm: 2,
+  },
+  anomalyConfig: {
+    enabled: false,
+    drainAlert: true,
+    drainThreshold: 3,
+    openAlert: true,
+    quietStart: 22,
+    quietEnd: 6,
+    chargeStopAlert: true,
   },
   carbonConfig: {
     enabled: false,
@@ -529,6 +553,15 @@ export function getHqPeakConfig(config: Config): HqPeakConfig {
  */
 export function getSmartChargeConfig(config: Config): SmartChargeConfig {
   return { ...DEFAULT_CONFIG.smartChargeConfig, ...(config.smartChargeConfig || {}) }
+}
+
+/**
+ * Anomaly detector settings merged with their defaults (older configs may miss some or all of them).
+ * @param config - The loaded config
+ * @returns Complete anomaly settings
+ */
+export function getAnomalyConfig(config: Config): AnomalyConfig {
+  return { ...DEFAULT_CONFIG.anomalyConfig, ...(config.anomalyConfig || {}) }
 }
 
 /**
@@ -913,6 +946,13 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
         customIcon: 'gear',
         faded: true,
         onClickFunction: loadGeofenceConfigScreen,
+      },
+      anomalyConfig: {
+        type: 'clickable',
+        label: t('config.anomalySettings'),
+        customIcon: 'gear',
+        faded: true,
+        onClickFunction: loadAnomalyConfigScreen,
       },
       healthConfig: {
         type: 'clickable',
@@ -1308,6 +1348,52 @@ export async function loadGeofenceConfigScreen() {
       },
     },
   })(getGeofenceConfig(getConfig()))
+}
+
+export async function loadAnomalyConfigScreen() {
+  return await form<AnomalyConfig>({
+    title: t('config.anomaly.title'),
+    subtitle: t('config.anomaly.subtitle'),
+    onSubmit: (anomalyConfig) => {
+      const config = getConfig()
+      config.anomalyConfig = { ...getAnomalyConfig(config), ...anomalyConfig }
+      setConfig(config)
+    },
+    onStateChange: (state, _previousState): Partial<AnomalyConfig> => {
+      return state
+    },
+    submitButtonText: t('common.save'),
+    fields: {
+      enabled: { type: 'checkbox', label: t('config.anomaly.enabled'), isRequired: false },
+      drainAlert: { type: 'checkbox', label: t('config.anomaly.drainAlert'), isRequired: false },
+      drainThreshold: {
+        type: 'dropdown',
+        label: t('config.anomaly.drainThreshold'),
+        options: [2, 3, 5, 8, 10],
+        mapDisplayValue: (value) => `${value} %`,
+        allowCustom: false,
+        isRequired: true,
+      },
+      openAlert: { type: 'checkbox', label: t('config.anomaly.openAlert'), isRequired: false },
+      quietStart: {
+        type: 'dropdown',
+        label: t('config.anomaly.quietStart'),
+        options: [20, 21, 22, 23, 0],
+        mapDisplayValue: (value) => formatHour(Number(value)),
+        allowCustom: false,
+        isRequired: true,
+      },
+      quietEnd: {
+        type: 'dropdown',
+        label: t('config.anomaly.quietEnd'),
+        options: [5, 6, 7, 8],
+        mapDisplayValue: (value) => formatHour(Number(value)),
+        allowCustom: false,
+        isRequired: true,
+      },
+      chargeStopAlert: { type: 'checkbox', label: t('config.anomaly.chargeStopAlert'), isRequired: false },
+    },
+  })(getAnomalyConfig(getConfig()))
 }
 
 export async function loadHealthConfigScreen() {

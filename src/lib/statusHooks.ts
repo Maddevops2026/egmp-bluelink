@@ -11,6 +11,7 @@ import { recordChargingStatus } from './chargingLog'
 import { updateMaintenance } from './maintenance'
 import { checkBetterProgram } from './carbonCredits'
 import { scheduleClaimReminders } from './claims'
+import { detectAnomalies } from './anomalies'
 
 /**
  * Runs the status based features. Never throws (each feature handles its own errors).
@@ -18,6 +19,7 @@ import { scheduleClaimReminders } from './claims'
  * @param status - Latest car status
  */
 export async function onStatusUpdate(config: Config, status: Status) {
+  await detectAnomalies(config, status)
   await recordChargingStatus(config, status)
   await updateChargeNotifications(config, status)
   await updateVehicleHealth(config, status)

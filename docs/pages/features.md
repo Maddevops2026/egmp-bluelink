@@ -172,3 +172,11 @@ From the battery health screen, "Export the resale file" creates a printable HTM
 
 Depuis l'écran de santé de la batterie, « Exporter le dossier de revente » crée un rapport HTML imprimable (ouvrez-le, puis Partager > Imprimer > Enregistrer en PDF) : auto, NIV et odomètre, santé estimée de la batterie avec son historique mensuel, derniers entretiens notés, et résumé de l'historique de recharge (recharges, kWh, part de recharge rapide, niveau moyen en fin de recharge). Les données estimées sont clairement indiquées.
 {: .fs-5 .fw-300 }
+
+## Anomaly Detector / Détecteur d'anomalies
+
+Optional (Settings > Anomaly Detector): each new car status is compared with the previous one and with your habits. You get one notification per event when the battery drops by at least 3 % (adjustable) while parked (odometer unchanged, not charging, over at least 6 hours), when a door, the trunk, the hood or a window is open during quiet hours (22 h to 6 h by default) unless that hour is usual for you, or when charging stops more than 10 % below its target and before the expected end without a stop requested by the app or Siri. Each kind of alert can be turned off.
+{: .fs-5 .fw-300 }
+
+En option (Réglages > Détecteur d'anomalies) : chaque nouvel état de l'auto est comparé au précédent et à vos habitudes. Vous recevez une notification par événement quand la batterie perd au moins 3 % (réglable) à l'arrêt (odomètre inchangé, pas de recharge, sur au moins 6 heures), quand une portière, le coffre, le capot ou une fenêtre est ouvert pendant les heures calmes (22 h à 6 h par défaut) sauf si c'est une habitude à cette heure, ou quand la recharge s'arrête plus de 10 % sous sa cible et avant l'heure prévue sans arrêt demandé par l'app ou Siri. Chaque type d'alerte peut être désactivé.
+{: .fs-5 .fw-300 }

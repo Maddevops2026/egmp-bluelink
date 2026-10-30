@@ -309,7 +309,8 @@ const batteryStatus = connect(({ state: { soc, range, isCharging, isPluggedIn } 
       { bgColor: panel, height: 70 },
     ),
     // the image is decorative: the percentage above carries the information for VoiceOver
-    Div([Img(gauge, { align: 'left', width: '92%' })], { bgColor: panel, height: 40 }),
+    // tall enough that the width, not the row height, limits the image: the pixels then reach the range text
+    Div([Img(gauge, { align: 'left', width: '100%' })], { bgColor: panel, height: 64 }),
   ])
 })
 
@@ -994,12 +995,12 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
 function menuGroupHeader(group: MenuGroup, isOpen: boolean, openGroups: string[]) {
   return Div(
     [
-      Img(SFSymbol.named(isOpen ? 'chevron.down' : 'chevron.right').image, { align: 'center', width: '12%' }),
+      // same icon column and text width as the status rows above, so everything lines up
+      Img(getTintedIcon(isOpen ? 'chevron-down' : 'chevron-right'), { align: 'center' }),
       P(t('menu.groupTitle', { title: t(group.titleKey), count: group.items.length }), {
         align: 'left',
         font: (n) => Font.semiboldSystemFont(n),
-        fontSize: 18,
-        width: '88%',
+        width: '70%',
       }),
     ],
     {

@@ -104,6 +104,14 @@ const icons: Record<string, icon> = {
     iconName: 'info.circle',
     color: Color.dynamic(Color.black(), Color.white()),
   },
+  'chevron-right': {
+    iconName: 'chevron.right',
+    color: Color.dynamic(Color.black(), Color.white()),
+  },
+  'chevron-down': {
+    iconName: 'chevron.down',
+    color: Color.dynamic(Color.black(), Color.white()),
+  },
   'twelve-volt': {
     iconName: 'minus.plus.batteryblock',
     color: Color.dynamic(Color.black(), Color.white()),

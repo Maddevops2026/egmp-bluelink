@@ -1,5 +1,6 @@
 import { getTable, Div, P, Spacer, confirm, form } from 'lib/scriptable-utils'
 import { getConfig, setConfig, getMaintenanceConfig, MaintenanceConfig } from 'config'
+import { getVehicleDistanceUnit } from 'lib/format'
 import type { Bluelink } from 'lib/bluelink-regions/base'
 import { t, getLocale } from 'lib/i18n'
 import { statusColor } from 'lib/theme'
@@ -47,7 +48,7 @@ const intro = connect(({ state: { odometer } }) => {
   const config = getConfig()
   const text = getMaintenanceConfig(config).enabled
     ? t('maintenance.odometer', {
-        odometer: `${Math.round(odometer).toLocaleString(getLocale())} ${config.distanceUnit}`,
+        odometer: `${Math.round(odometer).toLocaleString(getLocale())} ${getVehicleDistanceUnit(config)}`,
       })
     : t('maintenance.disabledHint')
   return Div([P(text, { align: 'left', fontSize: 15 })], { height: 60 })
@@ -99,8 +100,9 @@ const settingsRow = connect(({ state: { odometer } }) =>
  */
 export async function loadMaintenanceConfigScreen() {
   const config = getConfig()
-  const distances = config.distanceUnit === 'mi' ? DISTANCE_OPTIONS_MI : DISTANCE_OPTIONS_KM
-  const distanceLabel = (value: string) => `${Number(value).toLocaleString(getLocale())} ${config.distanceUnit}`
+  const distances = getVehicleDistanceUnit(config) === 'mi' ? DISTANCE_OPTIONS_MI : DISTANCE_OPTIONS_KM
+  const distanceLabel = (value: string) =>
+    `${Number(value).toLocaleString(getLocale())} ${getVehicleDistanceUnit(config)}`
   const monthLabel = (value: string) => t('maintenance.months', { months: value })
   return await form<MaintenanceConfig>({
     title: t('maintenance.settings'),

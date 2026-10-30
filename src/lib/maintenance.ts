@@ -10,6 +10,7 @@
 import { Config, getMaintenanceConfig, getMaintenanceIntervals, MaintenanceItemKey, MAINTENANCE_ITEMS } from 'config'
 import type { Status } from './bluelink-regions/base'
 import { t, TranslationKey, getLocale } from './i18n'
+import { getVehicleDistanceUnit } from './format'
 
 export interface MaintenanceRecord {
   odometer: number
@@ -118,7 +119,7 @@ export function markMaintenanceDone(key: MaintenanceItemKey, odometer: number) {
  * @returns The description
  */
 export function describeMaintenanceItem(config: Config, item: MaintenanceStatus): string {
-  const unit = config.distanceUnit
+  const unit = getVehicleDistanceUnit(config)
   const number = (value: number) => Math.round(value).toLocaleString(getLocale())
   if (!item.last) return t('maintenance.neverDone', { item: item.label })
   if (item.due) {

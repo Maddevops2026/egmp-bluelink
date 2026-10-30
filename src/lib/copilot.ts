@@ -14,6 +14,7 @@ import { t, getLanguage } from './i18n'
 import { getWeather, getMinimumTemperature } from './weather'
 import { readChargingSessions, getTemperatureBuckets } from './chargingLog'
 import { hasCopilotKey, getCopilotKey } from './copilotKey'
+import { getVehicleDistanceUnit } from './format'
 
 export { hasCopilotKey, setCopilotKey } from './copilotKey'
 
@@ -30,7 +31,7 @@ const REQUEST_TIMEOUT_SECONDS = 60
  */
 export async function buildCopilotContext(config: Config, status: Status): Promise<string> {
   const s = status.status
-  const unit = config.distanceUnit
+  const unit = getVehicleDistanceUnit(config)
   const lines = [
     `Car: ${[status.car.modelYear, status.car.modelName].filter(Boolean).join(' ')}, usable battery about ${getChargingLogConfig(config).batteryCapacityKwh} kWh`,
     `Battery: ${s.soc}%, estimated range ${s.range} ${unit} (Bluelink estimate)`,

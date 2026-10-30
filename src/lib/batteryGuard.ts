@@ -11,6 +11,7 @@
 import { Config, getBatteryGuardConfig } from 'config'
 import type { Status } from './bluelink-regions/base'
 import { t, getLocale } from './i18n'
+import { getVehicleDistanceUnit } from './format'
 
 export type GuardMode = 'v2l' | 'camping'
 
@@ -51,7 +52,7 @@ export function startGuard(config: Config, mode: GuardMode, status: Status): str
   const minSoc = mode === 'v2l' ? settings.v2lMinSoc : settings.campingMinSoc
   const state: GuardState = { mode, minSoc, startedAt: Date.now(), startSoc: status.status.soc, alerts: [] }
   Keychain.set(getKey(), JSON.stringify(state))
-  const range = getRangeAt(status, minSoc, config.distanceUnit)
+  const range = getRangeAt(status, minSoc, getVehicleDistanceUnit(config))
   return mode === 'v2l'
     ? t('guard.v2lStarted', { soc: status.status.soc, min: minSoc, range })
     : t('guard.campingStarted', { soc: status.status.soc, min: minSoc, range })
@@ -130,7 +131,7 @@ export async function checkBatteryGuard(config: Config, status: Status): Promise
       stopGuard() // plugged back in: nothing to guard any more
       return undefined
     }
-    const range = getRangeAt(status, s.soc, config.distanceUnit)
+    const range = getRangeAt(status, s.soc, getVehicleDistanceUnit(config))
     if (s.soc <= guard.minSoc && !guard.alerts.includes('minimum')) {
       await notify(t(guard.mode === 'v2l' ? 'guard.v2lMinimum' : 'guard.campingMinimum', { soc: s.soc, range }))
       guard.alerts.push('minimum')

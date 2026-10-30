@@ -9,6 +9,7 @@ import { t, getLocale } from './i18n'
 import { getBatteryHealth } from './batteryHealth'
 import { getMaintenanceStatus } from './maintenance'
 import { readChargingSessions, getSessionEnergy, formatMonth } from './chargingLog'
+import { getVehicleDistanceUnit } from './format'
 
 function escape(text: string): string {
   return text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] || c)
@@ -26,7 +27,7 @@ export function buildResaleReport(config: Config, status: Status): string {
   const date = (time: number) => new Date(time).toLocaleDateString(getLocale(), { dateStyle: 'medium' })
   const car = status.car
   const odometer = Math.max(status.status.odometer || 0, car?.odometer || 0)
-  const unit = config.distanceUnit
+  const unit = getVehicleDistanceUnit(config)
 
   // battery health (estimate)
   const health = getBatteryHealth(config)

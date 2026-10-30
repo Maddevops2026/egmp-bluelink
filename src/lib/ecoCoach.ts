@@ -11,6 +11,7 @@ import { Config, getChargingLogConfig, getWinterConfig } from 'config'
 import type { Status } from './bluelink-regions/base'
 import { t, TranslationKey, getLocale } from './i18n'
 import { readChargingSessions, ChargingSession } from './chargingLog'
+import { getVehicleDistanceUnit } from './format'
 
 // Consumption is only measured over this distance at least (short trips are too imprecise)
 const MIN_TRIP_DISTANCE = 10
@@ -62,7 +63,7 @@ function signedPercent(value: number): string {
  */
 export function getEcoTips(config: Config, status?: Status): string[] {
   const trips = getTripConsumptions(config, readChargingSessions())
-  const per = config.distanceUnit === 'mi' ? 'kWh/100 mi' : 'kWh/100 km'
+  const per = getVehicleDistanceUnit(config) === 'mi' ? 'kWh/100 mi' : 'kWh/100 km'
   const number = (value: number) => value.toLocaleString(getLocale(), { maximumFractionDigits: 1 })
   const lines: string[] = []
   const latest = trips[trips.length - 1]

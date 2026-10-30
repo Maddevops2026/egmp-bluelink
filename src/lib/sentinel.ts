@@ -12,7 +12,7 @@ import type { Status } from './bluelink-regions/base'
 import { t } from './i18n'
 import { getPhonePosition, distanceInMetres } from './location'
 import { getParkedPosition } from './geofence'
-import { formatDistance } from './format'
+import { formatDistance, getVehicleDistanceUnit } from './format'
 
 interface SentinelState {
   odometer?: number
@@ -67,7 +67,7 @@ export async function runSentinel(config: Config, status: Status) {
         : undefined)
     const phone = car ? await getPhonePosition() : undefined
     const distance = phone && car ? distanceInMetres(phone, car) : undefined
-    const unit = config.distanceUnit
+    const unit = getVehicleDistanceUnit(config)
 
     // the car drove while the iPhone stayed near where it was parked
     if (

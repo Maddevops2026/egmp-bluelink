@@ -13,6 +13,7 @@ import { Config, getChargingLogConfig } from 'config'
 import type { Status } from './bluelink-regions/base'
 import { getWeather } from './weather'
 import { t, getLocale } from './i18n'
+import { getVehicleDistanceUnit } from './format'
 
 // Above this power the car is on a DC fast charger (same rule as getChargingPowerString)
 const DC_POWER_THRESHOLD = 11 // kW
@@ -438,7 +439,7 @@ export function getMonthlyReports(config: Config): MonthlyReport[] {
       // gasoline comparison: L/100 km and price per litre, or mpg and price per gallon for miles
       const gasCost =
         distance !== undefined && distance > 0
-          ? config.distanceUnit === 'mi'
+          ? getVehicleDistanceUnit(config) === 'mi'
             ? (distance / logConfig.gasConsumption) * logConfig.gasPrice
             : (distance / 100) * logConfig.gasConsumption * logConfig.gasPrice
           : undefined
@@ -500,7 +501,7 @@ export function describeMonthlyReport(config: Config, report: MonthlyReport): st
     value.toLocaleString(getLocale(), { style: 'currency', currency: logConfig.currency })
   const number = (value: number) => value.toLocaleString(getLocale(), { maximumFractionDigits: 0 })
   const parts = []
-  if (report.distance !== undefined) parts.push(`${number(report.distance)} ${config.distanceUnit}`)
+  if (report.distance !== undefined) parts.push(`${number(report.distance)} ${getVehicleDistanceUnit(config)}`)
   parts.push(
     t(report.sessions === 1 ? 'report.energyOne' : 'report.energy', {
       kwh: number(report.energyKwh),

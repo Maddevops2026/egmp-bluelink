@@ -3,6 +3,7 @@ import { getConfig, setConfig, getMileageConfig, MileageConfig } from 'config'
 import { t, getLocale } from 'lib/i18n'
 import { statusColor } from 'lib/theme'
 import { readTrips, getTripDistance, updateTrip, buildMileageCsv, MileageTrip } from 'lib/mileage'
+import { getVehicleDistanceUnit } from 'lib/format'
 
 const { present, connect, setState } = getTable<{ trips: MileageTrip[] }>({ name: 'Business Mileage' })
 
@@ -34,8 +35,8 @@ const totals = connect(({ state: { trips } }) => {
       P(
         t('mileage.totals', {
           year,
-          business: `${business.toLocaleString(getLocale())} ${config.distanceUnit}`,
-          personal: `${personal.toLocaleString(getLocale())} ${config.distanceUnit}`,
+          business: `${business.toLocaleString(getLocale())} ${getVehicleDistanceUnit(config)}`,
+          personal: `${personal.toLocaleString(getLocale())} ${getVehicleDistanceUnit(config)}`,
           share,
         }),
         { align: 'left', fontSize: 15 },
@@ -58,7 +59,7 @@ const tripRows = connect(({ state: { trips } }) => {
               new Date(trip.start).toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' }),
               t(trip.category === 'business' ? 'mileage.business' : 'mileage.personal'),
               trip.end !== undefined
-                ? `${Math.round(getTripDistance(trip))} ${config.distanceUnit}`
+                ? `${Math.round(getTripDistance(trip))} ${getVehicleDistanceUnit(config)}`
                 : t('mileage.inProgress'),
               trip.destination,
               trip.purpose,

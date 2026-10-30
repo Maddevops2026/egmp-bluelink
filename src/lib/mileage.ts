@@ -10,6 +10,7 @@
 import { Config, getMileageConfig } from 'config'
 import type { Status } from './bluelink-regions/base'
 import { t, getLocale } from './i18n'
+import { getVehicleDistanceUnit } from './format'
 
 const BUSINESS_EVENT_WINDOW = 2 * 60 * 60 * 1000 // 2 hours
 
@@ -102,7 +103,7 @@ export async function startTrip(
   writeTrips(trips)
   return t('mileage.started', {
     category: t(trip.category === 'business' ? 'mileage.business' : 'mileage.personal'),
-    odometer: `${Math.round(trip.odometerStart)} ${config.distanceUnit}`,
+    odometer: `${Math.round(trip.odometerStart)} ${getVehicleDistanceUnit(config)}`,
     purpose: trip.purpose || t('mileage.noPurpose'),
   })
 }
@@ -123,7 +124,7 @@ export function endTrip(config: Config, status: Status, saidDestination?: string
   if (saidDestination) open.destination = saidDestination
   writeTrips(trips)
   return t('mileage.ended', {
-    distance: `${Math.round(open.odometerEnd - open.odometerStart)} ${config.distanceUnit}`,
+    distance: `${Math.round(open.odometerEnd - open.odometerStart)} ${getVehicleDistanceUnit(config)}`,
     category: t(open.category === 'business' ? 'mileage.business' : 'mileage.personal'),
   })
 }
@@ -159,7 +160,7 @@ export function buildMileageCsv(config: Config, year: number, businessOnly: bool
     t('mileage.csv.date'),
     t('mileage.csv.destination'),
     t('mileage.csv.purpose'),
-    t('mileage.csv.distance', { unit: config.distanceUnit }),
+    t('mileage.csv.distance', { unit: getVehicleDistanceUnit(config) }),
     t('mileage.csv.odometerStart'),
     t('mileage.csv.odometerEnd'),
     t('mileage.csv.category'),

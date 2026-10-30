@@ -15,6 +15,7 @@ import { formatTemperature, formatSnowfall } from './lib/weather'
 import { formatDistance } from './lib/format'
 import { getPhonePosition } from './lib/location'
 import { setCopilotKey, hasCopilotKey } from './lib/copilotKey'
+import { getVehicleDistanceUnit } from 'lib/format'
 
 // Shown (masked) in the settings when a key is saved - the real key never goes back into the form
 const COPILOT_KEY_PLACEHOLDER = 'saved-key'
@@ -581,7 +582,9 @@ export function getHealthConfig(config: Config): HealthConfig {
 export function getChargingLogConfig(config: Config): ChargingLogConfig {
   // gasoline comparison defaults depend on the distance unit (L/100 km and $/L, or mpg and $/gal)
   const gasDefaults =
-    config.distanceUnit === 'mi' ? { gasPrice: 3.5, gasConsumption: 28 } : { gasPrice: 1.65, gasConsumption: 8.5 }
+    getVehicleDistanceUnit(config) === 'mi'
+      ? { gasPrice: 3.5, gasConsumption: 28 }
+      : { gasPrice: 1.65, gasConsumption: 8.5 }
   return { ...DEFAULT_CONFIG.chargingLogConfig, ...gasDefaults, ...(config.chargingLogConfig || {}) }
 }
 

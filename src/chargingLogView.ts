@@ -1,5 +1,6 @@
 import { getTable, Div, P, Spacer, destructiveConfirm, form, quickOptions, textInput } from 'lib/scriptable-utils'
 import { getConfig, setConfig, getChargingLogConfig, ChargingLogConfig, Config } from 'config'
+import { getVehicleDistanceUnit } from 'lib/format'
 import { t, getLocale } from 'lib/i18n'
 import { statusColor } from 'lib/theme'
 import { getMonthCredits } from 'lib/carbonCredits'
@@ -207,12 +208,14 @@ const temperatureSection = connect(({ state: { sessions } }) => {
   const config = getConfig()
   const buckets = getTemperatureBuckets(config, sessions).filter((bucket) => bucket.samples > 0)
   if (buckets.length === 0) return Spacer()
-  const per = config.distanceUnit === 'mi' ? 'kWh/100 mi' : 'kWh/100 km'
+  const per = getVehicleDistanceUnit(config) === 'mi' ? 'kWh/100 mi' : 'kWh/100 km'
   const rows = buckets.map((bucket) => {
     const parts = [formatBucket(config, bucket)]
     if (bucket.consumption !== undefined) parts.push(`${formatNumber(bucket.consumption)} ${per}`)
     if (bucket.rangeAtFull !== undefined)
-      parts.push(t('log.rangeAtFull', { range: formatNumber(bucket.rangeAtFull, 0), unit: config.distanceUnit }))
+      parts.push(
+        t('log.rangeAtFull', { range: formatNumber(bucket.rangeAtFull, 0), unit: getVehicleDistanceUnit(config) }),
+      )
     return P(parts.join(' · '), { align: 'left', fontSize: 15 })
   })
   return Div(
@@ -398,13 +401,16 @@ export async function loadChargingLogConfigScreen() {
       },
       gasPrice: {
         type: 'numberValue',
-        label: getConfig().distanceUnit === 'mi' ? t('config.log.gasPriceGallon') : t('config.log.gasPriceLitre'),
+        label:
+          getVehicleDistanceUnit(getConfig()) === 'mi' ? t('config.log.gasPriceGallon') : t('config.log.gasPriceLitre'),
         isRequired: true,
       },
       gasConsumption: {
         type: 'numberValue',
         label:
-          getConfig().distanceUnit === 'mi' ? t('config.log.gasConsumptionMpg') : t('config.log.gasConsumptionL100'),
+          getVehicleDistanceUnit(getConfig()) === 'mi'
+            ? t('config.log.gasConsumptionMpg')
+            : t('config.log.gasConsumptionL100'),
         isRequired: true,
       },
       monthlyNotification: {

@@ -15,6 +15,7 @@ import { t, getLocale, getLanguage } from './i18n'
 import { getFastChargers, FastChargerSite } from './chargers'
 import { distanceInMetres, getPhonePosition } from './location'
 import { getWeather } from './weather'
+import { getVehicleDistanceUnit } from './format'
 
 const OSRM_URL = 'https://router.project-osrm.org/route/v1/driving'
 const OPEN_METEO_GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search'
@@ -136,7 +137,7 @@ export async function planTrip(config: Config, status: Status, destination: Plac
   if (!route) return undefined
 
   // distance units: the Bluelink range is in the user unit, the route in km
-  const toKm = config.distanceUnit === 'mi' ? 1.609 : 1
+  const toKm = getVehicleDistanceUnit(config) === 'mi' ? 1.609 : 1
   const soc = Math.max(status.status.soc, 1)
   const rangeAtFullKm = ((status.status.range * toKm) / soc) * 100
   const weather = await getWeather(status.status.location)

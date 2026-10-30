@@ -754,6 +754,12 @@ const en = {
 
   // Trip planner (lib/tripPlanner.ts)
   'app.tripPlanner': 'Plan a Trip',
+  'menu.trips': 'Trips',
+  'menu.charging': 'Charging and costs',
+  'menu.health': 'Health and maintenance',
+  'menu.labs': 'Labs',
+  'menu.tools': 'Tools',
+  'menu.groupTitle': '{title} ({count})',
   'trip.title': 'Trip plan',
   'trip.compareTitle': 'Compare routes',
   'trip.compareOption': 'Choose route {number}',

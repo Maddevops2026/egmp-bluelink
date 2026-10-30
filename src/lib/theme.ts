@@ -44,6 +44,14 @@ export function widgetColor(light: Color, dark: Color): Color {
   return Color.dynamic(light, dark)
 }
 
+/**
+ * Background of the battery panel on the main screen (snow in light mode, deep blue-grey in dark mode).
+ * @returns A dynamic color that follows the iPhone appearance
+ */
+export function panelColor(): Color {
+  return adaptiveColor(new Color('E6EEF3'), new Color('15232E'))
+}
+
 /** @returns Widget background color (white / black) */
 export function widgetBackgroundColor(): Color {
   return widgetColor(new Color('FFFFFF'), new Color('000000'))
@@ -72,6 +80,16 @@ export type StatusColor = keyof typeof STATUS_COLORS
  */
 export function statusColor(name: StatusColor): Color {
   return adaptiveColor(new Color(STATUS_COLORS[name].light), STATUS_COLORS[name].dark())
+}
+
+/**
+ * Status color for one given appearance, for drawn images (a DrawContext cannot use a dynamic color).
+ * @param name - Status color name
+ * @param isDark - True for the dark appearance
+ * @returns The light variant (darker, readable on white) or the system color used on dark backgrounds
+ */
+export function statusColorValue(name: StatusColor, isDark: boolean): Color {
+  return isDark ? STATUS_COLORS[name].dark() : new Color(STATUS_COLORS[name].light)
 }
 
 /**

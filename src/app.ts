@@ -31,14 +31,15 @@ import {
   loadTintedIcons,
   getTintedIcon,
   getAngledTintedIconAsync,
-  calculateBatteryIcon,
   getChargingIcon,
   dateStringOptions,
   getChargeCompletionString,
   getChargingPowerString,
 } from 'lib/util'
 import { t, getLocale } from 'lib/i18n'
-import { statusColor } from 'lib/theme'
+import { statusColor, panelColor } from 'lib/theme'
+import { drawPixelGauge } from 'lib/pixelGauge'
+import { MENU_GROUPS, toggleMenuGroup, type MenuGroup, type MenuItemId } from 'lib/menuGroups'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getHealthIssues, getHealthSummary } from 'lib/vehicleHealth'
 import { onStatusUpdate } from 'lib/statusHooks'
@@ -106,6 +107,8 @@ const { present, connect, setState } = getTable<{
   updatingActions: updatingActions | undefined
   appIcon: Image
   chargeLimit: ChargeLimit | undefined
+  /** Identifiers of the tool groups that are open (all closed at launch) */
+  openMenuGroups: string[]
 }>({
   name: 'Testing',
 })
@@ -173,13 +176,15 @@ export async function createApp(config: Config, bl: Bluelink) {
       twelveSoc: cachedStatus.status.twelveSoc,
       appIcon: appIcon,
       chargeLimit: cachedStatus.status.chargeLimit,
+      openMenuGroups: [],
     },
     render: () => [
       pageTitle(),
       batteryStatus(bl),
       pageImage(bl),
       pageIcons(bl),
-      Spacer({ rowHeight: 150 }),
+      pageMenu(bl),
+      Spacer({ rowHeight: 60 }),
       settings(bl),
     ],
   })
@@ -277,31 +282,35 @@ const settings = (bl: Bluelink) => {
   )
 }
 
+/**
+ * Large percentage font: DIN Alternate (road signage typeface, shipped with iOS). Falls back to the bold system font
+ * if iOS does not know it.
+ */
+function heroFont(size: number): Font {
+  try {
+    return new Font('DINAlternate-Bold', size)
+  } catch (_error) {
+    return Font.boldSystemFont(size)
+  }
+}
+
+// Battery panel: the percentage, the range and the pixel gauge, on a tinted background
 const batteryStatus = connect(({ state: { soc, range, isCharging, isPluggedIn } }, bl: Bluelink) => {
   const chargingIcon = getChargingIcon(isCharging, isPluggedIn)
-  const icons: DivChild[] = []
-  icons.push(
-    Img(getTintedIcon(calculateBatteryIcon(soc)), {
-      align: 'left',
-      width: '18%',
-    }),
-  )
-  if (chargingIcon) {
-    icons.push(
-      Img(getTintedIcon(chargingIcon), {
-        align: 'left',
-      }),
-    )
-  }
-  return Div(
-    icons.concat([
-      P(`${soc.toString()}% (~ ${range} ${bl.getDistanceUnit()})`, {
-        align: 'left',
-        fontSize: 22,
-        width: '90%',
-      }),
-    ]),
-  )
+  const panel = panelColor()
+  const gauge = drawPixelGauge(soc, isCharging, Device.isUsingDarkAppearance())
+  return Div([
+    Div(
+      [
+        P(`${soc.toString()} %`, { align: 'left', font: heroFont, fontSize: 54, width: '40%' }),
+        chargingIcon ? Img(getTintedIcon(chargingIcon), { align: 'left', width: '12%' }) : undefined,
+        P(`~ ${range} ${bl.getDistanceUnit()}`, { align: 'right', fontSize: 22, width: chargingIcon ? '48%' : '60%' }),
+      ],
+      { bgColor: panel, height: 70 },
+    ),
+    // the image is decorative: the percentage above carries the information for VoiceOver
+    Div([Img(gauge, { align: 'left', width: '92%' })], { bgColor: panel, height: 40 }),
+  ])
 })
 
 const pageIcons = connect(
@@ -700,19 +709,33 @@ const pageIcons = connect(
           },
         },
       ),
-      // trip planner with Circuit électrique fast charging stops
+    ])
+  },
+)
+
+/**
+ * Rows of the tools menu. Each row is built only when its group is open (see pageMenu).
+ * @param bl - Bluelink API, used by the rows that read or command the car
+ * @returns A builder per row, by identifier
+ */
+function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
+  return {
+    // trip planner with Circuit électrique fast charging stops
+    tripPlanner: () =>
       Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('app.tripPlanner'), { align: 'left', width: '70%' })], {
         onTap() {
           loadTripPlanner(bl)
         },
       }),
-      // parking: position, walking directions, parking meter timer
+    // parking: position, walking directions, parking meter timer
+    parking: () =>
       Div([Img(getTintedIcon('parking'), { align: 'center' }), P(t('app.parking'), { align: 'left', width: '70%' })], {
         onTap() {
           loadParkingMenu(bl)
         },
       }),
-      // maintenance reminders (real odometer, Québec winter tires)
+    // maintenance reminders (real odometer, Québec winter tires)
+    maintenance: () =>
       Div(
         [
           Img(getTintedIcon('maintenance'), { align: 'center' }),
@@ -724,6 +747,7 @@ const pageIcons = connect(
           },
         },
       ),
+    departureAdvice: () =>
       Div(
         [
           Img(getTintedIcon('copilot'), { align: 'center' }),
@@ -763,6 +787,7 @@ const pageIcons = connect(
           },
         },
       ),
+    v2lSimulation: () =>
       Div(
         [
           Img(getTintedIcon('copilot'), { align: 'center' }),
@@ -774,6 +799,7 @@ const pageIcons = connect(
           },
         },
       ),
+    familyCard: () =>
       Div(
         [
           Img(getTintedIcon('copilot'), { align: 'center' }),
@@ -785,6 +811,7 @@ const pageIcons = connect(
           },
         },
       ),
+    tripSandbox: () =>
       Div(
         [Img(getTintedIcon('trip'), { align: 'center' }), P(t('tripTools.sandbox'), { align: 'left', width: '70%' })],
         {
@@ -793,6 +820,7 @@ const pageIcons = connect(
           },
         },
       ),
+    expenses: () =>
       Div(
         [Img(getTintedIcon('trip'), { align: 'center' }), P(t('tripTools.expenses'), { align: 'left', width: '70%' })],
         {
@@ -801,6 +829,7 @@ const pageIcons = connect(
           },
         },
       ),
+    breakdownKit: () =>
       Div(
         [Img(getTintedIcon('trip'), { align: 'center' }), P(t('tripTools.breakdown'), { align: 'left', width: '70%' })],
         {
@@ -809,11 +838,13 @@ const pageIcons = connect(
           },
         },
       ),
+    rangeTwin: () =>
       Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('innovation.twin'), { align: 'left', width: '70%' })], {
         onTap: async () => {
           await showPersonalRange(bl)
         },
       }),
+    communityReports: () =>
       Div(
         [
           Img(getTintedIcon('trip'), { align: 'center' }),
@@ -825,6 +856,7 @@ const pageIcons = connect(
           },
         },
       ),
+    homeSnapshot: () =>
       Div(
         [Img(getTintedIcon('copilot'), { align: 'center' }), P(t('innovation.home'), { align: 'left', width: '70%' })],
         {
@@ -833,26 +865,31 @@ const pageIcons = connect(
           },
         },
       ),
+    forecastLearning: () =>
       Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('learning.title'), { align: 'left', width: '70%' })], {
         onTap: async () => {
           await showForecastLearning()
         },
       }),
+    winterLab: () =>
       Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('winter.title'), { align: 'left', width: '70%' })], {
         onTap: async () => {
           await showWinterLab()
         },
       }),
+    mutualAid: () =>
       Div([Img(getTintedIcon('copilot'), { align: 'center' }), P(t('aid.title'), { align: 'left', width: '70%' })], {
         onTap: async () => {
           await showV2lMutualAid()
         },
       }),
+    breakdownLab: () =>
       Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('lab.title'), { align: 'left', width: '70%' })], {
         onTap: async () => {
           await showBreakdownLab()
         },
       }),
+    resilience: () =>
       Div(
         [Img(getTintedIcon('trip'), { align: 'center' }), P(t('resilience.title'), { align: 'left', width: '70%' })],
         {
@@ -861,6 +898,7 @@ const pageIcons = connect(
           },
         },
       ),
+    chargeAudit: () =>
       Div(
         [Img(getTintedIcon('trip'), { align: 'center' }), P(t('chargeAudit.title'), { align: 'left', width: '70%' })],
         {
@@ -869,22 +907,26 @@ const pageIcons = connect(
           },
         },
       ),
+    dataRadar: () =>
       Div([Img(getTintedIcon('copilot'), { align: 'center' }), P(t('radar.title'), { align: 'left', width: '70%' })], {
         onTap: async () => {
           await showDataRadar(bl)
         },
       }),
+    decisionTraces: () =>
       Div([Img(getTintedIcon('copilot'), { align: 'center' }), P(t('trace.title'), { align: 'left', width: '70%' })], {
         onTap: async () => {
           await showDecisionTraces()
         },
       }),
+    sharedCharger: () =>
       Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('shared.title'), { align: 'left', width: '70%' })], {
         onTap: async () => {
           await showSharedChargerPlan()
         },
       }),
-      // AI copilot: a question in natural language, answered with the car context
+    // AI copilot: a question in natural language, answered with the car context
+    copilot: () =>
       Div(
         [Img(getTintedIcon('copilot'), { align: 'center' }), P(t('copilot.title'), { align: 'left', width: '70%' })],
         {
@@ -895,7 +937,8 @@ const pageIcons = connect(
           },
         },
       ),
-      // simplified mode: big buttons, spoken feedback
+    // simplified mode: big buttons, spoken feedback
+    simplifiedMode: () =>
       Div(
         [Img(getTintedIcon('simplified'), { align: 'center' }), P(t('a11y.title'), { align: 'left', width: '70%' })],
         {
@@ -904,7 +947,8 @@ const pageIcons = connect(
           },
         },
       ),
-      // business mileage log (taxes)
+    // business mileage log (taxes)
+    mileage: () =>
       Div(
         [Img(getTintedIcon('mileage'), { align: 'center' }), P(t('mileage.title'), { align: 'left', width: '70%' })],
         {
@@ -913,7 +957,8 @@ const pageIcons = connect(
           },
         },
       ),
-      // long term battery health estimate (warranty file)
+    // long term battery health estimate (warranty file)
+    batteryHealth: () =>
       Div(
         [Img(getTintedIcon('battery-health'), { align: 'center' }), P(t('soh.title'), { align: 'left', width: '70%' })],
         {
@@ -922,13 +967,15 @@ const pageIcons = connect(
           },
         },
       ),
-      // home charger profitability: carbon credits, net cost, advice
+    // home charger profitability: carbon credits, net cost, advice
+    profit: () =>
       Div([Img(getTintedIcon('profit'), { align: 'center' }), P(t('profit.title'), { align: 'left', width: '70%' })], {
         onTap() {
           loadProfitScreen()
         },
       }),
-      // charging log: sessions, winter effect and CSV export
+    // charging log: sessions, winter effect and CSV export
+    chargingLog: () =>
       Div(
         [
           Img(getTintedIcon('charging-log'), { align: 'center' }),
@@ -940,9 +987,39 @@ const pageIcons = connect(
           },
         },
       ),
-    ])
-  },
-)
+  }
+}
+
+/** Title row of a tool group: tap to open or close it. The count and the chevron tell what is inside. */
+function menuGroupHeader(group: MenuGroup, isOpen: boolean, openGroups: string[]) {
+  return Div(
+    [
+      Img(SFSymbol.named(isOpen ? 'chevron.down' : 'chevron.right').image, { align: 'center', width: '12%' }),
+      P(t('menu.groupTitle', { title: t(group.titleKey), count: group.items.length }), {
+        align: 'left',
+        font: (n) => Font.semiboldSystemFont(n),
+        fontSize: 18,
+        width: '88%',
+      }),
+    ],
+    {
+      onTap() {
+        setState({ openMenuGroups: toggleMenuGroup(openGroups, group.id) })
+      },
+    },
+  )
+}
+
+// Tools menu: five groups, closed at launch so the main screen stays short
+const pageMenu = connect(({ state: { openMenuGroups } }, bl: Bluelink) => {
+  const items = getMenuItems(bl)
+  return Div(
+    MENU_GROUPS.flatMap((group) => {
+      const isOpen = openMenuGroups.includes(group.id)
+      return [menuGroupHeader(group, isOpen, openMenuGroups), ...(isOpen ? group.items.map((id) => items[id]()) : [])]
+    }),
+  )
+})
 
 const pageImage = connect(({ state: { appIcon, updatingActions } }, bl: Bluelink) => {
   return Div([Img(appIcon)], {

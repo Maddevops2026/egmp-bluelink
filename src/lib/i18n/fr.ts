@@ -774,6 +774,12 @@ const fr: Partial<Record<TranslationKey, string>> = {
 
   // Trip planner
   'app.tripPlanner': 'Planifier un trajet',
+  'menu.trips': 'Trajets',
+  'menu.charging': 'Recharge et coûts',
+  'menu.health': 'Santé et entretien',
+  'menu.labs': 'Laboratoires',
+  'menu.tools': 'Outils',
+  'menu.groupTitle': '{title} ({count})',
   'trip.title': 'Plan du trajet',
   'trip.compareTitle': 'Comparer les trajets',
   'trip.compareOption': 'Choisir le trajet {number}',

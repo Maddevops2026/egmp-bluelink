@@ -121,6 +121,8 @@ const en = {
   'about.noPreviousVersion': 'There is no previous version of {file}',
   'about.downloadError': 'Download Error',
   'about.downloadFailed': 'Failed to download release: {code}',
+  'about.invalidDownload': 'The downloaded file is not a valid script. Your current version was kept.',
+  'about.backupFailed': 'Could not back up the current script. The update was cancelled.',
 
   // Settings screens (config.ts)
   'config.title': 'Bluelink Configuration settings',

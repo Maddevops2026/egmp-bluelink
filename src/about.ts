@@ -6,6 +6,10 @@ import { statusColor } from './lib/theme'
 
 const SCRIPTABLE_DIR = '/var/mobile/Library/Mobile Documents/iCloud~dk~simonbs~Scriptable/Documents'
 const logger = getAppLogger()
+// En-tête que le build ajoute en tout début de fichier (voir rollup-plugin-add-file-icon-settings.ts)
+const SCRIPTABLE_HEADER_MARKER = 'Variables used by Scriptable.'
+// Le script compilé fait plusieurs centaines de Ko; en dessous, le téléchargement est forcément invalide
+const MIN_SCRIPT_SIZE = 10_000
 
 export function doDowngrade(appFile = `${Script.name()}.js`) {
   const fm = FileManager.iCloud()
@@ -21,17 +25,35 @@ async function doUpgrade(url: string, appFile = `${Script.name()}.js`) {
   const req = new Request(url)
   const data = await req.load()
   if (req.response.statusCode === 200) {
-    const fm = FileManager.iCloud()
-    // try to backup current script - log errors, script could have been renamed for example
-    try {
-      if (fm.fileExists(`${SCRIPTABLE_DIR}/${appFile}.backup`)) {
-        fm.remove(`${SCRIPTABLE_DIR}/${appFile}.backup`)
-      }
-      fm.move(`${SCRIPTABLE_DIR}/${appFile}`, `${SCRIPTABLE_DIR}/${appFile}.backup`)
-    } catch (e) {
-      logger.log(`Failed to backup current script: ${e}`)
+    // Un HTTP 200 ne garantit pas un script valide (page d'erreur, fichier vide...): on contrôle avant de remplacer
+    const content = data.toRawString()
+    if (content.length < MIN_SCRIPT_SIZE || !content.startsWith(`// ${SCRIPTABLE_HEADER_MARKER}`)) {
+      logger.log(`Downloaded update rejected: unexpected content (${content.length} bytes)`)
+      OK(t('about.downloadError'), { message: t('about.invalidDownload') })
+      return
     }
-    fm.write(`${SCRIPTABLE_DIR}/${appFile}`, data)
+
+    const fm = FileManager.iCloud()
+    const backupPath = `${SCRIPTABLE_DIR}/${appFile}.backup`
+    // Sans sauvegarde récupérable, on n'écrase pas le script actuel
+    try {
+      if (fm.fileExists(backupPath)) {
+        fm.remove(backupPath)
+      }
+      fm.move(`${SCRIPTABLE_DIR}/${appFile}`, backupPath)
+    } catch (e) {
+      logger.log(`Failed to backup current script, update aborted: ${e}`)
+      OK(t('about.downloadError'), { message: t('about.backupFailed') })
+      return
+    }
+    try {
+      fm.write(`${SCRIPTABLE_DIR}/${appFile}`, data)
+    } catch (e) {
+      // l'écriture a échoué: on remet l'ancienne version en place
+      logger.log(`Failed to write update, restoring backup: ${e}`)
+      fm.move(backupPath, `${SCRIPTABLE_DIR}/${appFile}`)
+      OK(t('about.downloadError'), { message: t('about.backupFailed') })
+    }
   } else {
     OK(t('about.downloadError'), { message: t('about.downloadFailed', { code: req.response.statusCode }) })
   }

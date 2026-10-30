@@ -123,6 +123,8 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'about.noPreviousVersion': "Il n'y a aucune version précédente de {file}",
   'about.downloadError': 'Erreur de téléchargement',
   'about.downloadFailed': 'Échec du téléchargement de la version : {code}',
+  'about.invalidDownload': "Le fichier téléchargé n'est pas un script valide. Votre version actuelle a été conservée.",
+  'about.backupFailed': 'Impossible de sauvegarder le script actuel. La mise à jour a été annulée.',
 
   // Settings screens
   'config.title': 'Réglages Bluelink',

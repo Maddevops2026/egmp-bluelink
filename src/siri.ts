@@ -20,7 +20,7 @@ import { startTrip, endTrip } from 'lib/mileage'
 import { describeParking, startParkingMeter } from 'lib/parking'
 import { getMonthlyReports, describeMonthlyReport, getMonthKey, formatMonth } from 'lib/chargingLog'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
-import { getWarmClimateRequest, getCoolClimateRequest } from 'lib/climate'
+import { getWarmClimateRequest, getCoolClimateRequest, getClimateOffRequest } from 'lib/climate'
 import { runPreconditionCheck, setManualDeparture, MAX_MANUAL_DEPARTURE } from 'lib/precondition'
 
 const SIRI_LOG_FILE = 'egmp-bluelink-siri.log'
@@ -234,15 +234,12 @@ async function storm(bl: Bluelink): Promise<string> {
 }
 
 async function climateOff(bl: Bluelink): Promise<string> {
-  const config = bl.getConfig()
-  return await blRequest(bl, 'climate', t('siri.climateOff', { car: getCarReference(bl) }), {
-    enable: false,
-    frontDefrost: false,
-    rearDefrost: false,
-    steering: false,
-    temp: config.climateTempCold,
-    durationMinutes: 15,
-  } as ClimateRequest)
+  return await blRequest(
+    bl,
+    'climate',
+    t('siri.climateOff', { car: getCarReference(bl) }),
+    getClimateOffRequest(bl.getConfig()),
+  )
 }
 
 async function customClimate(bl: Bluelink, data: CustomClimateConfig): Promise<string> {

@@ -197,7 +197,10 @@ import { onStatusUpdate } from './lib/statusHooks'
       // opening the app restarts a delayed charge when its time has come (also from the safety notification)
       runSmartChargeCheck(blConfig, bl, bl.getCachedStatus())
       // simplified mode (big buttons, spoken feedback) when chosen in the settings
-      const resp = blConfig.simplifiedMode ? await loadSimplifiedScreen(blConfig, bl) : await createApp(blConfig, bl)
+      // (with a button to open the full app)
+      const resp = blConfig.simplifiedMode
+        ? await loadSimplifiedScreen(blConfig, bl, () => createApp(blConfig, bl))
+        : await createApp(blConfig, bl)
       // @ts-ignore - undocumented api
       App.close() // add this back after dev
       Script.complete()

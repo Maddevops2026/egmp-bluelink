@@ -60,6 +60,39 @@ export function getCoolClimateRequest(config: Config, durationMinutes = DEFAULT_
 }
 
 /**
+ * Climate stop request (the API only looks at enable: false, the other fields keep the request valid).
+ * @param config - App config
+ * @returns The climate request
+ */
+export function getClimateOffRequest(config: Config): ClimateRequest {
+  return {
+    enable: false,
+    frontDefrost: false,
+    rearDefrost: false,
+    steering: false,
+    temp: config.climateTempCold,
+    durationMinutes: DEFAULT_CLIMATE_DURATION,
+  } as ClimateRequest
+}
+
+/**
+ * Sends a command and waits for the car's answer, like the app buttons do (can take a minute or more). For the app
+ * only: a widget or Siri cannot wait that long, they use sendCommandAndWait.
+ * @param bl - Bluelink instance
+ * @param type - processRequest command type (ex: 'lock')
+ * @param payload - Command payload
+ * @returns True when the car confirmed the command
+ */
+export function sendCommandAndWaitForCar(bl: Bluelink, type: string, payload?: any): Promise<boolean> {
+  noteCommandSent(type)
+  return new Promise((resolve) => {
+    bl.processRequest(type, payload, async (isComplete, didSucceed) => {
+      if (isComplete) resolve(didSucceed)
+    }).catch(() => resolve(false))
+  })
+}
+
+/**
  * Sends a command and waits (up to ~5 seconds) until it has been sent to the Bluelink servers - the car itself
  * answers much later, which a widget or Siri cannot wait for.
  * @param bl - Bluelink instance

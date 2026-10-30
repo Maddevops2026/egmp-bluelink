@@ -218,6 +218,11 @@ const en = {
   'config.geofence.distance': 'Distance from the car',
   'config.geofence.lockWarning':
     'Bluelink locks the car even if a key is inside: never walk away without a key or this iPhone, or you can be locked out.',
+  'config.copilotSettings': 'AI Copilot',
+  'config.copilot.subtitle':
+    'Questions answered by Claude (Anthropic) with your car data: battery, range, charging, temperature, consumption history. Never your Bluelink credentials, PIN, VIN or GPS position. Each question uses your Claude API key (paid per use).',
+  'config.copilot.enabled': 'Send Siri questions that match no command to the copilot',
+  'config.copilot.apiKey': 'Claude API key (stored only in the iPhone Keychain)',
   'config.guardSettings': 'V2L and Camping',
   'config.guard.subtitle': 'Battery guard: alerts before the battery gets too low to drive away',
   'config.guard.v2lAutoDetect': 'Start the V2L guard automatically when a battery discharge is detected',
@@ -707,6 +712,18 @@ const en = {
   'guard.noPaceYet': 'Not enough time yet to estimate the pace.',
   'guard.warning': 'Battery at {soc}%, getting close to the {min}% minimum (about {range} of range).',
   'guard.v2lMinimum': 'Battery at {soc}%: stop V2L now to keep about {range} of range to drive away.',
+
+  // AI copilot (lib/copilot.ts)
+  'copilot.title': 'AI Copilot',
+  'copilot.ask': 'Your question',
+  'copilot.example': 'Can I drive to Québec City tomorrow at -20 °C?',
+  'copilot.noKey': 'The copilot needs a Claude API key: add it in Settings > AI Copilot.',
+  'copilot.invalidKey': 'The Claude API key was refused: check it in Settings > AI Copilot.',
+  'copilot.rateLimited': 'The copilot is busy, try again in a moment.',
+  'copilot.error': 'The copilot could not answer (error {code}).',
+  'copilot.refused': 'The copilot cannot answer this question.',
+  'copilot.empty': 'The copilot gave no answer, try rephrasing.',
+  'copilot.network': 'I could not reach the copilot (network).',
 
   // Language names - always shown in their own language
   'language.en': 'English',

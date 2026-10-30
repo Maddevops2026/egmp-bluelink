@@ -14,6 +14,10 @@ import { ThemePreference, THEME_OPTIONS, setThemePreference } from './lib/theme'
 import { formatTemperature, formatSnowfall } from './lib/weather'
 import { formatDistance } from './lib/format'
 import { getPhonePosition } from './lib/location'
+import { setCopilotKey, hasCopilotKey } from './lib/copilot'
+
+// Shown (masked) in the settings when a key is saved - the real key never goes back into the form
+const COPILOT_KEY_PLACEHOLDER = 'saved-key'
 
 const KEYCHAIN_BLUELINK_CONFIG_KEY = 'egmp-bluelink-config'
 
@@ -139,6 +143,8 @@ export interface Config {
   carbonConfig: CarbonConfig
   anomalyConfig: AnomalyConfig
   batteryGuardConfig: BatteryGuardConfig
+  /** AI copilot (see lib/copilot.ts) - the Claude API key is stored separately in the Keychain */
+  copilotEnabled: boolean
 }
 
 /** Winter features. Temperatures are always stored in Celsius and displayed in the user unit. */
@@ -350,6 +356,8 @@ export interface FlattenedConfig {
   smartChargeConfig: SmartChargeConfig
   anomalyConfig: AnomalyConfig
   batteryGuardConfig: BatteryGuardConfig
+  /** AI copilot (see lib/copilot.ts) - the Claude API key is stored separately in the Keychain */
+  copilotEnabled: boolean
 }
 
 // const SUPPORTED_REGIONS = ['canada']
@@ -402,6 +410,7 @@ const DEFAULT_CONFIG = {
     snowAlertHour: 20,
     snowAlertThresholdCm: 2,
   },
+  copilotEnabled: false,
   batteryGuardConfig: {
     v2lAutoDetect: true,
     v2lMinSoc: 30,
@@ -975,6 +984,13 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
         faded: true,
         onClickFunction: loadGeofenceConfigScreen,
       },
+      copilotEnabled: {
+        type: 'clickable',
+        label: t('config.copilotSettings'),
+        customIcon: 'gear',
+        faded: true,
+        onClickFunction: loadCopilotConfigScreen,
+      },
       batteryGuardConfig: {
         type: 'clickable',
         label: t('config.guardSettings'),
@@ -1388,6 +1404,28 @@ export async function loadGeofenceConfigScreen() {
       },
     },
   })(getGeofenceConfig(getConfig()))
+}
+
+export async function loadCopilotConfigScreen() {
+  return await form<{ enabled: boolean; apiKey: string }>({
+    title: t('config.copilotSettings'),
+    subtitle: t('config.copilot.subtitle'),
+    onSubmit: ({ enabled, apiKey }) => {
+      // the key is stored alone in the Keychain, the field shows it masked; an empty field keeps the saved key
+      if (apiKey && apiKey !== COPILOT_KEY_PLACEHOLDER) setCopilotKey(apiKey)
+      const config = getConfig()
+      config.copilotEnabled = Boolean(enabled)
+      setConfig(config)
+    },
+    onStateChange: (state, _previousState) => {
+      return state
+    },
+    submitButtonText: t('common.save'),
+    fields: {
+      enabled: { type: 'checkbox', label: t('config.copilot.enabled'), isRequired: false },
+      apiKey: { type: 'textInput', label: t('config.copilot.apiKey'), isRequired: false, secure: true },
+    },
+  })({ enabled: getConfig().copilotEnabled, apiKey: hasCopilotKey() ? COPILOT_KEY_PLACEHOLDER : '' })
 }
 
 export async function loadBatteryGuardConfigScreen() {

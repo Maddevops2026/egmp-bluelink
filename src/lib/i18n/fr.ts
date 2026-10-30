@@ -222,6 +222,11 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'config.geofence.distance': "Distance de l'auto",
   'config.geofence.lockWarning':
     "Bluelink verrouille l'auto même si une clé est à l'intérieur : ne vous éloignez jamais sans une clé ou cet iPhone, sinon vous pourriez rester enfermé dehors.",
+  'config.copilotSettings': 'Copilote IA',
+  'config.copilot.subtitle':
+    "Questions répondues par Claude (Anthropic) avec les données de votre auto : batterie, autonomie, recharge, température, historique de consommation. Jamais vos identifiants Bluelink, votre NIP, votre NIV ni votre position GPS. Chaque question utilise votre clé d'API Claude (payée à l'usage).",
+  'config.copilot.enabled': 'Envoyer au copilote les questions Siri qui ne correspondent à aucune commande',
+  'config.copilot.apiKey': "Clé d'API Claude (gardée seulement dans le trousseau de l'iPhone)",
   'config.guardSettings': 'V2L et camping',
   'config.guard.subtitle': 'Surveillance de la batterie : alertes avant que la batterie soit trop basse pour repartir',
   'config.guard.v2lAutoDetect':
@@ -736,6 +741,18 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'guard.warning': "Batterie à {soc} %, proche du minimum de {min} % (environ {range} d'autonomie).",
   'guard.v2lMinimum':
     "Batterie à {soc} % : arrêtez le V2L maintenant pour garder environ {range} d'autonomie pour repartir.",
+
+  // AI copilot
+  'copilot.title': 'Copilote IA',
+  'copilot.ask': 'Votre question',
+  'copilot.example': 'Est-ce que je peux aller à Québec demain avec -20 °C?',
+  'copilot.noKey': "Le copilote a besoin d'une clé d'API Claude : ajoutez-la dans Réglages > Copilote IA.",
+  'copilot.invalidKey': "La clé d'API Claude a été refusée : vérifiez-la dans Réglages > Copilote IA.",
+  'copilot.rateLimited': 'Le copilote est occupé, réessayez dans un instant.',
+  'copilot.error': "Le copilote n'a pas pu répondre (erreur {code}).",
+  'copilot.refused': 'Le copilote ne peut pas répondre à cette question.',
+  'copilot.empty': "Le copilote n'a donné aucune réponse, essayez de reformuler.",
+  'copilot.network': "Je n'ai pas pu joindre le copilote (réseau).",
 
   // Login / MFA
   'login.successTitle': 'Connexion réussie',

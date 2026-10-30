@@ -14,6 +14,7 @@ import { getMaintenanceSummary } from 'lib/maintenance'
 import { noteCommandSent } from 'lib/commandLog'
 import { getEcoTips } from 'lib/ecoCoach'
 import { startGuard, stopGuard, describeGuard, getActiveGuard } from 'lib/batteryGuard'
+import { askCopilot, hasCopilotKey } from 'lib/copilot'
 import { describeParking, startParkingMeter } from 'lib/parking'
 import { getMonthlyReports, describeMonthlyReport, getMonthKey, formatMonth } from 'lib/chargingLog'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
@@ -116,6 +117,10 @@ export async function processSiriRequest(config: Config, bl: Bluelink, shortcutP
       if (config.debugLogging) logger.log(`Siri response: ${response}`)
       return response
     }
+  }
+  // no command matched: a free question goes to the AI copilot when it is set up
+  if (config.copilotEnabled && hasCopilotKey() && shortcutParameterAsString.trim()) {
+    return await askCopilot(config, await bl.getStatus(false, true), shortcutParameterAsString)
   }
   return t('siri.unsupported', { request: String(shortcutParameter) })
 }

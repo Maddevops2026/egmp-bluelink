@@ -204,3 +204,11 @@ Bluelink can only run the climate 30 minutes per remote command (and each comman
 
 Bluelink ne peut faire fonctionner la climatisation que 30 minutes par commande à distance (et chaque commande réveille l'auto) : garder une température stable toute la nuit passe donc par le mode utilitaire de l'auto. Siri « mode camping » lance la surveillance de la batterie avec le minimum du camping (25 % par défaut) : une alerte vous demande d'arrêter la climatisation / le mode utilitaire quand il est atteint, pour garder de l'autonomie pour repartir, et la réponse rappelle les consignes de sécurité.
 {: .fs-5 .fw-300 }
+
+## AI Copilot / Copilote IA
+
+Optional (Settings > AI Copilot, with your own Claude API key, paid per use and stored only in the iPhone Keychain): ask questions in natural language from the "AI Copilot" row of the app, or by Siri - any question that matches no command goes to the copilot ("Can I drive to Québec City tomorrow at -20 °C?"). The app calls the Claude API (Anthropic, model Claude Opus 5.5) with the car data needed to answer: model, battery, range, charging state, outdoor temperature and overnight forecast, and your consumption history by temperature. It never sends your Bluelink credentials, PIN, VIN or GPS position. Answers are short, in the iPhone language, and estimates are said as such.
+{: .fs-5 .fw-300 }
+
+En option (Réglages > Copilote IA, avec votre propre clé d'API Claude, payée à l'usage et gardée seulement dans le trousseau de l'iPhone) : posez des questions en langage naturel depuis la ligne « Copilote IA » de l'app, ou par Siri - toute question qui ne correspond à aucune commande va au copilote (« Est-ce que je peux aller à Québec demain avec -20 °C? »). L'app appelle l'API Claude (Anthropic, modèle Claude Opus 5.5) avec les données de l'auto utiles à la réponse : modèle, batterie, autonomie, recharge, température extérieure et prévision de la nuit, et votre historique de consommation selon la température. Elle n'envoie jamais vos identifiants Bluelink, votre NIP, votre NIV ni votre position GPS. Les réponses sont courtes, dans la langue de l'iPhone, et les estimations sont présentées comme telles.
+{: .fs-5 .fw-300 }

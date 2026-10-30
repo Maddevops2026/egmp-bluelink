@@ -11,6 +11,7 @@ import {
   destructiveConfirm,
   confirm,
   OK,
+  textInput,
 } from 'lib/scriptable-utils'
 import {
   loadConfigScreen,
@@ -48,6 +49,7 @@ import { loadMaintenanceScreen } from 'maintenanceView'
 import { loadParkingMenu } from 'parkingView'
 import { loadProfitScreen } from 'profitView'
 import { loadBatteryHealthScreen } from 'batteryHealthView'
+import { askCopilot } from 'lib/copilot'
 
 interface updatingActions {
   status?: {
@@ -707,6 +709,17 @@ const pageIcons = connect(
         {
           onTap() {
             loadMaintenanceScreen(bl)
+          },
+        },
+      ),
+      // AI copilot: a question in natural language, answered with the car context
+      Div(
+        [Img(getTintedIcon('copilot'), { align: 'center' }), P(t('copilot.title'), { align: 'left', width: '70%' })],
+        {
+          onTap: async () => {
+            const question = await textInput(t('copilot.ask'), { placeholder: t('copilot.example') })
+            if (!question || !question.trim()) return
+            OK(t('copilot.title'), { message: await askCopilot(getConfig(), bl.getCachedStatus(), question.trim()) })
           },
         },
       ),

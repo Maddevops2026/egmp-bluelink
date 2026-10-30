@@ -20,6 +20,13 @@ describe('redactSensitiveText', () => {
     expect(out).not.toContain('KMHABCDEF12345678')
   })
 
+  it('masque les codes OTP et les secrets client', () => {
+    const out = redactSensitiveText('{"otp":"123456","otpKey":"kkk111","client_secret":"sss222"}')
+    expect(out).not.toContain('123456')
+    expect(out).not.toContain('kkk111')
+    expect(out).not.toContain('sss222')
+  })
+
   it('masque les paramètres de formulaire', () => {
     const out = redactSensitiveText('username=moi&password=secret&grant=1')
     expect(out).not.toContain('secret')
@@ -44,6 +51,14 @@ describe('redactHeaders', () => {
     expect(out.Cookie).toBe('REDACTED')
     expect(out['x-auth-token']).toBe('REDACTED')
     expect(out.Accept).toBe('application/json')
+  })
+
+  it('masque un NIP en en-tête (camelCase, tiret) mais pas "shipping"', () => {
+    const out = redactHeaders({ blueLinkServicePin: '1234', 'x-pin': '1234', pin: '1234', 'x-shipping': 'ok' })
+    expect(out.blueLinkServicePin).toBe('REDACTED')
+    expect(out['x-pin']).toBe('REDACTED')
+    expect(out.pin).toBe('REDACTED')
+    expect(out['x-shipping']).toBe('ok')
   })
 
   it("ne modifie pas l'objet d'origine", () => {

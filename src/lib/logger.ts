@@ -33,10 +33,17 @@ const SENSITIVE_ATTRIBUTES = [
   'pin',
   'blueLinkServicePin',
   'vin',
+  'otp',
+  'otpKey',
+  'otpValidationKey',
+  'client_secret',
+  'clientSecret',
 ]
 
 // Noms d'en-têtes HTTP dont la valeur est entièrement masquée (comparaison structurelle, insensible à la casse)
-const SENSITIVE_HEADER_PATTERN = /authori[sz]ation|cookie|token|pin|secret|password|signature/i
+const SENSITIVE_HEADER_PATTERN = /authori[sz]ation|cookie|token|secret|password|signature|(^|[-_])pin($|[-_])/i
+// "pin" comme dernier mot d'un nom camelCase (blueLinkServicePin); sensible à la casse pour ne pas toucher "shipping"
+const SENSITIVE_CAMEL_PIN_PATTERN = /[a-z]Pin($|[-_])/
 
 /**
  * Masque les valeurs sensibles (jetons, cookies, NIP, identifiants, NIV) dans un texte libre ou du JSON sérialisé.
@@ -72,7 +79,7 @@ export function redactSensitiveText(contents: string): string {
 export function redactHeaders(headers: Record<string, string>): Record<string, string> {
   const safe: Record<string, string> = {}
   for (const [name, value] of Object.entries(headers)) {
-    safe[name] = SENSITIVE_HEADER_PATTERN.test(name) ? 'REDACTED' : value
+    safe[name] = SENSITIVE_HEADER_PATTERN.test(name) || SENSITIVE_CAMEL_PIN_PATTERN.test(name) ? 'REDACTED' : value
   }
   return safe
 }
@@ -114,7 +121,13 @@ export class Logger {
       for (const name of this.fm.listContents(dir)) {
         if (!name.startsWith(prefix) || !name.endsWith('.log')) continue
         const path = `${dir}/${name}`
-        if (path !== this.previousFilepath && this.fm.modificationDate(path)!.getTime() < limit) this.fm.remove(path)
+        // one unreadable archive (iCloud, no date) must not stop the purge of the others
+        try {
+          const modified = this.fm.modificationDate(path)
+          if (path !== this.previousFilepath && modified && modified.getTime() < limit) this.fm.remove(path)
+        } catch (_error) {
+          continue
+        }
       }
     } catch (_error) {
       // purge is best effort

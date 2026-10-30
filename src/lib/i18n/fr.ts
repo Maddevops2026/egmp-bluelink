@@ -124,6 +124,8 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'about.downloadError': 'Erreur de téléchargement',
   'about.downloadFailed': 'Échec du téléchargement de la version : {code}',
   'about.invalidDownload': "Le fichier téléchargé n'est pas un script valide. Votre version actuelle a été conservée.",
+  'about.writeFailed':
+    "La mise à jour n'a pas pu être installée. Votre version précédente a été restaurée si possible.",
   'about.backupFailed': 'Impossible de sauvegarder le script actuel. La mise à jour a été annulée.',
 
   // Settings screens

@@ -34,25 +34,37 @@ async function doUpgrade(url: string, appFile = `${Script.name()}.js`) {
     }
 
     const fm = FileManager.iCloud()
-    const backupPath = `${SCRIPTABLE_DIR}/${appFile}.backup`
-    // Sans sauvegarde récupérable, on n'écrase pas le script actuel
-    try {
-      if (fm.fileExists(backupPath)) {
-        fm.remove(backupPath)
+    const appPath = `${SCRIPTABLE_DIR}/${appFile}`
+    const backupPath = `${appPath}.backup`
+    // Si le script actuel existe mais ne peut pas être sauvegardé, on n'y touche pas.
+    // S'il n'existe pas (script renommé par exemple), il n'y a rien à sauvegarder: la mise à jour continue comme avant.
+    let backedUp = false
+    if (fm.fileExists(appPath)) {
+      try {
+        if (fm.fileExists(backupPath)) {
+          fm.remove(backupPath)
+        }
+        fm.move(appPath, backupPath)
+        backedUp = true
+      } catch (e) {
+        logger.log(`Failed to backup current script, update aborted: ${e}`)
+        OK(t('about.downloadError'), { message: t('about.backupFailed') })
+        return
       }
-      fm.move(`${SCRIPTABLE_DIR}/${appFile}`, backupPath)
-    } catch (e) {
-      logger.log(`Failed to backup current script, update aborted: ${e}`)
-      OK(t('about.downloadError'), { message: t('about.backupFailed') })
-      return
     }
     try {
-      fm.write(`${SCRIPTABLE_DIR}/${appFile}`, data)
+      fm.write(appPath, data)
     } catch (e) {
-      // l'écriture a échoué: on remet l'ancienne version en place
+      // l'écriture a échoué: on remet l'ancienne version en place, et l'utilisateur est averti dans tous les cas
       logger.log(`Failed to write update, restoring backup: ${e}`)
-      fm.move(backupPath, `${SCRIPTABLE_DIR}/${appFile}`)
-      OK(t('about.downloadError'), { message: t('about.backupFailed') })
+      if (backedUp) {
+        try {
+          fm.move(backupPath, appPath)
+        } catch (restoreError) {
+          logger.log(`Failed to restore backup: ${restoreError}`)
+        }
+      }
+      OK(t('about.downloadError'), { message: t('about.writeFailed') })
     }
   } else {
     OK(t('about.downloadError'), { message: t('about.downloadFailed', { code: req.response.statusCode }) })

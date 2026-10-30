@@ -122,6 +122,7 @@ const en = {
   'about.downloadError': 'Download Error',
   'about.downloadFailed': 'Failed to download release: {code}',
   'about.invalidDownload': 'The downloaded file is not a valid script. Your current version was kept.',
+  'about.writeFailed': 'The update could not be installed. Your previous version was restored if possible.',
   'about.backupFailed': 'Could not back up the current script. The update was cancelled.',
 
   // Settings screens (config.ts)

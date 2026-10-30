@@ -183,8 +183,15 @@ export async function runSmartChargeCheck(config: Config, bl: Bluelink, status: 
     failsafe.setTriggerDate(new Date(plan.start.getTime() + FAILSAFE_DELAY))
     await failsafe.schedule()
 
-    if (!(await sendCommandAndWait(bl, 'stopCharge'))) {
-      // the charge was not stopped: nothing to restart, forget the plan and the reminder
+    let stopSent: boolean
+    try {
+      stopSent = await sendCommandAndWait(bl, 'stopCharge')
+    } catch (_error) {
+      // unknown whether the stop went through: keep the plan so the car is never left stopped without a restart
+      return plan.start
+    }
+    if (!stopSent) {
+      // the stop command was not sent: nothing to restart, forget the plan and the reminder
       Keychain.remove(key)
       await Notification.removePending([FAILSAFE_ID])
       return undefined

@@ -636,6 +636,20 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'credits.better': '{program} verse {rate} $/kWh, plus que votre programme actuel ({current} $/kWh).',
   'credits.promo': '{program} : {promo}',
 
+  // Battery health
+  'soh.title': 'Santé de la batterie',
+  'soh.noData':
+    "Pas encore assez de données : l'estimation demande des recharges à domicile ajoutant au moins 20 % avec les kWh mesurés par la borne (à saisir ou importer dans le journal / l'écran de rentabilité).",
+  'soh.current': "État de santé estimé : {soh} ({capacity} sur {nominal} kWh), ±{spread}, d'après {count} recharges.",
+  'soh.trend': 'Tendance : {trend} par année.',
+  'soh.month': '{month} : {soh} ({samples} recharges)',
+  'soh.note':
+    "ESTIMATION, pas une mesure : le pourcentage de l'auto, le compteur de la borne et les pertes de recharge ajoutent chacun quelques % d'erreur. Seule la tendance sur de nombreuses recharges a du sens. Le test de batterie du concessionnaire fait foi pour une réclamation de garantie.",
+  'soh.export': 'Exporter les estimations (CSV)',
+  'soh.fileName': 'sante-batterie.csv',
+  'soh.csv.capacity': 'Capacité estimée (kWh)',
+  'soh.csv.soh': 'État de santé estimé (%)',
+
   // Login / MFA
   'login.successTitle': 'Connexion réussie',
   'login.successMessage': 'Cet écran devrait se fermer tout seul. Sinon, fermez la fenêtre.',

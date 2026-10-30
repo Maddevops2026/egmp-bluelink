@@ -156,3 +156,11 @@ Set the claim / conversion date of your program in the carbon credit settings (R
 
 Réglez la date de réclamation / conversion de votre programme dans les réglages des crédits carbone (Roulez Électrique convertit les points une fois par année, vers septembre : 1er septembre par défaut). Des rappels sont programmés quelques jours avant (14 par défaut) et le jour même, en suggérant de faire d'abord la vérification croisée des sessions. L'écran de rentabilité exporte l'historique de la recharge à domicile de l'année en cours ou de l'année précédente en CSV, ou en rapport HTML imprimable : ouvrez-le, puis Partager > Imprimer > Enregistrer en PDF (Scriptable ne peut pas créer de PDF lui-même).
 {: .fs-5 .fw-300 }
+
+## Battery Health (estimate) / Santé de la batterie (estimation)
+
+The "Battery Health" row estimates the usable capacity from home sessions adding at least 20 % whose kWh were measured by the charger: charger kWh × 0.9 (charging losses) / percent gained. It shows the estimated state of health with its spread, the yearly trend, a monthly chart and a CSV export for a warranty file. It is an estimate, not a measurement: only the trend over many sessions is meaningful, and the dealer battery test remains the reference.
+{: .fs-5 .fw-300 }
+
+La ligne « Santé de la batterie » estime la capacité utile d'après les recharges à domicile ajoutant au moins 20 % dont les kWh ont été mesurés par la borne : kWh de la borne × 0,9 (pertes de recharge) / pourcentage gagné. Elle affiche l'état de santé estimé avec sa marge, la tendance annuelle, un graphique mensuel et un export CSV pour un dossier de garantie. C'est une estimation, pas une mesure : seule la tendance sur de nombreuses recharges a du sens, et le test de batterie du concessionnaire fait foi.
+{: .fs-5 .fw-300 }

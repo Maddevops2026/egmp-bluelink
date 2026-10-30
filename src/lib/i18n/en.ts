@@ -616,6 +616,20 @@ const en = {
   'credits.better': '{program} pays {rate} $/kWh, more than your current program ({current} $/kWh).',
   'credits.promo': '{program}: {promo}',
 
+  // Battery health (lib/batteryHealth.ts)
+  'soh.title': 'Battery Health',
+  'soh.noData':
+    'Not enough data yet: the estimate needs home sessions adding at least 20 % with the kWh measured by the charger (enter or import them in the charging log / profitability screen).',
+  'soh.current': 'Estimated state of health: {soh} ({capacity} of {nominal} kWh), ±{spread}, from {count} sessions.',
+  'soh.trend': 'Trend: {trend} per year.',
+  'soh.month': '{month}: {soh} ({samples} sessions)',
+  'soh.note':
+    'ESTIMATE, not a measurement: the car percentage, the charger meter and the charging losses each add a few % of error. Only the trend over many sessions is meaningful. The dealer battery test is the reference for a warranty claim.',
+  'soh.export': 'Export the estimates (CSV)',
+  'soh.fileName': 'battery-health.csv',
+  'soh.csv.capacity': 'Estimated capacity (kWh)',
+  'soh.csv.soh': 'Estimated state of health (%)',
+
   // Language names - always shown in their own language
   'language.en': 'English',
   'language.fr': 'Français',

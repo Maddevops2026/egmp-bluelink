@@ -46,6 +46,7 @@ import { loadTripPlanner } from 'tripView'
 import { loadMaintenanceScreen } from 'maintenanceView'
 import { loadParkingMenu } from 'parkingView'
 import { loadProfitScreen } from 'profitView'
+import { loadBatteryHealthScreen } from 'batteryHealthView'
 
 interface updatingActions {
   status?: {
@@ -705,6 +706,15 @@ const pageIcons = connect(
         {
           onTap() {
             loadMaintenanceScreen(bl)
+          },
+        },
+      ),
+      // long term battery health estimate (warranty file)
+      Div(
+        [Img(getTintedIcon('battery-health'), { align: 'center' }), P(t('soh.title'), { align: 'left', width: '70%' })],
+        {
+          onTap() {
+            loadBatteryHealthScreen()
           },
         },
       ),

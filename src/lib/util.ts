@@ -108,6 +108,10 @@ const icons: Record<string, icon> = {
     iconName: 'minus.plus.batteryblock',
     color: Color.dynamic(Color.black(), Color.white()),
   },
+  'battery-health': {
+    iconName: 'heart.text.square',
+    color: Color.dynamic(Color.black(), Color.white()),
+  },
   profit: {
     iconName: 'dollarsign.circle',
     color: Color.dynamic(Color.black(), Color.white()),

@@ -5,6 +5,8 @@ import {
   Div,
   P,
   Img,
+  InfoButton,
+  Container,
   quickOptions,
   DivChild,
   Spacer,
@@ -39,7 +41,14 @@ import {
 import { t, getLocale } from 'lib/i18n'
 import { statusColor, panelColor } from 'lib/theme'
 import { drawPixelGauge } from 'lib/pixelGauge'
-import { MENU_GROUPS, toggleMenuGroup, type MenuGroup, type MenuItemId } from 'lib/menuGroups'
+import {
+  MENU_GROUPS,
+  MENU_ITEM_TITLE_KEYS,
+  menuHelpKey,
+  toggleMenuGroup,
+  type MenuGroup,
+  type MenuItemId,
+} from 'lib/menuGroups'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getHealthIssues, getHealthSummary } from 'lib/vehicleHealth'
 import { onStatusUpdate } from 'lib/statusHooks'
@@ -715,6 +724,32 @@ const pageIcons = connect(
 )
 
 /**
+ * Label of a tool row. It is narrower than the status rows (62% instead of 70%) to leave room
+ * for the info button, so a long label gets a smaller font instead of being cut.
+ * @param text - The tool name
+ */
+function menuLabel(text: string) {
+  return P(text, { align: 'left', width: '62%', fontSize: text.length > 22 ? 17 : 20 })
+}
+
+/**
+ * Adds the ⓘ button to a tool row. The button opens a short explanation of the tool,
+ * without running the tool itself.
+ * @param id - The tool the row belongs to
+ * @param row - The row built by getMenuItems
+ */
+function withInfoButton(id: MenuItemId, row: DivChild): DivChild {
+  if (row instanceof Container) {
+    row.addChild(
+      InfoButton(() => OK(t(MENU_ITEM_TITLE_KEYS[id]), { message: t(menuHelpKey(id)) }), {
+        width: '8%',
+      }),
+    )
+  }
+  return row
+}
+
+/**
  * Rows of the tools menu. Each row is built only when its group is open (see pageMenu).
  * @param bl - Bluelink API, used by the rows that read or command the car
  * @returns A builder per row, by identifier
@@ -723,322 +758,205 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
   return {
     // trip planner with Circuit électrique fast charging stops
     tripPlanner: () =>
-      Div([Img(getTintedIcon('trip'), { align: 'center' }), P(t('app.tripPlanner'), { align: 'left', width: '70%' })], {
+      Div([Img(getTintedIcon('trip'), { align: 'center' }), menuLabel(t('app.tripPlanner'))], {
         onTap() {
           loadTripPlanner(bl)
         },
       }),
     // parking: position, walking directions, parking meter timer
     parking: () =>
-      Div([Img(getTintedIcon('parking'), { align: 'center' }), P(t('app.parking'), { align: 'left', width: '70%' })], {
+      Div([Img(getTintedIcon('parking'), { align: 'center' }), menuLabel(t('app.parking'))], {
         onTap() {
           loadParkingMenu(bl)
         },
       }),
     // maintenance reminders (real odometer, Québec winter tires)
     maintenance: () =>
-      Div(
-        [
-          Img(getTintedIcon('maintenance'), { align: 'center' }),
-          P(t('maintenance.title'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap() {
-            loadMaintenanceScreen(bl)
-          },
+      Div([Img(getTintedIcon('maintenance'), { align: 'center' }), menuLabel(t('maintenance.title'))], {
+        onTap() {
+          loadMaintenanceScreen(bl)
         },
-      ),
+      }),
     departureAdvice: () =>
-      Div(
-        [
-          Img(getTintedIcon('menu-departure'), { align: 'center' }),
-          P(t('departureAdvice.title'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap: async () => {
-            const unit = getVehicleDistanceUnit(getConfig())
-            const prompt = new Alert()
-            prompt.title = t('departureAdvice.title')
-            prompt.message = t('departureAdvice.prompt', { unit })
-            prompt.addTextField(t('departureAdvice.distance'))
-            prompt.addAction(t('common.ok'))
-            prompt.addCancelAction(t('common.cancel'))
-            if ((await prompt.presentAlert()) === -1) return
-            const entered = prompt.textFieldValue(0).trim().replace(',', '.')
-            const distance = entered ? Number(entered) : undefined
-            if (distance !== undefined && (!Number.isFinite(distance) || distance <= 0)) {
-              await OK(t('departureAdvice.title'), { message: t('departureAdvice.invalidDistance') })
-              return
-            }
-            try {
-              let trace: DecisionTrace | undefined
-              const message = await getDepartureAdvice(getConfig(), bl.getCachedStatus(), distance, (input, result) => {
-                trace = createDecisionTrace(input, unit, result)
-              })
-              const choice = await quickOptions(trace ? [{ label: t('trace.save'), value: 'save' }] : [], {
-                title: t('departureAdvice.title'),
-                message,
-                presentAsSheet: false,
-              })
-              if (!trace) await OK(t('departureAdvice.title'), { message })
-              else if (choice === 'save') await saveDecisionTrace(trace)
-            } catch (_error) {
-              await OK(t('departureAdvice.title'), { message: t('departureAdvice.failed') })
-            }
-          },
+      Div([Img(getTintedIcon('menu-departure'), { align: 'center' }), menuLabel(t('departureAdvice.title'))], {
+        onTap: async () => {
+          const unit = getVehicleDistanceUnit(getConfig())
+          const prompt = new Alert()
+          prompt.title = t('departureAdvice.title')
+          prompt.message = t('departureAdvice.prompt', { unit })
+          prompt.addTextField(t('departureAdvice.distance'))
+          prompt.addAction(t('common.ok'))
+          prompt.addCancelAction(t('common.cancel'))
+          if ((await prompt.presentAlert()) === -1) return
+          const entered = prompt.textFieldValue(0).trim().replace(',', '.')
+          const distance = entered ? Number(entered) : undefined
+          if (distance !== undefined && (!Number.isFinite(distance) || distance <= 0)) {
+            await OK(t('departureAdvice.title'), { message: t('departureAdvice.invalidDistance') })
+            return
+          }
+          try {
+            let trace: DecisionTrace | undefined
+            const message = await getDepartureAdvice(getConfig(), bl.getCachedStatus(), distance, (input, result) => {
+              trace = createDecisionTrace(input, unit, result)
+            })
+            const choice = await quickOptions(trace ? [{ label: t('trace.save'), value: 'save' }] : [], {
+              title: t('departureAdvice.title'),
+              message,
+              presentAsSheet: false,
+            })
+            if (!trace) await OK(t('departureAdvice.title'), { message })
+            else if (choice === 'save') await saveDecisionTrace(trace)
+          } catch (_error) {
+            await OK(t('departureAdvice.title'), { message: t('departureAdvice.failed') })
+          }
         },
-      ),
+      }),
     v2lSimulation: () =>
-      Div(
-        [
-          Img(getTintedIcon('menu-v2l'), { align: 'center' }),
-          P(t('practical.v2lTitle'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap: async () => {
-            await showV2lSimulation(bl)
-          },
+      Div([Img(getTintedIcon('menu-v2l'), { align: 'center' }), menuLabel(t('practical.v2lTitle'))], {
+        onTap: async () => {
+          await showV2lSimulation(bl)
         },
-      ),
+      }),
     familyCard: () =>
-      Div(
-        [
-          Img(getTintedIcon('menu-family'), { align: 'center' }),
-          P(t('practical.familyTitle'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap: async () => {
-            await shareFamilyCard(bl)
-          },
+      Div([Img(getTintedIcon('menu-family'), { align: 'center' }), menuLabel(t('practical.familyTitle'))], {
+        onTap: async () => {
+          await shareFamilyCard(bl)
         },
-      ),
+      }),
     tripSandbox: () =>
-      Div(
-        [
-          Img(getTintedIcon('menu-sandbox'), { align: 'center' }),
-          P(t('tripTools.sandbox'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap: async () => {
-            await showTripSandbox()
-          },
+      Div([Img(getTintedIcon('menu-sandbox'), { align: 'center' }), menuLabel(t('tripTools.sandbox'))], {
+        onTap: async () => {
+          await showTripSandbox()
         },
-      ),
+      }),
     expenses: () =>
-      Div(
-        [
-          Img(getTintedIcon('menu-expenses'), { align: 'center' }),
-          P(t('tripTools.expenses'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap: async () => {
-            await showExpenseSplit()
-          },
+      Div([Img(getTintedIcon('menu-expenses'), { align: 'center' }), menuLabel(t('tripTools.expenses'))], {
+        onTap: async () => {
+          await showExpenseSplit()
         },
-      ),
+      }),
     breakdownKit: () =>
-      Div(
-        [
-          Img(getTintedIcon('menu-breakdown'), { align: 'center' }),
-          P(t('tripTools.breakdown'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap: async () => {
-            await showBreakdownKit()
-          },
+      Div([Img(getTintedIcon('menu-breakdown'), { align: 'center' }), menuLabel(t('tripTools.breakdown'))], {
+        onTap: async () => {
+          await showBreakdownKit()
         },
-      ),
+      }),
     rangeTwin: () =>
-      Div(
-        [
-          Img(getTintedIcon('menu-twin'), { align: 'center' }),
-          P(t('menu.item.rangeTwin'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap: async () => {
-            await showPersonalRange(bl)
-          },
+      Div([Img(getTintedIcon('menu-twin'), { align: 'center' }), menuLabel(t('menu.item.rangeTwin'))], {
+        onTap: async () => {
+          await showPersonalRange(bl)
         },
-      ),
+      }),
     communityReports: () =>
-      Div(
-        [
-          Img(getTintedIcon('menu-community'), { align: 'center' }),
-          P(t('menu.item.communityReports'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap: async () => {
-            await showCommunityReports()
-          },
+      Div([Img(getTintedIcon('menu-community'), { align: 'center' }), menuLabel(t('menu.item.communityReports'))], {
+        onTap: async () => {
+          await showCommunityReports()
         },
-      ),
+      }),
     homeSnapshot: () =>
-      Div(
-        [
-          Img(getTintedIcon('menu-home'), { align: 'center' }),
-          P(t('innovation.home'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap: async () => {
-            await showHomeSnapshot(bl)
-          },
+      Div([Img(getTintedIcon('menu-home'), { align: 'center' }), menuLabel(t('innovation.home'))], {
+        onTap: async () => {
+          await showHomeSnapshot(bl)
         },
-      ),
+      }),
     forecastLearning: () =>
-      Div(
-        [
-          Img(getTintedIcon('menu-forecast'), { align: 'center' }),
-          P(t('menu.item.forecastLearning'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap: async () => {
-            await showForecastLearning()
-          },
+      Div([Img(getTintedIcon('menu-forecast'), { align: 'center' }), menuLabel(t('menu.item.forecastLearning'))], {
+        onTap: async () => {
+          await showForecastLearning()
         },
-      ),
+      }),
     winterLab: () =>
-      Div(
-        [Img(getTintedIcon('menu-winter'), { align: 'center' }), P(t('winter.title'), { align: 'left', width: '70%' })],
-        {
-          onTap: async () => {
-            await showWinterLab()
-          },
+      Div([Img(getTintedIcon('menu-winter'), { align: 'center' }), menuLabel(t('winter.title'))], {
+        onTap: async () => {
+          await showWinterLab()
         },
-      ),
+      }),
     mutualAid: () =>
-      Div([Img(getTintedIcon('menu-aid'), { align: 'center' }), P(t('aid.title'), { align: 'left', width: '70%' })], {
+      Div([Img(getTintedIcon('menu-aid'), { align: 'center' }), menuLabel(t('aid.title'))], {
         onTap: async () => {
           await showV2lMutualAid()
         },
       }),
     breakdownLab: () =>
-      Div(
-        [
-          Img(getTintedIcon('menu-lab'), { align: 'center' }),
-          P(t('menu.item.breakdownLab'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap: async () => {
-            await showBreakdownLab()
-          },
+      Div([Img(getTintedIcon('menu-lab'), { align: 'center' }), menuLabel(t('menu.item.breakdownLab'))], {
+        onTap: async () => {
+          await showBreakdownLab()
         },
-      ),
+      }),
     resilience: () =>
-      Div(
-        [
-          Img(getTintedIcon('menu-resilience'), { align: 'center' }),
-          P(t('menu.item.resilience'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap: async () => {
-            await showResiliencePlan()
-          },
+      Div([Img(getTintedIcon('menu-resilience'), { align: 'center' }), menuLabel(t('menu.item.resilience'))], {
+        onTap: async () => {
+          await showResiliencePlan()
         },
-      ),
+      }),
     chargeAudit: () =>
-      Div(
-        [
-          Img(getTintedIcon('menu-audit'), { align: 'center' }),
-          P(t('menu.item.chargeAudit'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap: async () => {
-            await showChargeAudit()
-          },
+      Div([Img(getTintedIcon('menu-audit'), { align: 'center' }), menuLabel(t('menu.item.chargeAudit'))], {
+        onTap: async () => {
+          await showChargeAudit()
         },
-      ),
+      }),
     dataRadar: () =>
-      Div(
-        [Img(getTintedIcon('menu-radar'), { align: 'center' }), P(t('radar.title'), { align: 'left', width: '70%' })],
-        {
-          onTap: async () => {
-            await showDataRadar(bl)
-          },
+      Div([Img(getTintedIcon('menu-radar'), { align: 'center' }), menuLabel(t('radar.title'))], {
+        onTap: async () => {
+          await showDataRadar(bl)
         },
-      ),
+      }),
     decisionTraces: () =>
-      Div(
-        [
-          Img(getTintedIcon('menu-trace'), { align: 'center' }),
-          P(t('menu.item.decisionTraces'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap: async () => {
-            await showDecisionTraces()
-          },
+      Div([Img(getTintedIcon('menu-trace'), { align: 'center' }), menuLabel(t('menu.item.decisionTraces'))], {
+        onTap: async () => {
+          await showDecisionTraces()
         },
-      ),
+      }),
     sharedCharger: () =>
-      Div(
-        [Img(getTintedIcon('menu-shared'), { align: 'center' }), P(t('shared.title'), { align: 'left', width: '70%' })],
-        {
-          onTap: async () => {
-            await showSharedChargerPlan()
-          },
+      Div([Img(getTintedIcon('menu-shared'), { align: 'center' }), menuLabel(t('shared.title'))], {
+        onTap: async () => {
+          await showSharedChargerPlan()
         },
-      ),
+      }),
     // AI copilot: a question in natural language, answered with the car context
     copilot: () =>
-      Div(
-        [Img(getTintedIcon('copilot'), { align: 'center' }), P(t('copilot.title'), { align: 'left', width: '70%' })],
-        {
-          onTap: async () => {
-            const question = await textInput(t('copilot.ask'), { placeholder: t('copilot.example') })
-            if (!question || !question.trim()) return
-            OK(t('copilot.title'), { message: await askCopilot(getConfig(), bl.getCachedStatus(), question.trim()) })
-          },
+      Div([Img(getTintedIcon('copilot'), { align: 'center' }), menuLabel(t('copilot.title'))], {
+        onTap: async () => {
+          const question = await textInput(t('copilot.ask'), { placeholder: t('copilot.example') })
+          if (!question || !question.trim()) return
+          OK(t('copilot.title'), { message: await askCopilot(getConfig(), bl.getCachedStatus(), question.trim()) })
         },
-      ),
+      }),
     // simplified mode: big buttons, spoken feedback
     simplifiedMode: () =>
-      Div(
-        [Img(getTintedIcon('simplified'), { align: 'center' }), P(t('a11y.title'), { align: 'left', width: '70%' })],
-        {
-          onTap() {
-            loadSimplifiedScreen(getConfig(), bl)
-          },
+      Div([Img(getTintedIcon('simplified'), { align: 'center' }), menuLabel(t('a11y.title'))], {
+        onTap() {
+          loadSimplifiedScreen(getConfig(), bl)
         },
-      ),
+      }),
     // business mileage log (taxes)
     mileage: () =>
-      Div(
-        [Img(getTintedIcon('mileage'), { align: 'center' }), P(t('mileage.title'), { align: 'left', width: '70%' })],
-        {
-          onTap() {
-            loadMileageScreen()
-          },
+      Div([Img(getTintedIcon('mileage'), { align: 'center' }), menuLabel(t('mileage.title'))], {
+        onTap() {
+          loadMileageScreen()
         },
-      ),
+      }),
     // long term battery health estimate (warranty file)
     batteryHealth: () =>
-      Div(
-        [Img(getTintedIcon('battery-health'), { align: 'center' }), P(t('soh.title'), { align: 'left', width: '70%' })],
-        {
-          onTap() {
-            loadBatteryHealthScreen(bl)
-          },
+      Div([Img(getTintedIcon('battery-health'), { align: 'center' }), menuLabel(t('soh.title'))], {
+        onTap() {
+          loadBatteryHealthScreen(bl)
         },
-      ),
+      }),
     // home charger profitability: carbon credits, net cost, advice
     profit: () =>
-      Div([Img(getTintedIcon('profit'), { align: 'center' }), P(t('profit.title'), { align: 'left', width: '70%' })], {
+      Div([Img(getTintedIcon('profit'), { align: 'center' }), menuLabel(t('profit.title'))], {
         onTap() {
           loadProfitScreen()
         },
       }),
     // charging log: sessions, winter effect and CSV export
     chargingLog: () =>
-      Div(
-        [
-          Img(getTintedIcon('charging-log'), { align: 'center' }),
-          P(t('app.chargingLog'), { align: 'left', width: '70%' }),
-        ],
-        {
-          onTap() {
-            loadChargingLogScreen()
-          },
+      Div([Img(getTintedIcon('charging-log'), { align: 'center' }), menuLabel(t('app.chargingLog'))], {
+        onTap() {
+          loadChargingLogScreen()
         },
-      ),
+      }),
   }
 }
 
@@ -1068,7 +986,10 @@ const pageMenu = connect(({ state: { openMenuGroups } }, bl: Bluelink) => {
   return Div(
     MENU_GROUPS.flatMap((group) => {
       const isOpen = openMenuGroups.includes(group.id)
-      return [menuGroupHeader(group, isOpen, openMenuGroups), ...(isOpen ? group.items.map((id) => items[id]()) : [])]
+      return [
+        menuGroupHeader(group, isOpen, openMenuGroups),
+        ...(isOpen ? group.items.map((id) => withInfoButton(id, items[id]())) : []),
+      ]
     }),
   )
 })

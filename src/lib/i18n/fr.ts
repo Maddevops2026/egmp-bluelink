@@ -788,6 +788,60 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'menu.item.breakdownLab': 'Pannes virtuelles',
   'menu.item.resilience': 'Résilience multijour',
   'menu.item.decisionTraces': 'Boîte noire des décisions',
+  'help.tripPlanner':
+    'Planifie un trajet de la position de l’auto vers une ville ou une adresse. Si l’autonomie ne suffit pas, propose des bornes rapides sur le parcours et garde une réserve. C’est une estimation : la navigation de l’auto reste la référence.',
+  'help.parking':
+    'Enregistre où vous avez stationné, ouvre l’itinéraire à pied vers l’auto et lance un minuteur de parcomètre avec un rappel avant l’expiration.',
+  'help.departureAdvice':
+    'Vérifie si l’autonomie suffit pour votre prochain départ, selon votre calendrier ou l’heure habituelle, la météo et la batterie actuelle. Entrez la distance totale, retour compris, si vous la connaissez.',
+  'help.tripSandbox':
+    'Essayez des trajets « et si » avec des valeurs inventées : batterie, réserve, distance, température et vitesse. Rien n’est lu dans l’auto ni envoyé.',
+  'help.expenses':
+    'Répartit également les frais d’un voyage entre les personnes, jusqu’au dernier cent. Rien n’est enregistré et aucun paiement n’est envoyé.',
+  'help.breakdownKit':
+    'Une liste de sécurité en cas de panne, avec une note facultative à prévisualiser avant de la partager. Aucune donnée de l’auto ni position n’est ajoutée.',
+  'help.familyCard':
+    'Prépare une fiche de départ avec l’heure, la batterie et l’autonomie, en aperçu avant le partage. NIV, compte et position sont exclus.',
+  'help.rangeTwin':
+    'Estime votre autonomie d’après votre conduite passée à température semblable. Il faut au moins trois périodes dans le journal de recharge et des données récentes. Pas une garantie.',
+  'help.chargingLog':
+    'Enregistre chaque recharge : énergie, coût, puissance, température et lieu. Affiche les totaux, les bilans mensuels et l’effet de l’hiver, et s’exporte en CSV.',
+  'help.profit':
+    'Estime ce que rapporte et coûte la recharge à domicile (crédits carbone) et compare avec la recharge publique. L’app ne réclame jamais les crédits.',
+  'help.sharedCharger':
+    'Planifie qui recharge en premier quand une à cinq autos partagent une borne, le départ le plus proche d’abord. Rien n’est enregistré, réservé ni commandé.',
+  'help.chargeAudit':
+    'Compare une recharge avec les kWh et le montant de votre reçu pour repérer les écarts. Un signalement invite à vérifier, il ne prouve pas une erreur de facturation.',
+  'help.communityReports':
+    'Notes sur l’état des bornes gardées sur cet appareil, que vous pouvez exporter ou importer à la main. Non vérifiées, elles expirent après 30 jours.',
+  'help.maintenance':
+    'Suit la permutation des pneus, le filtre d’habitacle et l’inspection des freins d’après l’odomètre réel, avec un rappel à l’échéance. Touchez un entretien une fois fait.',
+  'help.batteryHealth':
+    'Estime la santé de la batterie d’après les recharges à domicile qui ajoutent au moins 20 % avec les kWh mesurés par la borne. Seule la tendance sur plusieurs recharges compte.',
+  'help.forecastLearning':
+    'Note la consommation prévue avant un trajet, puis celle réellement observée. Après trois trajets, elle corrige la prochaine prévision. Expérimental.',
+  'help.winterLab':
+    'Compare deux durées de préchauffage de l’habitacle sur le même parcours, avec vos propres relevés. Il faut au moins trois paires pour un signal, sans preuve à elle seule.',
+  'help.mutualAid':
+    'Prépare une offre ou une demande d’aide V2L, en aperçu avant le partage. Aucun serveur ni recherche à proximité. Jamais de V2L pour de l’équipement vital.',
+  'help.breakdownLab':
+    'Trois scénarios de sécurité (batterie faible, problème de recharge, fumée) avec une rétroaction sur chaque choix. Une simulation : aucun diagnostic ni commande envoyée à l’auto.',
+  'help.resilience':
+    'Simule de un à quatorze jours de conduite, de V2L, de recharge et de pannes pour voir si la batterie reste au-dessus de votre réserve. Une illustration, pas un plan d’urgence.',
+  'help.dataRadar':
+    'Vérifie que les données de l’auto sont utilisables : âge du dernier relevé, valeurs de batterie et d’autonomie, capacité configurée. Aucune requête envoyée à l’auto.',
+  'help.decisionTraces':
+    'Traces enregistrées des bilans de départ passés. Chacune montre ses entrées et son résultat, et rejoue le calcul actuel pour signaler les différences. 20 au maximum.',
+  'help.v2lSimulation':
+    'Estime combien de temps la batterie peut alimenter vos appareils (V2L) avant d’atteindre votre réserve. Entrez les watts séparés par +. Pas pour de l’équipement vital.',
+  'help.homeSnapshot':
+    'Un JSON en lecture seule de la batterie, de l’autonomie et de la recharge, pour Raccourcis ou Home Assistant. NIV, identifiants et position sont exclus. Lancez le script avec le paramètre « domotique json ».',
+  'help.copilot':
+    'Posez des questions en langage courant sur votre auto et vos trajets. Utilise votre propre clé d’API Claude et envoie les données utiles, jamais vos identifiants, votre NIV ni votre position GPS.',
+  'help.simplifiedMode':
+    'De gros boutons pour les actions principales (état, verrouillage, climatisation, recharge), chaque résultat annoncé à voix haute. S’active et se désactive dans les Réglages.',
+  'help.mileage':
+    'Consigne les trajets d’affaires et personnels d’après l’odomètre, et exporte les trajets d’affaires en CSV pour les impôts. Début et fin de trajet ici ou avec Siri.',
   'trip.title': 'Plan du trajet',
   'trip.compareTitle': 'Comparer les trajets',
   'trip.compareOption': 'Choisir le trajet {number}',

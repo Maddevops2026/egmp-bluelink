@@ -126,6 +126,15 @@ export class Container extends Element<Container, ContainerStyle, BaseRowOpts[]>
     for (const element of this.children) element.setParent(this)
   }
 
+  /**
+   * Adds a child after the existing ones. Meant for a container that is a single row of cells,
+   * for example to append a button to a row that was built elsewhere.
+   */
+  addChild(child: ContainerChild) {
+    child.setParent(this)
+    this.children.push(child)
+  }
+
   private getBgColor() {
     return this.style.bgColor ?? getColor('bg')
   }

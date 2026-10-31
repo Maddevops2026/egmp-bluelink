@@ -768,6 +768,60 @@ const en = {
   'menu.item.breakdownLab': 'Virtual breakdown lab',
   'menu.item.resilience': 'Multi-day resilience',
   'menu.item.decisionTraces': 'Decision black box',
+  'help.tripPlanner':
+    "Plans a trip from the car's position to a city or address. If the range is not enough, it suggests fast chargers along the route and keeps a safety reserve. It is an estimate: the car's own navigation remains the reference.",
+  'help.parking':
+    'Saves where you parked, opens walking directions back to the car and starts a parking meter timer with a reminder before it expires.',
+  'help.departureAdvice':
+    'Checks whether the car has enough range for your next departure, using your calendar or usual departure time, the weather and the current battery. Enter the total distance, return included, if you know it.',
+  'help.tripSandbox':
+    'Try “what if” trips with made-up values: battery, reserve, distance, temperature and speed. Nothing is read from or sent to the car.',
+  'help.expenses':
+    'Splits trip expenses equally between people, down to the last cent. It stores nothing and sends no payment.',
+  'help.breakdownKit':
+    'A safety checklist for a breakdown, with an optional note you can preview before sharing it. No car data or location is added.',
+  'help.familyCard':
+    'Prepares a departure card with the time, battery and range, previewed before you share it. VIN, account and location are left out.',
+  'help.rangeTwin':
+    'Estimates your range from your own past driving at a similar temperature. It needs at least three periods in the charging log and fresh car data. Not a guarantee.',
+  'help.chargingLog':
+    'Records each charging session: energy, cost, power, temperature and place. Shows totals, monthly reports and the winter effect, and exports to CSV.',
+  'help.profit':
+    'Estimates what home charging earns (carbon credits) and costs, and compares home and public charging. It never claims credits for you.',
+  'help.sharedCharger':
+    'Plans who charges first when one to five cars share a charger, earliest departure first. Nothing is saved, reserved or controlled.',
+  'help.chargeAudit':
+    'Compares a charging session with the kWh and amount on your receipt to spot differences. A flag is a prompt to check, not proof of a billing error.',
+  'help.communityReports':
+    'Notes on charger condition kept on this device, which you can export or import by hand. Reports are unverified and expire after 30 days.',
+  'help.maintenance':
+    'Tracks tire rotation, cabin filter and brake inspection from the real odometer, with a reminder when each is due. Tap an item once it is done.',
+  'help.batteryHealth':
+    'Estimates battery health from home charges that add at least 20% with kWh measured by the charger. Only the trend over many sessions is meaningful.',
+  'help.forecastLearning':
+    'Records the consumption you expected before a trip, then what you really used. After three trips it corrects the next forecast. Experimental.',
+  'help.winterLab':
+    'Compares two cabin preheating durations on the same route, with your own readings. It needs at least three pairs for a signal, and proves nothing on its own.',
+  'help.mutualAid':
+    'Prepares an offer or a request for V2L help, previewed before sharing. No server, no search nearby. Never use V2L for life-support equipment.',
+  'help.breakdownLab':
+    'Three safety scenarios (low battery, charging problem, smoke) with feedback on each choice. A simulation: no diagnosis, no command sent to the car.',
+  'help.resilience':
+    'Simulates one to fourteen days of driving, V2L use, charging and outages to see whether the battery stays above your reserve. An illustration, not an emergency plan.',
+  'help.dataRadar':
+    'Checks that the car data is usable: age of the last reading, battery and range values, and configured capacity. Makes no request to the car.',
+  'help.decisionTraces':
+    "Saved records of past departure checks. Each shows its inputs and result, and reruns today's calculation to flag differences. At most 20 are kept.",
+  'help.v2lSimulation':
+    'Estimates how long the battery can power your devices (V2L) before reaching your reserve. Enter the watts separated by +. Not for life-support equipment.',
+  'help.homeSnapshot':
+    'A read-only JSON of battery, range and charging state for Shortcuts or Home Assistant. VIN, credentials and location are excluded. Run the script with the parameter “home assistant json”.',
+  'help.copilot':
+    'Ask questions in plain language about your car and trips. It uses your own Claude API key and sends the car data needed, never your credentials, VIN or GPS position.',
+  'help.simplifiedMode':
+    'Big buttons for the main actions (status, lock, unlock, climate, charging), each result spoken aloud. Turn it on or off in Settings.',
+  'help.mileage':
+    'Logs business and personal trips from the odometer, and exports business trips as CSV for taxes. Start and end a trip here or with Siri.',
   'trip.title': 'Trip plan',
   'trip.compareTitle': 'Compare routes',
   'trip.compareOption': 'Choose route {number}',

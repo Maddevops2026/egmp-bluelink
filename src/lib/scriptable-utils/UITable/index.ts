@@ -41,6 +41,7 @@ export {
   VSpace,
   Icon,
   Img,
+  InfoButton,
   NonCascadingDiv,
   P,
   ProgressBar,

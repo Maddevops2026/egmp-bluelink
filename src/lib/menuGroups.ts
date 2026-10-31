@@ -37,6 +37,40 @@ export interface MenuGroup {
   items: MenuItemId[]
 }
 
+/** Full title of each tool, shown as the heading of its help window. */
+export const MENU_ITEM_TITLE_KEYS: Record<MenuItemId, TranslationKey> = {
+  tripPlanner: 'app.tripPlanner',
+  parking: 'app.parking',
+  departureAdvice: 'departureAdvice.title',
+  tripSandbox: 'tripTools.sandbox',
+  expenses: 'tripTools.expenses',
+  breakdownKit: 'tripTools.breakdown',
+  familyCard: 'practical.familyTitle',
+  rangeTwin: 'innovation.twin',
+  chargingLog: 'app.chargingLog',
+  profit: 'profit.title',
+  sharedCharger: 'shared.title',
+  chargeAudit: 'menu.item.chargeAudit',
+  communityReports: 'innovation.community',
+  maintenance: 'maintenance.title',
+  batteryHealth: 'soh.title',
+  forecastLearning: 'menu.item.forecastLearning',
+  winterLab: 'winter.title',
+  mutualAid: 'aid.title',
+  breakdownLab: 'lab.title',
+  resilience: 'resilience.title',
+  dataRadar: 'radar.title',
+  decisionTraces: 'menu.item.decisionTraces',
+  v2lSimulation: 'practical.v2lTitle',
+  homeSnapshot: 'innovation.home',
+  copilot: 'copilot.title',
+  simplifiedMode: 'a11y.title',
+  mileage: 'mileage.title',
+}
+
+/** Key of the help text of a tool (the text behind its ⓘ button). */
+export const menuHelpKey = (id: MenuItemId) => `help.${id}` as TranslationKey
+
 /** Groups of the main screen, in display order. Each item must appear in exactly one group. */
 export const MENU_GROUPS: MenuGroup[] = [
   {

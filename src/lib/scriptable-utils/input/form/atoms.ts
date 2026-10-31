@@ -1,23 +1,22 @@
 import { getColors } from '../../colors'
-import { estimateLines } from '../../string'
+import { estimateLines, wrapText } from '../../string'
 import { Div, Icon, P } from '../../UITable/elements'
 import { ErrorRowOpts, LabelRowOpts, MultiOptionRowOpts, StandardRowOpts, ValueRowOpts } from './types'
 
 const { danger } = getColors()
 
 // Approximate characters per line on a phone-width table (footnote and 20 pt text)
-const LABEL_CHARS_PER_LINE = 44
+const LABEL_CHARS_PER_LINE = 52
 const VALUE_CHARS_PER_LINE = 34
 
 const LabelRow = ({ fieldLabel, rowOpts }: LabelRowOpts) => {
   if (!fieldLabel) return null
-  // a long label wraps on several lines instead of ending with an ellipsis
-  const lines = estimateLines(fieldLabel, LABEL_CHARS_PER_LINE, 4)
-  return Div([P(fieldLabel, { font: () => Font.footnote() })], {
-    height: 18 * lines + 2,
-    paddingTop: 10,
-    ...rowOpts,
-  })
+  // one row per line: a single tall cell would still end with an ellipsis
+  const lines = wrapText(fieldLabel, LABEL_CHARS_PER_LINE)
+  return Div(
+    lines.map((line) => Div([P(line, { font: () => Font.footnote() })], { height: 18 })),
+    { paddingTop: 10, ...rowOpts },
+  )
 }
 
 const ValueRow = ({

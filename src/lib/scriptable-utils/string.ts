@@ -19,6 +19,29 @@ export const truncate = (str: string, maxLength: number) => {
 export const estimateLines = (text: string, charsPerLine: number, maxLines = 4) =>
   Math.min(maxLines, Math.max(1, Math.ceil(text.length / charsPerLine)))
 
+/**
+ * Splits a text into lines of at most `charsPerLine` characters, breaking between words.
+ * A table cell cuts its text with an ellipsis whatever the row height, so a long text is
+ * shown as one row per line instead.
+ * @param text - The text to split
+ * @param charsPerLine - Approximate number of characters one line can hold
+ * @returns The lines, in order (a single empty line for an empty text)
+ */
+export const wrapText = (text: string, charsPerLine: number): string[] => {
+  const lines: string[] = []
+  let current = ''
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    if (current && current.length + 1 + word.length > charsPerLine) {
+      lines.push(current)
+      current = word
+    } else {
+      current = current ? `${current} ${word}` : word
+    }
+  }
+  lines.push(current)
+  return lines
+}
+
 type TrimLinesOpts = { onlyTop?: boolean; onlyBottom?: boolean }
 /**
  * Given array of strings, return array of lines removing all empty lines

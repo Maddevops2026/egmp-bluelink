@@ -1,5 +1,5 @@
 import { conditionalArr } from '../../array'
-import { estimateLines } from '../../string'
+import { wrapText } from '../../string'
 import Div from './Div'
 import Icon, { IconOrSFKey } from './Icon'
 import P from './P'
@@ -26,7 +26,7 @@ const NO_SPACING: ContainerStyle = {
 
 // Approximate characters per line at the title size (25 pt bold) and for footnote text
 const TITLE_CHARS_AT_FULL_SIZE = 24
-const SUBTITLE_CHARS_PER_LINE = 44
+const SUBTITLE_CHARS_PER_LINE = 52
 
 /** Shrinks long titles so they fit on the line instead of ending with an ellipsis */
 const getTitleFontSize = (title: string, availablePct: number) => {
@@ -61,15 +61,20 @@ const getTopRow = (title: string, { titleColor, icon, ...restProps }: H1Opts) =>
 }
 
 const getSubtitleRow = (subtitle: string, { subtitleColor, ...restProps }: H1Opts) => {
-  // a long subtitle wraps on several lines instead of ending with an ellipsis
-  const lines = estimateLines(subtitle, SUBTITLE_CHARS_PER_LINE, 7)
-  return Div([P(subtitle)], {
-    font: () => Font.footnote(),
-    color: subtitleColor,
-    height: 20 * lines + 4,
-    ...NO_SPACING,
-    ...getTapProps(restProps),
-  })
+  // one row per line: a single tall cell would still end with an ellipsis
+  const lines = wrapText(subtitle, SUBTITLE_CHARS_PER_LINE)
+  return Div(
+    lines.map((line) =>
+      Div([P(line)], {
+        font: () => Font.footnote(),
+        color: subtitleColor,
+        height: 18,
+        ...NO_SPACING,
+        ...getTapProps(restProps),
+      }),
+    ),
+    NO_SPACING,
+  )
 }
 
 export default (text: string, opts: H1Opts = {}) => {

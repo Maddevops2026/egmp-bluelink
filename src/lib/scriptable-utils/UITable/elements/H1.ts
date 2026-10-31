@@ -1,4 +1,5 @@
 import { conditionalArr } from '../../array'
+import { estimateLines } from '../../string'
 import Div from './Div'
 import Icon, { IconOrSFKey } from './Icon'
 import P from './P'
@@ -23,6 +24,17 @@ const NO_SPACING: ContainerStyle = {
   paddingTop: 0,
 }
 
+// Approximate characters per line at the title size (25 pt bold) and for footnote text
+const TITLE_CHARS_AT_FULL_SIZE = 24
+const SUBTITLE_CHARS_PER_LINE = 52
+
+/** Shrinks long titles so they fit on the line instead of ending with an ellipsis */
+const getTitleFontSize = (title: string, availablePct: number) => {
+  const fitsAtFullSize = (TITLE_CHARS_AT_FULL_SIZE * availablePct) / 100
+  if (title.length <= fitsAtFullSize) return 25
+  return Math.max(17, Math.floor((25 * fitsAtFullSize) / title.length))
+}
+
 const getTopRow = (title: string, { titleColor, icon, ...restProps }: H1Opts) => {
   const tapProps = getTapProps(restProps)
   const hasOnTap = Boolean(tapProps.onTap || tapProps.onDoubleTap || tapProps.onTripleTap)
@@ -32,7 +44,7 @@ const getTopRow = (title: string, { titleColor, icon, ...restProps }: H1Opts) =>
     conditionalArr([
       P(title, {
         font: (n) => Font.boldSystemFont(n),
-        fontSize: 25,
+        fontSize: getTitleFontSize(title, 100 - (displayedIcon ? ICON_WIDTH : 0)),
         width: textWidth,
         color: titleColor,
       }),
@@ -48,14 +60,17 @@ const getTopRow = (title: string, { titleColor, icon, ...restProps }: H1Opts) =>
   )
 }
 
-const getSubtitleRow = (subtitle: string, { subtitleColor, ...restProps }: H1Opts) =>
-  Div([P(subtitle)], {
+const getSubtitleRow = (subtitle: string, { subtitleColor, ...restProps }: H1Opts) => {
+  // a long subtitle wraps on several lines instead of ending with an ellipsis
+  const lines = estimateLines(subtitle, SUBTITLE_CHARS_PER_LINE, 5)
+  return Div([P(subtitle)], {
     font: () => Font.footnote(),
     color: subtitleColor,
-    height: 14,
+    height: 16 * lines,
     ...NO_SPACING,
     ...getTapProps(restProps),
   })
+}
 
 export default (text: string, opts: H1Opts = {}) => {
   const { subtitle, isFaded, marginBottom, marginTop } = opts

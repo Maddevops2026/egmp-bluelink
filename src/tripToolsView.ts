@@ -8,10 +8,26 @@ function parseNumber(value: string): number {
   return /^-?\d+(?:\.\d+)?$/.test(normalized) ? Number(normalized) : NaN
 }
 
+/**
+ * Builds the message of an alert whose text fields are pre-filled with example values.
+ * A pre-filled field hides its placeholder, so each field's label is listed in order
+ * below the prompt instead.
+ * @param prompt - The explanation shown first
+ * @param labels - One label per text field, in the order the fields appear
+ */
+function messageWithFieldGuide(prompt: string, labels: string[]): string {
+  const guide = labels.map((label, index) => `${index + 1}. ${label}`).join('\n')
+  return `${prompt}\n\n${guide}`
+}
+
 export async function showTripSandbox() {
   const first = new Alert()
   first.title = t('tripTools.sandbox')
-  first.message = t('tripTools.sandboxPrompt')
+  first.message = messageWithFieldGuide(t('tripTools.sandboxPrompt'), [
+    t('tripTools.soc'),
+    t('tripTools.reserve'),
+    t('tripTools.distance'),
+  ])
   first.addTextField(t('tripTools.soc'), '80')
   first.addTextField(t('tripTools.reserve'), '20')
   first.addTextField(t('tripTools.distance'), '200')
@@ -20,7 +36,11 @@ export async function showTripSandbox() {
   if ((await first.presentAlert()) === -1) return
   const second = new Alert()
   second.title = t('tripTools.sandbox')
-  second.message = t('tripTools.conditionsPrompt')
+  second.message = messageWithFieldGuide(t('tripTools.conditionsPrompt'), [
+    t('tripTools.baseline'),
+    t('tripTools.temperature'),
+    t('tripTools.speed'),
+  ])
   second.addTextField(t('tripTools.baseline'), '20')
   second.addTextField(t('tripTools.temperature'), '20')
   second.addTextField(t('tripTools.speed'), '90')
@@ -50,7 +70,7 @@ export async function showTripSandbox() {
 export async function showExpenseSplit() {
   const prompt = new Alert()
   prompt.title = t('tripTools.expenses')
-  prompt.message = t('tripTools.expensesPrompt')
+  prompt.message = messageWithFieldGuide(t('tripTools.expensesPrompt'), [t('tripTools.amounts'), t('tripTools.people')])
   prompt.addTextField(t('tripTools.amounts'), '23.50+12')
   prompt.addTextField(t('tripTools.people'), '3')
   prompt.addAction(t('common.ok'))

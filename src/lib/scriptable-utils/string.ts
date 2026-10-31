@@ -8,6 +8,17 @@ export const truncate = (str: string, maxLength: number) => {
   return isTruncated ? str.slice(0, maxLength) + ICONS.ELLIPSIS : str
 }
 
+/**
+ * Estimate how many lines a text takes in a table cell, so a row can be made tall enough
+ * instead of cutting the text with an ellipsis. The estimate is deliberately simple: it
+ * only counts characters, since the real width depends on the font.
+ * @param text - The text to display
+ * @param charsPerLine - Approximate number of characters one line can hold
+ * @param maxLines - Upper bound, to keep a very long text from taking the whole screen
+ */
+export const estimateLines = (text: string, charsPerLine: number, maxLines = 4) =>
+  Math.min(maxLines, Math.max(1, Math.ceil(text.length / charsPerLine)))
+
 type TrimLinesOpts = { onlyTop?: boolean; onlyBottom?: boolean }
 /**
  * Given array of strings, return array of lines removing all empty lines

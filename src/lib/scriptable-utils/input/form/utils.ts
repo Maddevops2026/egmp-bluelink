@@ -1,9 +1,10 @@
+import { t } from '../../../i18n'
 import { groupBy, isString, segment } from '../../common'
 import { Entry } from '../../types/utilTypes'
 import { CommonFieldOpts, CommonRowOptOpts, FormFieldsConfig, FormStateShape, NO_FIELD_SECTION } from './types'
 
 export const getErrorMessage = ({ errorMessage, isRequired }: CommonFieldOpts, hasValue: unknown) =>
-  errorMessage ?? (isRequired && !hasValue ? 'Required' : null)
+  errorMessage ?? (isRequired && !hasValue ? t('common.required') : null)
 
 type MapLabel = {
   (opts: CommonFieldOpts, label: string): string

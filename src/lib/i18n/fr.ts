@@ -289,6 +289,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'common.ok': 'OK',
   'common.cancel': 'Annuler',
   'common.save': 'Enregistrer',
+  'common.required': 'Obligatoire',
   'common.delete': 'Supprimer',
   'common.selectOption': 'Choisir une option',
   'common.enterText': 'Saisir le texte',

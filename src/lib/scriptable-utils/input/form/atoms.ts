@@ -6,15 +6,15 @@ import { ErrorRowOpts, LabelRowOpts, MultiOptionRowOpts, StandardRowOpts, ValueR
 const { danger } = getColors()
 
 // Approximate characters per line on a phone-width table (footnote and 20 pt text)
-const LABEL_CHARS_PER_LINE = 50
+const LABEL_CHARS_PER_LINE = 44
 const VALUE_CHARS_PER_LINE = 34
 
 const LabelRow = ({ fieldLabel, rowOpts }: LabelRowOpts) => {
   if (!fieldLabel) return null
   // a long label wraps on several lines instead of ending with an ellipsis
-  const lines = estimateLines(fieldLabel, LABEL_CHARS_PER_LINE, 3)
+  const lines = estimateLines(fieldLabel, LABEL_CHARS_PER_LINE, 4)
   return Div([P(fieldLabel, { font: () => Font.footnote() })], {
-    height: 14 * lines + (lines - 1) * 2,
+    height: 18 * lines + 2,
     paddingTop: 10,
     ...rowOpts,
   })

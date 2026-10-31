@@ -26,7 +26,7 @@ const NO_SPACING: ContainerStyle = {
 
 // Approximate characters per line at the title size (25 pt bold) and for footnote text
 const TITLE_CHARS_AT_FULL_SIZE = 24
-const SUBTITLE_CHARS_PER_LINE = 52
+const SUBTITLE_CHARS_PER_LINE = 44
 
 /** Shrinks long titles so they fit on the line instead of ending with an ellipsis */
 const getTitleFontSize = (title: string, availablePct: number) => {
@@ -62,11 +62,11 @@ const getTopRow = (title: string, { titleColor, icon, ...restProps }: H1Opts) =>
 
 const getSubtitleRow = (subtitle: string, { subtitleColor, ...restProps }: H1Opts) => {
   // a long subtitle wraps on several lines instead of ending with an ellipsis
-  const lines = estimateLines(subtitle, SUBTITLE_CHARS_PER_LINE, 5)
+  const lines = estimateLines(subtitle, SUBTITLE_CHARS_PER_LINE, 7)
   return Div([P(subtitle)], {
     font: () => Font.footnote(),
     color: subtitleColor,
-    height: 16 * lines,
+    height: 20 * lines + 4,
     ...NO_SPACING,
     ...getTapProps(restProps),
   })

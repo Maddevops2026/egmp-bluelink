@@ -284,6 +284,7 @@ const en = {
   'common.ok': 'OK',
   'common.cancel': 'Cancel',
   'common.save': 'Save',
+  'common.required': 'Required',
   'common.delete': 'Delete',
   'common.selectOption': 'Select option',
   'common.enterText': 'Enter text',

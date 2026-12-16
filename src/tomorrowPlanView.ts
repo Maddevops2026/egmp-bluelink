@@ -27,7 +27,7 @@ export async function applySuggestedTarget(bl: Bluelink, target: number, departu
   if (!limit || !Number.isFinite(limit.acPercent)) return false
   // saved BEFORE the command: if the script stops after it, the usual limit is still known
   Keychain.set(getRestoreKey(), JSON.stringify({ acPercent: limit.acPercent, dcPercent: limit.dcPercent, departure }))
-  let sent = false
+  let sent: boolean
   try {
     sent = await sendCommandAndWait(bl, 'chargeLimit', { acPercent: target, dcPercent: limit.dcPercent })
   } catch (_error) {

@@ -2,6 +2,18 @@
 
 Date : 30 octobre 2026. Copie locale, branche `feature/docs-tutorials`, commit `db9d423`. Analyse principalement statique; aucune commande automobile ni essai iPhone.
 
+## Mise à jour du 16 décembre 2026
+
+Cette section corrige l'analyse ci-dessous, qui décrit l'état du 30 octobre. Vérifié dans le code :
+
+- **Journaux (P1) : corrigé en partie.** Le caviardage a lieu avant écriture (`logger.ts`, `log()`), et les en-têtes et corps des requêtes sont caviardés dans `base.ts` (`redactHeaders`, `redactSensitiveText`). Il reste à le couvrir par des tests ciblés.
+- **Comparaison de versions (P2) : corrigé.** `Version.compareVersions` compare composante par composante. La politique qui ne signale pas les correctifs dans l'invite automatique est volontaire.
+- **Mise à jour (P2) : partiellement corrigé.** Le script actuel est sauvegardé, puis restauré si l'écriture échoue. Il manque toujours une somme de contrôle ou une signature.
+- **Tests (P2) : présents.** 30 fichiers, 182 tests, exécutés par `npm test`.
+- **Script `build.sh` (P2) : corrigé.** `build_and_watch` transmet bien le nom de sortie.
+- **Transport (P3) : non corrigé.** `allowInsecureRequest` est toujours activé dans `base.ts`.
+- **Fins de ligne : nouveau point.** Sous Windows, `core.autocrlf=true` laissait des fichiers en CRLF, ce qui faisait échouer le lint sur tout le dépôt.
+
 ## Résumé
 
 Application tierce pour Scriptable sur iOS permettant de consulter et commander des véhicules Hyundai, Kia et Genesis selon la région. Le projet comprend widgets, Siri, automatisations, recharge et fonctions hivernales. Le dépôt pointe vers `andyfase/egmp-bluelink-scriptable`, pas vers MADSuite.

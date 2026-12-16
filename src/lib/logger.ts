@@ -25,12 +25,15 @@ const SENSITIVE_ATTRIBUTES = [
   'refreshToken',
   'refresh_token',
   'sid',
+  'session',
+  'sessionId',
   'password',
   'username',
   'email',
   'userId',
   'loginId',
   'pin',
+  'pinCode',
   'blueLinkServicePin',
   'vin',
   'otp',
@@ -41,7 +44,8 @@ const SENSITIVE_ATTRIBUTES = [
 ]
 
 // Noms d'en-têtes HTTP dont la valeur est entièrement masquée (comparaison structurelle, insensible à la casse)
-const SENSITIVE_HEADER_PATTERN = /authori[sz]ation|cookie|token|secret|password|signature|(^|[-_])pin($|[-_])/i
+const SENSITIVE_HEADER_PATTERN =
+  /authori[sz]ation|cookie|token|secret|password|signature|session|(^|[-_])(pin|sid)($|[-_])/i
 // "pin" comme dernier mot d'un nom camelCase (blueLinkServicePin); sensible à la casse pour ne pas toucher "shipping"
 const SENSITIVE_CAMEL_PIN_PATTERN = /[a-z]Pin($|[-_])/
 
@@ -52,22 +56,39 @@ const SENSITIVE_CAMEL_PIN_PATTERN = /[a-z]Pin($|[-_])/
  * @returns Le texte sans les valeurs sensibles
  */
 export function redactSensitiveText(contents: string): string {
-  for (const attr of SENSITIVE_ATTRIBUTES) {
-    // Matches:
-    //   key":"value"
-    //   key=value&
-    //   \"key\":\"value\" (JSON-in-string)
-    //   key=...&
-    const regex = new RegExp(`${attr}"\\s*:\\s*".*?"|${attr}=.*?&|\\\\?"${attr}\\\\?"\\s*:\\s*\\\\?".*?\\\\?"`, 'gi')
-    contents = contents.replaceAll(regex, (match) => {
-      if (match.includes('":') || match.includes('\\"')) {
-        // Handles both normal and escaped JSON
-        return match.startsWith('\\') ? `\\"${attr}\\":\\"REDACTED\\"` : `${attr}":"REDACTED"`
-      } else {
-        return `${attr}=REDACTED&`
-      }
-    })
-  }
+  // Alternative de tous les noms sensibles, échappés pour les expressions régulières
+  const keys = SENSITIVE_ATTRIBUTES.map((attr) => attr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+
+  // 1. JSON à valeur chaîne, échappé (\"clé\":\"valeur\") ou non ("clé":"valeur").
+  //    La clé et les guillemets sont conservés ; seule la valeur est remplacée.
+  //    Un seul "clé" exact : "pin" ne touche pas "blueLinkServicePin".
+  const jsonStringPattern = new RegExp(`(\\\\?"(?:${keys})\\\\?"\\s*:\\s*\\\\?")(?:\\\\.|[^"\\\\])*?(\\\\?")`, 'gi')
+  contents = contents.replace(jsonStringPattern, (_match, prefix: string, closing: string) => {
+    return `${prefix}REDACTED${closing}`
+  })
+
+  // 2. JSON à valeur non chaîne (nombre, booléen) : "pin":1234
+  const jsonBarePattern = new RegExp(`(\\\\?"(?:${keys})\\\\?"\\s*:\\s*)(?!\\\\?")[^,}\\]\\s]+`, 'gi')
+  contents = contents.replace(jsonBarePattern, (_match, prefix: string) => `${prefix}REDACTED`)
+
+  // 3. Formulaires et paramètres d'URL : début de texte, ?, &, ; ou séparateur, puis clé=valeur jusqu'au suivant.
+  //    Le séparateur initial évite de toucher "shipping" ou "devin" (le nom doit commencer un mot).
+  const formPattern = new RegExp(`(^|[?&;,\\s])(${keys})=[^&;,\\s"'}]*`, 'gim')
+  contents = contents.replace(formPattern, (_match, separator: string, key: string) => `${separator}${key}=REDACTED`)
+
+  // 4. Lignes d'en-tête en texte brut : "Cookie: session=...; path=/" (toute la ligne est masquée)
+  const headerLinePattern = /^([ \t]*(?:Authorization|Proxy-Authorization|Cookie|Set-Cookie)[ \t]*:).*$/gim
+  contents = contents.replace(headerLinePattern, (_match, label: string) => `${label} REDACTED`)
+
+  // 5. Jetons porteurs restants : "Bearer abc.def"
+  contents = contents.replace(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer REDACTED')
+
+  // 6. Clé suivie de deux-points en texte libre : "password: hunter2"
+  const plainColonPattern = new RegExp(`(^|[\\s,;{(])(${keys})(\\s*:\\s*)[^\\s,;}"]+`, 'gim')
+  contents = contents.replace(plainColonPattern, (_match, separator: string, key: string, colon: string) => {
+    return `${separator}${key}${colon}REDACTED`
+  })
+
   return contents
 }
 

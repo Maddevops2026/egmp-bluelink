@@ -25,8 +25,7 @@ export * from './fieldRows'
 
 export default <CompleteFormState extends FormStateShape>(
   optsOrOptsGetter:
-    | FormOpts<CompleteFormState>
-    | ((currState: Editing<CompleteFormState>) => FormOpts<CompleteFormState>),
+    FormOpts<CompleteFormState> | ((currState: Editing<CompleteFormState>) => FormOpts<CompleteFormState>),
 ) => {
   type State = { formState: Editing<CompleteFormState>; didSubmit: boolean }
   type Props = { initState: Editing<CompleteFormState> }

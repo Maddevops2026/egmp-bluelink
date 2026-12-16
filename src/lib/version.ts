@@ -9,6 +9,16 @@ const ASSET_BINARY = 'egmp-bluelink.js'
  */
 export const AUTO_UPDATE_ENABLED: boolean = false
 
+/**
+ * Vérifie qu'une URL de téléchargement de mise à jour pointe vers GitHub en HTTPS avant toute requête.
+ * L'URL vient de la réponse de l'API GitHub; ce garde-fou empêche de suivre une autre adresse si elle était altérée.
+ * @param url - URL du fichier à télécharger
+ * @returns True si l'URL est une adresse HTTPS de github.com ou de son hébergement de fichiers
+ */
+export function isTrustedDownloadUrl(url: string): boolean {
+  return /^https:\/\/(github\.com|objects\.githubusercontent\.com)\//.test(url)
+}
+
 export interface GithubRelease {
   version: string
   name: string

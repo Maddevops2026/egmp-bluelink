@@ -194,9 +194,9 @@ async function planTrips(
   const weather = await getWeather(status.status.location)
   const weatherAvailable = Boolean(
     weather &&
-      Number.isFinite(weather.currentC) &&
-      weather.fetchedAt <= Date.now() &&
-      Date.now() - weather.fetchedAt <= 3 * 60 * 60 * 1000,
+    Number.isFinite(weather.currentC) &&
+    weather.fetchedAt <= Date.now() &&
+    Date.now() - weather.fetchedAt <= 3 * 60 * 60 * 1000,
   )
   const statusTime = status.status.lastRemoteStatusCheck
   const statusFresh =

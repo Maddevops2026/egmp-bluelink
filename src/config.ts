@@ -1678,7 +1678,7 @@ export async function loadChargeAlertConfigScreen() {
 
 export async function loadPreconditionConfigScreen() {
   // calendar titles are read before building the form (the form options are static)
-  let calendarTitles: string[] = []
+  let calendarTitles: string[]
   try {
     calendarTitles = (await Calendar.forEvents()).map((calendar) => calendar.title)
   } catch (_error) {

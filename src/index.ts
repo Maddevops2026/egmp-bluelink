@@ -141,7 +141,7 @@ import { onStatusUpdate } from './lib/statusHooks'
 
   // actual app / widget / siri response handiling
   if (config.runsInWidget) {
-    let widget = undefined
+    let widget: ListWidget | undefined
     // winter widget: home screen widget whose Scriptable "Parameter" is "winter" / "hiver"
     const isWinterWidget = isWinterWidgetParameter(args.widgetParameter)
     switch (config.widgetFamily) {

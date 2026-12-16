@@ -37,16 +37,14 @@ The code is written in TypeScript and transpiled to JavaScript, which the Script
 
 ### Building the code
 
-Run everything from the repository root, in a bash shell (Git Bash on Windows):
+Run everything from the repository root. The build is a Node script, so it works the same in cmd, PowerShell, Git Bash or a Mac terminal:
 
 ```
 npm ci
-export PATH="$PWD/node_modules/.bin:$PATH"
-source ./build.sh
-build ./src/index.ts egmp-bluelink
+npm run build ./src/index.ts egmp-bluelink
 ```
 
-This creates `build/egmp-bluelink.js`. Copy it to iCloud Drive > Scriptable on the iPhone to try it. `npm run build` does not work on Windows, because npm runs its scripts with cmd, which has no `source`.
+This creates `build/egmp-bluelink.js`. Copy it to iCloud Drive > Scriptable on the iPhone to try it. To recompile on every change in `src/`, use `npm run watch ./src/index.ts`.
 
 ### Checking the code
 

@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 
 // widget.ts draws with Scriptable classes at load time: only the function under test is compiled and run here
-const source = readFileSync(new URL('../src/widget.ts', import.meta.url), 'utf8')
+// Fins de ligne normalisees en LF: sur Windows le fichier peut etre en CRLF, et la recherche de '\n}\n' echouerait
+const source = readFileSync(new URL('../src/widget.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 const start = source.indexOf('async function refreshDataForWidgetWithTimeout')
 const code = ts.transpile(source.slice(start, source.indexOf('\n}\n', start) + 2), { target: ts.ScriptTarget.ES2022 })
 

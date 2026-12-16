@@ -57,7 +57,7 @@ export function getLanguage(): Language {
  */
 export function getLocale(): string | undefined {
   if (languagePreference === 'auto') return undefined
-  let region = ''
+  let region: string
   try {
     // Device.locale() returns values like "en_CA"
     region = Device.locale().split(/[_-]/)[1] || ''

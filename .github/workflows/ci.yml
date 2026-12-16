@@ -23,9 +23,6 @@ jobs:
       - name: Tests
         run: npm test
       - name: Build
-        shell: bash
         run: |
-          export PATH="$PWD/node_modules/.bin:$PATH"
-          source ./build.sh
-          build ./src/index.ts egmp-bluelink
-          build ./src/reset.ts
+          npm run build ./src/index.ts egmp-bluelink
+          npm run build ./src/reset.ts

@@ -234,14 +234,12 @@ type EventWithStatus = {
 }
 export const enhanceCalEventsWithStatus = () => {
   const NOW = new Date()
-  return map(
-    (event: CalendarEvent): EventWithStatus => ({
-      event,
-      isCompleted: event.endDate < NOW,
-      isOngoing: event.startDate <= NOW && event.endDate >= NOW,
-      isFuture: event.startDate > NOW,
-    }),
-  )
+  return map((event: CalendarEvent): EventWithStatus => ({
+    event,
+    isCompleted: event.endDate < NOW,
+    isOngoing: event.startDate <= NOW && event.endDate >= NOW,
+    isFuture: event.startDate > NOW,
+  }))
 }
 
 /** Using this function avoids timezone issues that happen with `new Date(YYYY-MM-DD)` */

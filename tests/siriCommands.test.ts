@@ -126,6 +126,9 @@ describe('Siri lock requests', () => {
 
   it('still runs the orders', async () => {
     expect((await ask("Barre l'auto")).sent).toEqual([['lock', undefined]])
+    // "est-ce que" is a question word, not the state "est": the order must still lock
+    expect((await ask("Est-ce que tu peux verrouiller l'auto?")).sent).toEqual([['lock', undefined]])
+    expect((await ask("Est-ce que tu peux barrer l'auto?")).sent).toEqual([['lock', undefined]])
     expect((await ask("Verrouille l'auto")).sent).toEqual([['lock', undefined]])
     expect((await ask('Lock the car')).sent).toEqual([['lock', undefined]])
     expect(await ask("Débarre l'auto")).toEqual({ response: 'siri.unlock.confirmPrompt', sent: [] })

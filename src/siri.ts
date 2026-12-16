@@ -79,13 +79,15 @@ function clearPendingCommand() {
 
 /**
  * "L'auto est-elle barrée?", "est-ce que le char est verrouillé?", "is the car locked?": a question about the lock must
- * give the status, never lock or unlock. Without accents "barré" reads like the order "barre", so the verb "est" / "is"
- * before the lock word makes the difference.
+ * give the status, never lock or unlock. Only the state forms count ("est (elle) (dé)verrouillée", "est barrée",
+ * "is ... (un)locked"), so an order that contains "est-ce que" ("est-ce que tu peux verrouiller l'auto?") still locks.
  * @param request - Normalized request
  * @returns True for a question about the lock state
  */
 function isLockQuestion(request: string): boolean {
-  return /barree|\b(?:est|sont)\b.*(?:verrouille|barre)|\b(?:is|are)\b.*locked/.test(request)
+  return /\b(?:est|sont)[\s-]+(?:(?:elle|il)[\s-]+)?(?:de)?(?:verrouill|barr)(?:ees?|es?|s)?\b|\b(?:is|are)\b.*\b(?:un)?locked\b/.test(
+    request,
+  )
 }
 
 /**

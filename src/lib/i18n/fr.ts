@@ -1,6 +1,7 @@
 import { TranslationKey } from './en'
 import { winterFr } from './winter'
 import { decisionToolsFr } from './decisionTools'
+import { tomorrowFr } from './tomorrow'
 
 /**
  * French (Québec) strings. Any missing key falls back to English (see en.ts).
@@ -13,6 +14,7 @@ import { decisionToolsFr } from './decisionTools'
 const fr: Partial<Record<TranslationKey, string>> = {
   ...winterFr,
   ...decisionToolsFr,
+  ...tomorrowFr,
   'resilience.title': 'Simulateur de résilience multijour',
   'resilience.prompt':
     'Données hypothétiques seulement. Entrez la capacité utilisable, la batterie au départ, la réserve minimale et une consommation constante. Aucune lecture de l’auto.',

@@ -5,7 +5,7 @@ Ce guide mène un développeur TypeScript qui découvre le dépôt jusqu'à une 
 ## Ce qu'il faut avant de commencer
 
 - **Node.js 22** : c'est la version de la CI ([.github/workflows/ci.yml](./.github/workflows/ci.yml)).
-- **Git**. Sous Windows, installez aussi **Git Bash** : le script de build est écrit pour bash.
+- **Git**. Sous Windows, installez aussi **Git Bash** si vous voulez l'utiliser ; le build ne le demande plus.
 - Pour essayer le résultat : un iPhone avec l'app [Scriptable](https://scriptable.app/) et un compte Bluelink. Les tests automatisés, eux, n'ont besoin ni de l'un ni de l'autre.
 
 ## 1. Installer et vérifier
@@ -28,13 +28,11 @@ Les nombres changent avec le temps. Ce qui compte, c'est qu'il n'y ait aucun éc
 
 ## 2. Compiler
 
-Le projet produit **un seul fichier JavaScript** que Scriptable exécute. Lancez le build depuis la racine du dépôt, dans un terminal bash (Git Bash sous Windows) :
+Le projet produit **un seul fichier JavaScript** que Scriptable exécute. Lancez le build depuis la racine du dépôt, dans n'importe quel terminal (cmd, PowerShell, Git Bash, macOS) :
 
 ```bash
-export PATH="$PWD/node_modules/.bin:$PATH"
-source ./build.sh
-build ./src/index.ts egmp-bluelink   # -> build/egmp-bluelink.js (app principale)
-build ./src/reset.ts                 # -> build/reset.js (réinitialisation du Keychain)
+npm run build ./src/index.ts egmp-bluelink   # -> build/egmp-bluelink.js (app principale)
+npm run build ./src/reset.ts                 # -> build/reset.js (réinitialisation du Keychain)
 ```
 
 Résultat attendu pour chaque commande :
@@ -47,9 +45,7 @@ created build/egmp-bluelink.js in 3.3s
 - Le 2e argument de `build` est le nom du fichier de sortie. Pour l'app principale, **il doit être `egmp-bluelink`** : la mise à jour automatique ([src/lib/version.ts](./src/lib/version.ts)) cherche un fichier `egmp-bluelink.js` dans les releases GitHub.
 - Le dossier `build/` est ignoré par Git.
 - Le fichier commence par un commentaire `// icon-color: ...` ajouté par [rollup-plugin-add-file-icon-settings.ts](./rollup-plugin-add-file-icon-settings.ts). Scriptable le lit : il doit rester en toute première ligne.
-- Pour recompiler à chaque modification de `src/`, utilisez `build_and_watch ./src/index.ts egmp-bluelink` à la place de `build`, dans le même terminal (fonction définie par `build.sh`).
-
-> Pourquoi pas `npm run build` ? Les scripts `build` et `watch` de `package.json` utilisent `source`, que le shell de npm sous Windows (cmd) ne connaît pas. Voir le dépannage plus bas. Sur les autres systèmes, ils fonctionnent si `sh` connaît `source`.
+- Pour recompiler à chaque modification de `src/`, utilisez `npm run watch ./src/index.ts`. Le script de build est [scripts/build.mjs](./scripts/build.mjs) ; il remplace l'ancien `build.sh`, qui exigeait Bash.
 
 ## 3. Essayer sur l'iPhone
 
@@ -111,6 +107,5 @@ Messages de commit : une phrase à l'impératif, en anglais, comme dans l'histor
 
 | Symptôme | Cause | Solution |
 | --- | --- | --- |
-| `rollup: command not found` | `node_modules/.bin` n'est pas dans le `PATH` du terminal. | Lancez `export PATH="$PWD/node_modules/.bin:$PATH"` avant `source ./build.sh`. |
-| `'source' n'est pas reconnu en tant que commande interne` | `npm run build` passe par cmd sous Windows. | Utilisez la procédure de la section 2 dans Git Bash. |
+| `Cannot find module '.../node_modules/rollup/...'` | Les dépendances ne sont pas installées. | Lancez `npm ci` à la racine du dépôt. |
 | `npm run build` s'arrête sur le lint | `prebuild` lance `npm run lint`, qui refuse un mauvais formatage. | Lancez `npm run format`, puis relancez. |

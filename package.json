@@ -4,12 +4,12 @@
   "description": "testing",
   "main": "index.js",
   "scripts": {
-    "build": "source ./build.sh; build",
+    "build": "node scripts/build.mjs",
     "prebuild": "npm run lint",
     "test": "vitest run",
     "lint": "prettier --log-level warn --check \"*.ts\" \"src/**/*.ts\" && eslint \"*.ts\" \"src/**/*.ts\"",
     "format": "npm run prettier && eslint \"*.ts\" \"src/**/*.ts\" --fix",
-    "watch": "source ./build.sh; build_and_watch",
+    "watch": "node scripts/build.mjs --watch",
     "prettier": "prettier --log-level warn --write \"*.ts\" \"src/**/*.ts\""
   },
   "author": "",

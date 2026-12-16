@@ -8,7 +8,7 @@ Application TypeScript pour [Scriptable](https://scriptable.app/) (iOS) qui cont
 
 ## Commandes
 
-Tout se lance depuis la racine du dépôt (le `cd src` du README est obsolète). `build` et `watch` utilisent `source ./build.sh` : sous Windows, il faut Git Bash.
+Tout se lance depuis la racine du dépôt (le `cd src` du README est obsolète). `build` et `watch` appellent `scripts/build.mjs` (Node pur) : ils fonctionnent sous Windows (cmd, PowerShell) comme sous Git Bash.
 
 ```bash
 npm i
@@ -20,7 +20,7 @@ npm run format                               # prettier --write + eslint --fix (
 npx tsc                                      # vérification des types uniquement (noEmit)
 ```
 
-- Sous Windows, `npm run build` échoue même depuis Git Bash, car npm lance ses scripts avec cmd, qui ne connaît pas `source`. Il faut appeler le script directement en Git Bash : `export PATH="$PWD/node_modules/.bin:$PATH"; source ./build.sh; build ./src/index.ts egmp-bluelink`.
+- Le build ne dépend plus de Bash : `scripts/build.mjs` lance Rollup directement (`node node_modules/rollup/dist/bin/rollup`), avec les mêmes options que l'ancien `build.sh`, supprimé. Vérifié : même fichier de sortie octet pour octet.
 - `prebuild` lance `lint`, qui ne modifie plus les fichiers : un build échoue si le formatage est incorrect, il faut alors lancer `npm run format`.
 - Le 2e argument du build fixe le nom du fichier de sortie. L'asset de release doit s'appeler `egmp-bluelink.js` : `src/lib/version.ts` cherche ce nom dans les releases GitHub pour la mise à jour automatique.
 - Les tests unitaires sont dans `tests/` et se lancent avec `npm test` (vitest, sans configuration, les globales Scriptable sont simulées dans chaque test). Ils ne remplacent pas un essai sur appareil : il faut copier le fichier compilé dans Scriptable sur un iPhone. `exampleData/` contient des exemples de réponses de l'API. Le guide complet pour contribuer est dans `CONTRIBUTING.md`. Les specs et plans internes sont dans `.specs/` (hors de `docs/`, qui est publié).

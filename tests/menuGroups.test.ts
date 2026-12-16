@@ -8,7 +8,7 @@ describe('main screen tool groups', () => {
 
   it('lists every tool once, in a single group', () => {
     expect(new Set(allItems).size).toBe(allItems.length)
-    expect(allItems).toHaveLength(27)
+    expect(allItems).toHaveLength(28)
   })
 
   it('has unique, non-empty groups', () => {
@@ -30,7 +30,7 @@ describe('main screen tool groups', () => {
       Object.keys(dictionary)
         .filter((key) => key.startsWith('menu.item.'))
         .sort()
-    expect(shortKeys(en)).toHaveLength(7)
+    expect(shortKeys(en)).toHaveLength(8)
     expect(shortKeys(fr)).toEqual(shortKeys(en))
   })
 

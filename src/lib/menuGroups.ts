@@ -5,6 +5,7 @@ export type MenuItemId =
   | 'tripPlanner'
   | 'parking'
   | 'departureAdvice'
+  | 'tomorrowPlan'
   | 'tripSandbox'
   | 'expenses'
   | 'breakdownKit'
@@ -42,6 +43,7 @@ export const MENU_ITEM_TITLE_KEYS: Record<MenuItemId, TranslationKey> = {
   tripPlanner: 'app.tripPlanner',
   parking: 'app.parking',
   departureAdvice: 'departureAdvice.title',
+  tomorrowPlan: 'tomorrow.title',
   tripSandbox: 'tripTools.sandbox',
   expenses: 'tripTools.expenses',
   breakdownKit: 'tripTools.breakdown',
@@ -80,6 +82,7 @@ export const MENU_GROUPS: MenuGroup[] = [
       'tripPlanner',
       'parking',
       'departureAdvice',
+      'tomorrowPlan',
       'tripSandbox',
       'expenses',
       'breakdownKit',

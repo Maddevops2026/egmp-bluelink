@@ -67,6 +67,7 @@ import { getVehicleDistanceUnit } from 'lib/format'
 import { shareFamilyCard, showV2lSimulation } from 'practicalView'
 import { showBreakdownKit, showExpenseSplit, showTripSandbox } from 'tripToolsView'
 import { showCommunityReports, showHomeSnapshot, showPersonalRange } from 'innovationView'
+import { showTomorrowPlan } from 'tomorrowPlanView'
 import { showBreakdownLab, showForecastLearning, showV2lMutualAid } from 'learningLabView'
 import { showWinterLab } from 'winterLabView'
 import { showChargeAudit, showDataRadar, showResiliencePlan } from 'resilienceAuditView'
@@ -808,6 +809,16 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
             else if (choice === 'save') await saveDecisionTrace(trace)
           } catch (_error) {
             await OK(t('departureAdvice.title'), { message: t('departureAdvice.failed') })
+          }
+        },
+      }),
+    tomorrowPlan: () =>
+      Div([Img(getTintedIcon('menu-tomorrow'), { align: 'center' }), menuLabel(t('menu.item.tomorrowPlan'))], {
+        onTap: async () => {
+          try {
+            await showTomorrowPlan(bl)
+          } catch (_error) {
+            await OK(t('tomorrow.title'), { message: t('departureAdvice.failed') })
           }
         },
       }),

@@ -23,7 +23,7 @@ import {
   ClimateSeatSettingCool,
   ClimateSeatSettingWarm,
 } from 'config'
-import { Version } from 'lib/version'
+import { AUTO_UPDATE_ENABLED, Version } from 'lib/version'
 import { loadAboutScreen, doDowngrade } from 'about'
 import { deleteWidgetCache } from 'widget'
 import { getAppLogger } from './lib/util'
@@ -143,7 +143,7 @@ export async function createApp(config: Config, bl: Bluelink) {
   const appIcon = await bl.getCarImage(config.carColor)
 
   // async check if prompt for update is required
-  if (config.promptForUpdate) {
+  if (AUTO_UPDATE_ENABLED && config.promptForUpdate) {
     const version = new Version('andyfase', 'egmp-bluelink-scriptable')
     version.promptForUpdate().then((updateRequired: boolean) => {
       if (updateRequired) {
@@ -492,21 +492,21 @@ const pageIcons = connect(
                     ? ({
                         ...payload,
                         enable: true,
-                        ...(payload.seatClimate &&
-                          payload.seatClimate !== 'Off' && {
-                            seatClimateOption: {
-                              driver: ClimateSeatSetting[payload.seatClimate],
-                              passenger: ['ALL', 'FRONT'].includes(payload.seatClimateSettings)
-                                ? ClimateSeatSetting[payload.seatClimate]
-                                : 0,
-                              rearLeft: ['ALL'].includes(payload.seatClimateSettings)
-                                ? ClimateSeatSetting[payload.seatClimate]
-                                : 0,
-                              rearRight: ['ALL'].includes(payload.seatClimateSettings)
-                                ? ClimateSeatSetting[payload.seatClimate]
-                                : 0,
-                            },
-                          }),
+                        // also skips 'OFF', saved by earlier versions when the seats were left untouched
+                        ...(ClimateSeatSetting[payload.seatClimate] && {
+                          seatClimateOption: {
+                            driver: ClimateSeatSetting[payload.seatClimate],
+                            passenger: ['ALL', 'FRONT'].includes(payload.seatClimateSettings)
+                              ? ClimateSeatSetting[payload.seatClimate]
+                              : 0,
+                            rearLeft: ['ALL'].includes(payload.seatClimateSettings)
+                              ? ClimateSeatSetting[payload.seatClimate]
+                              : 0,
+                            rearRight: ['ALL'].includes(payload.seatClimateSettings)
+                              ? ClimateSeatSetting[payload.seatClimate]
+                              : 0,
+                          },
+                        }),
                       } as ClimateRequest)
                     : ({
                         enable: opt !== 'Off' ? true : false,

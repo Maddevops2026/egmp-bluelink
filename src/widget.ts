@@ -72,17 +72,23 @@ async function waitForCommandSent(
 
 async function refreshDataForWidgetWithTimeout(bl: Bluelink, config: Config, timeout = 4000): Promise<WidgetRefresh> {
   const logger = getWidgetLogger()
-  const timer = Timer.schedule(timeout, false, () => {
-    if (config.debugLogging) logger.log(`Timeout refreshing data for widget - failing back to cached data`)
-    return {
-      status: bl.getCachedStatus(),
-      nextRefresh: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes by default if call timeouts
-    }
+  let timer: Timer | undefined
+  const cachedData = new Promise<WidgetRefresh>((resolve) => {
+    timer = Timer.schedule(timeout, false, () => {
+      if (config.debugLogging) logger.log(`Timeout refreshing data for widget - failing back to cached data`)
+      resolve({
+        status: bl.getCachedStatus(),
+        nextRefresh: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes by default if call timeouts
+      })
+    })
   })
 
-  const result = await refreshDataForWidget(bl, config)
-  timer.invalidate()
-  return result
+  try {
+    // whichever comes first: a slow API must not leave the widget empty
+    return await Promise.race([refreshDataForWidget(bl, config), cachedData])
+  } finally {
+    timer?.invalidate()
+  }
 }
 
 async function refreshDataForWidget(bl: Bluelink, config: Config): Promise<WidgetRefresh> {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Version } from '../src/lib/version'
+import { normalizeSha256Digest, sha256Hex, Version } from '../src/lib/version'
 
 describe('Version.compareVersions', () => {
   it('compare composante par composante (et non en concaténant les chiffres)', () => {
@@ -18,5 +18,18 @@ describe('Version.compareVersions', () => {
 
   it('traite les parties absentes comme 0', () => {
     expect(Version.compareVersions('v1.7', 'v1.7.0')).toBe(0)
+  })
+})
+
+describe('release integrity', () => {
+  it('calcule SHA-256 sur ASCII et UTF-8', () => {
+    expect(sha256Hex('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')
+    expect(sha256Hex('é')).toBe('4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c')
+  })
+
+  it('accepte uniquement un digest SHA-256 GitHub valide', () => {
+    expect(normalizeSha256Digest(`sha256:${'A'.repeat(64)}`)).toBe('a'.repeat(64))
+    expect(normalizeSha256Digest('sha256:abc')).toBeUndefined()
+    expect(normalizeSha256Digest(undefined)).toBeUndefined()
   })
 })

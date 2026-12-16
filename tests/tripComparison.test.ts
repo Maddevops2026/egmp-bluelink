@@ -28,6 +28,43 @@ vi.mock('../src/lib/format', () => ({ getVehicleDistanceUnit: () => 'km' }))
 afterEach(() => vi.unstubAllGlobals())
 
 describe('trip alternatives', () => {
+  it('uses the route spatial index to avoid comparing every charger with every route point', async () => {
+    const points = Array.from({ length: 8000 }, (_, index) => [0, index / 100] as [number, number])
+    vi.stubGlobal(
+      'Request',
+      class {
+        timeoutInterval = 0
+        async loadJSON() {
+          return { routes: [{ distance: 8_800_000, duration: 36000, geometry: { coordinates: points } }] }
+        }
+      },
+    )
+    vi.mocked(distanceInMetres).mockImplementation(
+      (first, second) => Math.hypot(first.latitude - second.latitude, first.longitude - second.longitude) * 111_000,
+    )
+    vi.mocked(getFastChargers).mockResolvedValue([
+      {
+        name: 'Indexed station',
+        city: 'City',
+        address: '',
+        latitude: 40,
+        longitude: 0,
+        maxPowerKw: 150,
+        chargers: 1,
+        pricing: '',
+      },
+    ])
+    const status = {
+      status: { soc: 50, range: 100, lastRemoteStatusCheck: Date.now(), location: { latitude: 0, longitude: 0 } },
+    } as unknown as Status
+
+    await planTripAlternatives({} as Config, status, { name: 'Destination', latitude: 79.99, longitude: 0 })
+
+    // 7,999 calls build cumulative route distance; the indexed charger lookup
+    // adds only nearby latitude buckets instead of another 4,000 comparisons.
+    expect(vi.mocked(distanceInMetres).mock.calls.length).toBeLessThan(8050)
+  })
+
   it('compares supplied alternatives and does not claim an incomplete plan needs no charging', async () => {
     const urls: string[] = []
     vi.stubGlobal(

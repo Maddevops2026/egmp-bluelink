@@ -1,5 +1,6 @@
 const SCRIPTABLE_DIR = '/var/mobile/Library/Mobile Documents/iCloud~dk~simonbs~Scriptable/Documents'
-const DEFAULT_MAX_SIZE = 100
+const DEFAULT_MAX_SIZE_KB = 100
+const BYTES_PER_KB = 1024
 // Les journaux archivés plus vieux que ceci sont supprimés lors de la rotation (ils peuvent contenir des données sensibles)
 const ARCHIVE_MAX_AGE_DAYS = 14
 
@@ -108,18 +109,21 @@ export function redactHeaders(headers: Record<string, string>): Record<string, s
 export class Logger {
   private filepath: string
   private previousFilepath: string | undefined
-  private maxSize: number
+  private maxSizeBytes: number
   private fm: FileManager
 
-  constructor(filename: string, maxSize?: number) {
+  constructor(filename: string, maxSizeKb?: number) {
     this.filepath = `${SCRIPTABLE_DIR}/${filename}`
     this.previousFilepath = ''
-    this.maxSize = maxSize || DEFAULT_MAX_SIZE
+    // FileManager.fileSize() returns bytes. Callers historically pass `100`
+    // intending a 100 KB log; comparing that value directly rotated the iCloud
+    // file after nearly every entry.
+    this.maxSizeBytes = (maxSizeKb || DEFAULT_MAX_SIZE_KB) * BYTES_PER_KB
     this.fm = FileManager.iCloud()
   }
 
   private rotateFileIfNeeded() {
-    if (this.fm.fileSize(this.filepath) > this.maxSize) {
+    if (this.fm.fileSize(this.filepath) > this.maxSizeBytes) {
       const date = new Date()
       const df = new DateFormatter()
       df.dateFormat = 'yyyyMMddHHmmssZ'

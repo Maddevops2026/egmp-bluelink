@@ -5,6 +5,7 @@ import { Buffer } from 'buffer'
 const KEYCHAIN_CACHE_KEY = 'egmp-bluelink-cache'
 export const DEFAULT_STATUS_CHECK_INTERVAL = 3600 * 1000
 export const MAX_COMPLETION_POLLS = 20
+export const COMMAND_COMPLETION_TIMEOUT = 120_000
 const BLUELINK_LOG_FILE = `${Script.name().replaceAll(' ', '')}-api.log`
 const DEFAULT_API_HOST = 'mybluelink.ca'
 const DEFAULT_API_DOMAIN = `https://${DEFAULT_API_HOST}/tods/api/`
@@ -126,6 +127,12 @@ export interface RequestProps {
   disableAdditionalHeaders?: boolean
 }
 
+/** Refuse un transport non chiffré avant que des jetons ou données du véhicule soient attachés. */
+export function assertSecureRequestUrl(url: string): void {
+  if (!/^https:\/\/[^/?#\s]+(?:[/?#]|$)/i.test(url))
+    throw new Error('Refusing insecure or invalid Bluelink request URL')
+}
+
 export interface DebugLastRequest {
   url: string
   method: string
@@ -160,6 +167,28 @@ export interface ChargeLimit {
   acPercent: number
   dcPercent: number
 }
+
+export type BluelinkCommandType =
+  'status' | 'location' | 'lock' | 'unlock' | 'startCharge' | 'stopCharge' | 'chargeLimit' | 'climate'
+
+export interface BluelinkCommandPayloads {
+  status: undefined
+  location: undefined
+  lock: undefined
+  unlock: undefined
+  startCharge: undefined
+  stopCharge: undefined
+  chargeLimit: ChargeLimit
+  climate: ClimateRequest
+}
+
+export type BluelinkCommandPayload<T extends BluelinkCommandType> = BluelinkCommandPayloads[T]
+export type BluelinkCommandResult = Status | BluelinkStatus | Error
+export type BluelinkCommandCallback = (
+  isComplete: boolean,
+  didSucceed: boolean,
+  data: BluelinkCommandResult | undefined,
+) => void
 
 export interface Location {
   latitude: string
@@ -420,13 +449,13 @@ export class Bluelink {
     }
   }
 
-  public async processRequest(
-    type: string,
-    input: any,
-    callback: (isComplete: boolean, didSucceed: boolean, input: any | undefined) => void,
-  ) {
+  public async processRequest<T extends BluelinkCommandType>(
+    type: T,
+    input: BluelinkCommandPayload<T> | undefined,
+    callback: BluelinkCommandCallback,
+  ): Promise<void> {
     let promise: Promise<any> | undefined
-    let data: any | undefined = undefined
+    let data: BluelinkCommandResult | undefined = undefined
     let didSucceed = false
     switch (type) {
       case 'status':
@@ -460,39 +489,41 @@ export class Bluelink {
           throw Error('Must provide valid input for climate request!')
         }
         const inputClimate = input as ClimateRequest
-        promise = inputClimate.enable ? this.climateOn(this.cache.car.id, input) : this.climateOff(this.cache.car.id)
+        promise = inputClimate.enable
+          ? this.climateOn(this.cache.car.id, inputClimate)
+          : this.climateOff(this.cache.car.id)
         break
       }
       default:
         throw Error(`Unsupported request ${type}`)
     }
-    let hasRequestCompleted = false
-    const timer = Timer.schedule(500, true, async () => {
-      if (!hasRequestCompleted) {
-        callback(false, false, undefined)
-      } else {
-        timer.invalidate()
-        if (this.config.debugLogging) this.logger.log(`Returning poll completion ${didSucceed}, data: ${data}`)
-        callback(true, didSucceed, data)
-      }
+    const pollTimer = Timer.schedule(500, true, () => callback(false, false, undefined))
+    let timeoutTimer: Timer | undefined
+    const timeout = new Promise<never>((_resolve, reject) => {
+      timeoutTimer = Timer.schedule(COMMAND_COMPLETION_TIMEOUT, false, () => {
+        reject(new Error(`Bluelink command ${type} timed out after ${COMMAND_COMPLETION_TIMEOUT} ms`))
+      })
     })
 
     try {
-      data = await promise
-      hasRequestCompleted = true
+      const result = await Promise.race([promise, timeout])
       if (type === 'status' || type === 'location') {
         didSucceed = true
-        data = data as Status
+        data = result as Status
       } else {
-        data = data as { isSuccess: boolean; data: BluelinkStatus }
-        didSucceed = data.isSuccess
-        data = data.data
+        const commandResult = result as { isSuccess: boolean; data: BluelinkStatus }
+        didSucceed = commandResult.isSuccess
+        data = commandResult.data
       }
     } catch (error) {
       const e = error as Error
-      hasRequestCompleted = true
       didSucceed = false
       data = e
+    } finally {
+      pollTimer.invalidate()
+      timeoutTimer?.invalidate()
+      if (this.config.debugLogging) this.logger.log(`Returning poll completion ${didSucceed}, data: ${data}`)
+      callback(true, didSucceed, data)
     }
   }
 
@@ -585,6 +616,7 @@ export class Bluelink {
   }
 
   protected async request(props: RequestProps): Promise<{ resp: { [key: string]: any }; json: any; cookies: string }> {
+    assertSecureRequestUrl(props.url)
     let requestTokens: BluelinkTokens | undefined = undefined
     if (!props.noAuth) {
       requestTokens = this.tokens ? this.tokens : this.cache.token
@@ -633,7 +665,6 @@ export class Bluelink {
         return null
       }
     }
-    req.allowInsecureRequest = true
     this.debugLastRequest = {
       url: props.url,
       method: req.method,

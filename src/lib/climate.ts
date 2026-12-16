@@ -3,7 +3,7 @@
  */
 
 import { Config, ClimateSeatSettingCool, ClimateSeatSettingWarm } from 'config'
-import type { Bluelink, ClimateRequest } from './bluelink-regions/base'
+import type { Bluelink, BluelinkCommandPayload, BluelinkCommandType, ClimateRequest } from './bluelink-regions/base'
 import { sleep } from './util'
 import { noteCommandSent } from './commandLog'
 
@@ -83,7 +83,11 @@ export function getClimateOffRequest(config: Config): ClimateRequest {
  * @param payload - Command payload
  * @returns True when the car confirmed the command
  */
-export function sendCommandAndWaitForCar(bl: Bluelink, type: string, payload?: any): Promise<boolean> {
+export function sendCommandAndWaitForCar<T extends BluelinkCommandType>(
+  bl: Bluelink,
+  type: T,
+  payload?: BluelinkCommandPayload<T>,
+): Promise<boolean> {
   noteCommandSent(type)
   return new Promise((resolve) => {
     bl.processRequest(type, payload, async (isComplete, didSucceed) => {
@@ -100,7 +104,11 @@ export function sendCommandAndWaitForCar(bl: Bluelink, type: string, payload?: a
  * @param payload - Command payload
  * @returns True when the command was sent
  */
-export async function sendCommandAndWait(bl: Bluelink, type: string, payload?: any): Promise<boolean> {
+export async function sendCommandAndWait<T extends BluelinkCommandType>(
+  bl: Bluelink,
+  type: T,
+  payload?: BluelinkCommandPayload<T>,
+): Promise<boolean> {
   const startTime = Date.now()
   let commandSent = false
   noteCommandSent(type)

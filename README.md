@@ -11,11 +11,30 @@ An alternative Bluelink app to use on Hyundai / Kia E-GMP Electric Cars. Its a [
 * Single click options for common commands (lock, warm, charge etc) in both app and in IOS Control Center
 * Siri voice support "Hey Siri, Warm the car"
 * Automations via IOS Shortcuts like walk-away lock
-* Unlimited Custom Climate configurations 
+* Unlimited Custom Climate configurations
+* Charging log, with cost, energy and winter consumption, and CSV export
+* Battery health estimate and resale report (both estimates, labelled as such)
+* Trip planner with fast-charger stops, and a winter widget
+* Optional AI copilot, with your own API key from Claude, OpenAI, Google Gemini, Meta Muse or a custom endpoint
+* V2L and camping battery guard
+* Experimental MAD innovation lab, read-only
+
+Every function is described, with its limits, in [the feature page](./docs/pages/features.md) (English and French).
 
 ## Docs
 
 See [https://bluelink.andyfase.com](https://bluelink.andyfase.com) for all documentation on feature set, installation instructions and usage of the app. The step by step [tutorials](./docs/pages/tutorials.md) (English and French) cover widgets, Shortcuts, Siri, automations and the other functions of the app.
+
+### Documentation map (for developers)
+
+| Document | For | Content |
+| --- | --- | --- |
+| [README.md](./README.md) (this page) | Everyone | What the app is, how to build and check it |
+| [ONBOARDING.md](./ONBOARDING.md) | New developers | Setup in 30 minutes, reading order, common tasks |
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | Developers changing the code | Entry points, regional layer, persistence, privacy, decisions |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Contributors, in French | Tests, adding a region or a language, pull request checklist |
+| [CLAUDE.md](./CLAUDE.md) | AI coding assistant | Commands and rules for the codebase |
+| [docs/pages/features.md](./docs/pages/features.md) | App users | Every feature, with its limits (English and French) |
 
 ## In-use
 

@@ -78,7 +78,8 @@ async function refreshDataForWidgetWithTimeout(bl: Bluelink, config: Config, tim
       if (config.debugLogging) logger.log(`Timeout refreshing data for widget - failing back to cached data`)
       resolve({
         status: bl.getCachedStatus(),
-        nextRefresh: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes by default if call timeouts
+        // 5 minutes after a timeout: the slow call may still finish in the background and fill the cache sooner
+        nextRefresh: new Date(Date.now() + 5 * 60 * 1000),
       })
     })
   })

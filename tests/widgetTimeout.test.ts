@@ -35,6 +35,10 @@ describe('widget refresh timeout', () => {
   it('shows the cached data when the API does not answer', async () => {
     const { result } = await run(() => new Promise(() => undefined))
     expect(result).toMatchObject({ status: 'cached' })
+    // retry after 5 minutes, not 15 (the test waits 20 ms, so allow a small margin)
+    const delayMs = (result as { nextRefresh: Date }).nextRefresh.getTime() - Date.now()
+    expect(delayMs).toBeGreaterThan(4 * 60 * 1000)
+    expect(delayMs).toBeLessThanOrEqual(5 * 60 * 1000)
   })
 
   it('uses the fresh data when the API answers in time, and stops the timer', async () => {

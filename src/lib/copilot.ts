@@ -13,14 +13,12 @@ import type { Status } from './bluelink-regions/base'
 import { t, getLanguage } from './i18n'
 import { getWeather, getMinimumTemperature } from './weather'
 import { readChargingSessions, getTemperatureBuckets } from './chargingLog'
-import { hasCopilotKey, getCopilotKey } from './copilotKey'
+import { hasCopilotKey, getCopilotKey, getCopilotProviderSettings } from './copilotKey'
+import { buildAiRequest, extractAiText } from './aiProvider'
 import { getVehicleDistanceUnit } from './format'
 
 export { hasCopilotKey, setCopilotKey } from './copilotKey'
 
-const API_URL = 'https://api.anthropic.com/v1/messages'
-const API_VERSION = '2026-10-21'
-const MODEL = 'claude-opus-5-5'
 const REQUEST_TIMEOUT_SECONDS = 60
 
 /**
@@ -68,13 +66,22 @@ export async function buildCopilotContext(config: Config, status: Status): Promi
  * @returns The answer (or an error sentence), in the iPhone / app language
  */
 export async function askCopilot(config: Config, status: Status, question: string): Promise<string> {
-  if (!hasCopilotKey()) return t('copilot.noKey')
+  const settings = getCopilotProviderSettings()
+  if (!hasCopilotKey(settings.provider)) return t('copilot.noKey', { provider: settings.provider })
   try {
     const language = getLanguage() === 'fr' ? 'Québec French' : 'English'
-    const request = new Request(API_URL)
+    const system =
+      `You are the copilot of an electric car owner. Answer in ${language}, in 2 to 4 short sentences for Siri. ` +
+      'Use only the supplied car data, identify estimates, and keep a cold-weather safety margin.'
+    const prompt = `Car data:\n${await buildCopilotContext(config, status)}\n\nQuestion: ${question}`
+    const spec = buildAiRequest(settings, getCopilotKey(settings.provider), system, prompt)
+    if (!spec) return t('copilot.providerInvalid')
+    const request = new Request(spec.url)
     request.method = 'POST'
     request.timeoutInterval = REQUEST_TIMEOUT_SECONDS
-    request.headers = {
+    request.headers = spec.headers
+    request.body = JSON.stringify(spec.body)
+    /*request.headers = {
       'x-api-key': getCopilotKey(),
       'anthropic-version': API_VERSION,
       'anthropic-beta': 'server-side-fallback-2026-07-01',
@@ -95,18 +102,20 @@ export async function askCopilot(config: Config, status: Status, question: strin
           content: `Car data:\n${await buildCopilotContext(config, status)}\n\nQuestion: ${question}`,
         },
       ],
-    })
+    })*/
     const json = await request.loadJSON()
     const code = request.response?.statusCode
     if (code === 401) return t('copilot.invalidKey')
     if (code === 429) return t('copilot.rateLimited')
     if (!code || code >= 400) return t('copilot.error', { code: code || '?' })
     if (json?.stop_reason === 'refusal') return t('copilot.refused')
-    const text = (json?.content || [])
-      .filter((block: any) => block.type === 'text')
-      .map((block: any) => block.text)
-      .join(' ')
-      .trim()
+    const text =
+      extractAiText(settings.provider, json) ||
+      (json?.content || [])
+        .filter((block: any) => block.type === 'text')
+        .map((block: any) => block.text)
+        .join(' ')
+        .trim()
     return text || t('copilot.empty')
   } catch (_error) {
     return t('copilot.network')

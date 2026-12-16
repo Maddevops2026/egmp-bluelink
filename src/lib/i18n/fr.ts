@@ -239,6 +239,17 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'practical.invalid':
     'Entrez des puissances positives, une réserve de 0 à 100 %, et une capacité et un niveau de batterie valides.',
   'practical.v2lResult': 'Environ {hours} h à {watts} W avant la réserve de {reserve} %.',
+  'practical.powerShareTitle': 'MAD PowerShare',
+  'practical.powerSharePrompt':
+    'Entrez la durée demandée, votre distance de retour et la consommation prévue. Le niveau protégé inclut la réserve et l’énergie du retour.',
+  'practical.requestedHours': 'Durée demandée en heures',
+  'practical.returnDistance': 'Distance du retour',
+  'practical.consumption': 'Consommation par 100 unités de distance',
+  'practical.powerShareInvalid': 'Entrez des valeurs positives valides pour la durée, la distance et la consommation.',
+  'practical.powerSharePossible':
+    'Offre sécuritaire : la demande utilise {requested} kWh et jusqu’à {shareable} kWh peuvent être partagés ({hours} h). Gardez au moins {minimum} % pour la réserve et le retour ({returnEnergy} kWh).',
+  'practical.powerShareInsufficient':
+    'N’offrez pas cette demande : elle exige {requested} kWh, mais seulement {shareable} kWh ({hours} h) peuvent être partagés en gardant au moins {minimum} % pour la réserve et le retour ({returnEnergy} kWh).',
   'practical.v2lDisclaimer':
     'Estimation approximative avec 90 % de rendement et la capacité configurée, sans garantie. Les appareils, la batterie, la température, le seuil de coupure et les limites V2L peuvent réduire la durée. Vérifiez la puissance de démarrage et les limites de l’auto. Pas pour l’équipement vital. Aucune commande ni surveillance continue.',
   'practical.familyTitle': 'Fiche de départ familiale',
@@ -507,9 +518,17 @@ const fr: Partial<Record<TranslationKey, string>> = {
     "Bluelink verrouille l'auto même si une clé est à l'intérieur : ne vous éloignez jamais sans une clé ou cet iPhone, sinon vous pourriez rester enfermé dehors.",
   'config.copilotSettings': 'Copilote IA',
   'config.copilot.subtitle':
-    "Questions répondues par Claude (Anthropic) avec les données de votre auto : batterie, autonomie, recharge, température, historique de consommation. Jamais vos identifiants Bluelink, votre NIP, votre NIV ni votre position GPS. Chaque question utilise votre clé d'API Claude (payée à l'usage).",
+    'Questions répondues par le fournisseur choisi (Claude, OpenAI, Gemini, Meta Muse ou personnalisé) avec les données requises de l’auto. Les clés restent dans le trousseau; aucun repli sans votre choix.',
   'config.copilot.enabled': 'Envoyer au copilote les questions Siri qui ne correspondent à aucune commande',
-  'config.copilot.apiKey': "Clé d'API Claude (gardée seulement dans le trousseau de l'iPhone)",
+  'config.copilot.apiKey': 'Clé API du fournisseur choisi (trousseau de l’iPhone seulement)',
+  'config.copilot.provider': 'Fournisseur IA',
+  'config.copilot.provider.claude': 'Claude (Anthropic)',
+  'config.copilot.provider.openai': 'ChatGPT / API OpenAI',
+  'config.copilot.provider.gemini': 'Gemini (Google)',
+  'config.copilot.provider.muse': 'Muse (Meta Model API)',
+  'config.copilot.provider.custom': 'Endpoint personnalisé compatible OpenAI',
+  'config.copilot.model': 'Identifiant du modèle',
+  'config.copilot.endpoint': 'Endpoint HTTPS Responses personnalisé (fournisseur personnalisé seulement)',
   'config.guardSettings': 'V2L et camping',
   'config.guard.subtitle': 'Surveillance de la batterie : alertes avant que la batterie soit trop basse pour repartir',
   'config.guard.v2lAutoDetect':
@@ -676,6 +695,14 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'health.age.minutes': 'il y a {n} min',
   'health.age.hours': 'il y a {n} h',
   'health.age.days': 'il y a {n} jours',
+  'zeroStrand.level.normal': 'Risque Zero-Strand : normal ({score}/100, {count} lecture(s)).',
+  'zeroStrand.level.watch': 'Risque Zero-Strand : surveillance ({score}/100, {count} lecture(s)).',
+  'zeroStrand.level.intervene':
+    'Risque Zero-Strand : intervention bientôt ({score}/100, {count} lecture(s)). Vérifiez la batterie 12 V.',
+  'zeroStrand.level.critical':
+    'Risque Zero-Strand : critique ({score}/100, {count} lecture(s)). Évitez de dépendre de l’auto et faites vérifier le système 12 V.',
+  'zeroStrand.export': 'Exporter le diagnostic Zero-Strand anonyme',
+  'zeroStrand.fileName': 'diagnostic-mad-zero-strand.json',
 
   // Walk away check
   'geofence.parkedSaved': 'Position de stationnement enregistrée.',
@@ -785,6 +812,102 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'menu.groupTitle': '{title} ({count})',
   // libellés courts des lignes du menu de l'écran principal (les écrans gardent leur titre complet)
   'menu.item.rangeTwin': 'Jumeau d’autonomie',
+  'mad.title': 'Laboratoire d’innovation MAD',
+  'mad.readOnly':
+    'Quatre moteurs décisionnels locaux en lecture seule. Rien n’est réservé, contrôlé ou téléversé automatiquement.',
+  'mad.chargeShield': 'ChargeShield',
+  'mad.gridFlex': 'GridFlex',
+  'mad.mobility': 'Continuité de mobilité',
+  'mad.fleetMind': 'FleetMind',
+  'mad.target': 'Cible de charge %',
+  'mad.departureHours': 'Heures avant le départ',
+  'mad.tripDistance': 'Distance totale du trajet',
+  'mad.chargeShield.good': 'Qualité {score}/100 selon {count} session(s). Aucun signal important. Détails : {reasons}.',
+  'mad.chargeShield.watch':
+    'Qualité {score}/100 selon {count} session(s). Surveillez la prochaine recharge. Détails : {reasons}.',
+  'mad.chargeShield.poor':
+    'Qualité {score}/100 selon {count} session(s). Essayez un autre connecteur et gardez le diagnostic. Détails : {reasons}.',
+  'mad.gridFlex.result':
+    '{energy} kWh peuvent être déplacés dans une marge de {slack} h; la recharge demande environ {charge} h avant le départ.',
+  'mad.gridFlex.impossible':
+    'La cible demande {energy} kWh et environ {charge} h; la fenêtre disponible est trop courte.',
+  'mad.mobility.ready': 'Mobilité prête. Aucun signal exigeant un plan B. Détails : {reasons}.',
+  'mad.mobility.watch': 'Mobilité à surveiller : actualisez ou vérifiez avant de partir. Détails : {reasons}.',
+  'mad.mobility.planB': 'Préparez un plan B de mobilité maintenant. Détails : {reasons}.',
+  'mad.fleetPrivacy':
+    'Aperçu seulement. Tranches statistiques grossières, mois et année-modèle facultative; aucun historique brut ni identité du véhicule.',
+  'mad.reason.lowPower': 'puissance observée faible',
+  'mad.reason.earlyStop': 'arrêt prématuré',
+  'mad.reason.smallGain': 'faible gain de batterie',
+  'mad.reason.range': 'marge d’autonomie insuffisante',
+  'mad.reason.vehicleRisk': 'risque 12 V élevé',
+  'mad.reason.staleData': 'données du véhicule périmées',
+  'mad.winterSafe': 'Corridor WinterSafe',
+  'mad.batteryFuture': 'Jumeau du futur de la batterie',
+  'mad.homeBridge': 'Pont énergétique résidentiel',
+  'mad.recallGuard': 'RecallGuard',
+  'mad.coldLoss': 'Perte d’autonomie prévue au froid %',
+  'mad.longestSegment': 'Plus long segment sans recharge',
+  'mad.backupChargers': 'Bornes de secours sur le corridor',
+  'mad.winterSafe.safe':
+    'Score du corridor : {score}/100. Autonomie sécuritaire modélisée : {range}. Détails : {reasons}.',
+  'mad.winterSafe.unsafe':
+    'Score du corridor : {score}/100. Ne vous fiez pas encore à ce plan. Autonomie sécuritaire modélisée : {range}. Détails : {reasons}.',
+  'mad.reason.totalRange': 'trajet supérieur à l’autonomie sécuritaire',
+  'mad.reason.segmentRange': 'un segment dépasse l’autonomie sécuritaire',
+  'mad.reason.noBackup': 'aucune borne de secours',
+  'mad.batteryFuture.summary': '{count} session(s) : {dc} % en recharge rapide CC, {hot} % commencées à 30 °C ou plus.',
+  'mad.batteryFuture.line': 'Limite de charge {limit} % : indice de stress relatif {stress}.',
+  'mad.batteryFuture.warning':
+    'Comparaison relative expérimentale, pas une prévision de dégradation ni une mesure de garantie. L’indice ne représente ni des années, ni un pourcentage de santé, ni de l’argent.',
+  'mad.solar': 'Production solaire kW',
+  'mad.homeLoad': 'Charge de la maison kW',
+  'mad.panelLimit': 'Limite du panneau kW',
+  'mad.chargerLimit': 'Limite de la borne kW',
+  'mad.energyNeeded': 'Énergie requise kWh',
+  'mad.availableHours': 'Heures disponibles',
+  'mad.homeBridge.result': 'Faisable à {power} kW : {solar} kW du surplus solaire actuel et {grid} kW du réseau.',
+  'mad.homeBridge.insufficient':
+    'Les limites actuelles ne livrent pas l’énergie demandée à temps. Puissance sécuritaire proposée : {power} kW; solaire {solar} kW; réseau {grid} kW.',
+  'mad.recallPrompt':
+    'Collez un ensemble JSON mad-recall-guard-v1 provenant d’une source fiable. Aucun NIV n’est utilisé ou envoyé.',
+  'mad.recallInvalid': 'Ensemble RecallGuard invalide ou non pris en charge.',
+  'mad.recallNone': 'Aucun avis correspondant dans cet ensemble importé. Ça ne prouve pas qu’aucun rappel existe.',
+  'mad.recallMatch': '{kind} · {official}\n{title}\nSource : {source}',
+  'mad.recallKind.recall': 'Rappel',
+  'mad.recallKind.serviceBulletin': 'Bulletin technique',
+  'mad.recallKind.communitySignal': 'Corrélation communautaire',
+  'mad.official': 'déclaré officiel par l’ensemble',
+  'mad.unofficial': 'non officiel',
+  'mad.shadowDrive': 'ShadowDrive',
+  'mad.privacyFirewall': 'Pare-feu de confidentialité',
+  'mad.wakeBudget': 'WakeBudget',
+  'mad.routeDna': 'RouteDNA',
+  'mad.shadowPrompt':
+    'Collez un tableau JSON de décisions simulées : time, action et source. Actions acceptées : startCharge, stopCharge, climateOn, climateOff, setChargeTarget.',
+  'mad.shadowSafe': '{count} décision(s) simulée(s), aucune commande opposée en cinq minutes. Rien n’a été envoyé.',
+  'mad.shadowConflict':
+    '{count} décision(s) simulée(s), {conflicts} conflit(s) trouvé(s) en cinq minutes. Rien n’a été envoyé.',
+  'mad.privacyPreview':
+    'Aperçu avec la politique locale par défaut : position arrondie à environ 0,1°, batterie incluse, calendrier bloqué.',
+  'mad.refreshesToday': 'Actualisations distantes utilisées aujourd’hui',
+  'mad.dailyBudget': 'Budget quotidien d’actualisations distantes',
+  'mad.wake.cache': 'Utilisez les données en cache. Âge : {age} min. Raison : {reason}.',
+  'mad.wake.refresh':
+    'Une actualisation distante serait justifiée. Âge : {age} min. Raison : {reason}. Aucune demande envoyée.',
+  'mad.wake.wait': 'Attendez avant d’actualiser. Âge : {age} min. Raison : {reason}.',
+  'mad.wakeReason.fresh': 'cache récent',
+  'mad.wakeReason.budget': 'budget quotidien atteint',
+  'mad.wakeReason.critical': 'risque 12 V critique',
+  'mad.wakeReason.needed': 'besoin opérationnel',
+  'mad.wakeReason.notUrgent': 'aucune urgence',
+  'mad.routeDnaPrompt':
+    'Collez un JSON avec profile, temperature et samples. Chaque échantillon exige profile, time, distance, consumption et temperature.',
+  'mad.routeDnaResult':
+    '{count} trajets comparables : {min} à {max} kWh/100, moyenne {mean}; dérive récente {drift} %. Estimation personnelle, sans garantie.',
+  'mad.routeDnaUnavailable': 'Au moins trois trajets comparables valides des 180 derniers jours sont requis.',
+  'help.madInnovations':
+    'Regroupe quatre outils expérimentaux locaux : qualité de recharge, flexibilité énergétique, plan B de mobilité et signal FleetMind agrégé anonyme. Estimations seulement.',
   'menu.item.chargeAudit': 'Écarts de recharge',
   'menu.item.communityReports': 'Signalements de bornes',
   'menu.item.forecastLearning': 'Prévisions qui se corrigent',
@@ -840,7 +963,7 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'help.homeSnapshot':
     'Un JSON en lecture seule de la batterie, de l’autonomie et de la recharge, pour Raccourcis ou Home Assistant. NIV, identifiants et position sont exclus. Lancez le script avec le paramètre « domotique json ».',
   'help.copilot':
-    'Posez des questions en langage courant sur votre auto et vos trajets. Utilise votre propre clé d’API Claude et envoie les données utiles, jamais vos identifiants, votre NIV ni votre position GPS.',
+    'Posez des questions sur votre auto avec Claude, OpenAI, Gemini, Meta Muse ou un endpoint Responses personnalisé. Utilise votre clé et n’envoie jamais les identifiants Bluelink, le NIV ou la position GPS.',
   'help.simplifiedMode':
     'De gros boutons pour les actions principales (état, verrouillage, climatisation, recharge), chaque résultat annoncé à voix haute. S’active et se désactive dans les Réglages.',
   'help.mileage':
@@ -1072,6 +1195,17 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'resale.noCharging': 'Aucune recharge enregistrée.',
   'resale.note':
     "Rapport produit par l'app e-GMP Bluelink d'après les états de l'auto lus et les données saisies par le propriétaire. La santé de la batterie est une ESTIMATION (pourcentage de l'auto, compteur de la borne et pertes de recharge) : le test de batterie du concessionnaire fait foi. Les quantités d'énergie sont estimées d'après le pourcentage de la batterie.",
+  'passport.title': 'Passeport de batterie MAD',
+  'passport.summary': '{count} observation(s) chaînée(s). Aucun NIV, position, compte ou détail de trajet enregistré.',
+  'passport.record': 'Enregistrer l’observation actuelle',
+  'passport.verify': 'Vérifier l’intégrité',
+  'passport.export': 'Exporter la preuve JSON anonyme',
+  'passport.recorded': 'Observation ajoutée à la chaîne SHA-256 locale.',
+  'passport.recordFailed':
+    'Observation non ajoutée. Actualisez l’auto; l’heure et l’odomètre doivent suivre la dernière entrée.',
+  'passport.valid': 'Intégrité valide : {count} observation(s). Tête : {hash}…',
+  'passport.invalid': 'Intégrité brisée à l’observation {entry}. N’utilisez pas ce passeport comme preuve.',
+  'passport.fileName': 'passeport-batterie-mad.json',
 
   // Anomaly detector
   'anomaly.title': "État inhabituel de l'auto",
@@ -1131,8 +1265,9 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'copilot.title': 'Copilote IA',
   'copilot.ask': 'Votre question',
   'copilot.example': 'Est-ce que je peux aller à Québec demain avec -20 °C?',
-  'copilot.noKey': "Le copilote a besoin d'une clé d'API Claude : ajoutez-la dans Réglages > Copilote IA.",
-  'copilot.invalidKey': "La clé d'API Claude a été refusée : vérifiez-la dans Réglages > Copilote IA.",
+  'copilot.noKey': 'Le copilote a besoin d’une clé API pour {provider} : ajoutez-la dans Réglages > Copilote IA.',
+  'copilot.invalidKey': 'Le fournisseur choisi a refusé la clé API : vérifiez-la dans Réglages > Copilote IA.',
+  'copilot.providerInvalid': 'Le fournisseur, le modèle ou l’endpoint HTTPS personnalisé est invalide.',
   'copilot.rateLimited': 'Le copilote est occupé, réessayez dans un instant.',
   'copilot.error': "Le copilote n'a pas pu répondre (erreur {code}).",
   'copilot.refused': 'Le copilote ne peut pas répondre à cette question.',

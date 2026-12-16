@@ -51,6 +51,7 @@ import {
 } from 'lib/menuGroups'
 import { getStormClimateRequest, getStormDuration } from 'lib/storm'
 import { getHealthIssues, getHealthSummary } from 'lib/vehicleHealth'
+import { exportZeroStrandDiagnostic, readZeroStrandSamples } from 'lib/zeroStrand'
 import { onStatusUpdate } from 'lib/statusHooks'
 import { noteCommandSent } from 'lib/commandLog'
 import { loadChargingLogScreen } from 'chargingLogView'
@@ -66,7 +67,7 @@ import { getDepartureAdvice } from 'lib/departureAdvice'
 import { getVehicleDistanceUnit } from 'lib/format'
 import { shareFamilyCard, showV2lSimulation } from 'practicalView'
 import { showBreakdownKit, showExpenseSplit, showTripSandbox } from 'tripToolsView'
-import { showCommunityReports, showHomeSnapshot, showPersonalRange } from 'innovationView'
+import { showCommunityReports, showHomeSnapshot, showMadInnovations, showPersonalRange } from 'innovationView'
 import { showTomorrowPlan } from 'tomorrowPlanView'
 import { showBreakdownLab, showForecastLearning, showV2lMutualAid } from 'learningLabView'
 import { showWinterLab } from 'winterLabView'
@@ -715,8 +716,17 @@ const pageIcons = connect(
           }),
         ],
         {
-          onTap() {
-            OK(t('health.title'), { message: getHealthSummary(getConfig(), bl.getCachedStatus()) })
+          async onTap() {
+            const samples = readZeroStrandSamples()
+            const choice = await quickOptions(
+              samples.length > 0 ? [{ label: t('zeroStrand.export'), value: 'export' }] : [],
+              { title: t('health.title'), message: getHealthSummary(getConfig(), bl.getCachedStatus()) },
+            )
+            if (choice === 'export')
+              await DocumentPicker.exportString(
+                exportZeroStrandDiagnostic(samples, Date.now()),
+                t('zeroStrand.fileName'),
+              )
           },
         },
       ),
@@ -827,6 +837,10 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
         onTap: async () => {
           await showV2lSimulation(bl)
         },
+      }),
+    madInnovations: () =>
+      Div([Img(getTintedIcon('menu-radar'), { align: 'center' }), menuLabel(t('mad.title'))], {
+        onTap: async () => showMadInnovations(bl),
       }),
     familyCard: () =>
       Div([Img(getTintedIcon('menu-family'), { align: 'center' }), menuLabel(t('practical.familyTitle'))], {

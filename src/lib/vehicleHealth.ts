@@ -13,6 +13,7 @@
 import { Config, getHealthConfig } from 'config'
 import type { Status, VehicleWarnings } from './bluelink-regions/base'
 import { t, getLocale, TranslationKey } from './i18n'
+import { assessZeroStrand, readZeroStrandSamples } from './zeroStrand'
 
 export type HealthIssueKey = keyof VehicleWarnings | 'twelveVolt'
 
@@ -94,6 +95,8 @@ export function getHealthSummary(config: Config, status: Status): string {
   const reading = new Date(status.status.lastRemoteStatusCheck)
   const lines = [issues.length > 0 ? issues.map((issue) => `• ${issue.label}`).join('\n') : t('health.noIssue')]
   if (status.status.twelveSoc > 0) lines.push(t('app.twelveVolt', { percent: status.status.twelveSoc }))
+  const risk = assessZeroStrand(readZeroStrandSamples(), Date.now())
+  lines.push(t(`zeroStrand.level.${risk.level}` as TranslationKey, { score: risk.score, count: risk.sampleCount }))
   if (!status.status.warnings) {
     lines.push(t('health.notAvailable'))
   } else if (!status.status.warnings.tirePressure) {

@@ -20,6 +20,7 @@ import type { Status } from './bluelink-regions/base'
 import { readChargingSessions } from './chargingLog'
 import { getTripConsumptions } from './ecoCoach'
 import { getVehicleDistanceUnit } from './format'
+import { createEnergyPlan } from './energyPlan'
 import { getLocale, t } from './i18n'
 import { isFreshStatus } from './practicalEstimates'
 import { computeChargePlan } from './smartCharge'
@@ -255,6 +256,7 @@ export async function computeTomorrowPlan(config: Config, status: Status, now: n
   let consumption = temperatureKnown
     ? consumptionForTemperature(getTripConsumptions(config, readChargingSessions()), tempC, now)
     : undefined
+  const usedConsumptionFallback = consumption === undefined
   if (consumption === undefined && isFreshStatus(state.lastRemoteStatusCheck, now)) {
     // unknown temperature: assume it is cold (pessimistic)
     consumption = fallbackConsumption(capacity, state.soc, state.range, temperatureKnown ? tempC : -1)
@@ -284,6 +286,28 @@ export async function computeTomorrowPlan(config: Config, status: Status, now: n
     lines.push(t('tomorrow.summaryNoTarget', summaryParams), t('tomorrow.unknown'))
   } else {
     lines.push(t('tomorrow.summary', { ...summaryParams, target: result.target }))
+    const guardian = createEnergyPlan({
+      now,
+      observedAt: state.lastRemoteStatusCheck,
+      departure,
+      socPercent: state.soc,
+      targetPercent: result.target,
+      capacityKwh: capacity,
+      chargerKw: getSmartChargeConfig(config).homeChargerKw,
+      isPluggedIn: state.isPluggedIn,
+      needsFastCharge: result.verdict === 'needsFastCharge',
+      usedRouteFallback: data.usedFallback,
+      usedConsumptionFallback,
+    })
+    if (guardian)
+      lines.push(
+        t(`tomorrow.guardian.${guardian.action}`, {
+          target: guardian.targetPercent,
+          energy: guardian.energyNeededKwh.toFixed(1),
+          minutes: guardian.chargeMinutes,
+          confidence: t(`tomorrow.guardian.confidence.${guardian.confidence}`),
+        }),
+      )
     if (result.verdict === 'needsFastCharge') lines.push(t('tomorrow.needsFastCharge'))
     else if (limitKnown && result.verdict === 'raise')
       lines.push(t('tomorrow.raise', { limit: usualLimit, target: result.target }))

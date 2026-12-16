@@ -14,6 +14,7 @@ import { scheduleClaimReminders } from './claims'
 import { detectAnomalies } from './anomalies'
 import { runSentinel } from './sentinel'
 import { checkBatteryGuard } from './batteryGuard'
+import { recordZeroStrandStatus } from './zeroStrand'
 
 /**
  * Runs the status based features. Never throws (each feature handles its own errors).
@@ -21,6 +22,7 @@ import { checkBatteryGuard } from './batteryGuard'
  * @param status - Latest car status
  */
 export async function onStatusUpdate(config: Config, status: Status) {
+  recordZeroStrandStatus(status)
   await detectAnomalies(config, status)
   await runSentinel(config, status)
   await checkBatteryGuard(config, status)

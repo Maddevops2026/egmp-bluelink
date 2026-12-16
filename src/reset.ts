@@ -9,6 +9,11 @@ const keychain_keys = ['egmp-bluelink-config', 'egmp-bluelink-cache', 'egmp-blue
 const feature_key_prefixes = [
   'egmp-winter-lab', // manual winter experiments (winterLabView.ts)
   'egmp-bluelink-claude-api-key', // copilot API key (lib/copilotKey.ts)
+  'egmp-bluelink-ai-provider',
+  'egmp-bluelink-ai-key-openai',
+  'egmp-bluelink-ai-key-gemini',
+  'egmp-bluelink-ai-key-muse',
+  'egmp-bluelink-ai-key-custom',
   'egmp-bluelink-siri-pending',
   'egmp-bluelink-parked',
   'egmp-bluelink-weather',
@@ -20,6 +25,8 @@ const feature_key_prefixes = [
   'egmp-bluelink-maintenance',
   'egmp-bluelink-anomalies',
   'egmp-bluelink-battery-guard',
+  'egmp-bluelink-battery-passport',
+  'egmp-bluelink-zero-strand',
   'egmp-bluelink-sentinel',
   'egmp-bluelink-smart-charge',
   'egmp-bluelink-hq-state',

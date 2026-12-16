@@ -121,7 +121,7 @@ const exportRows = connect(() => {
 const settingsRow = connect(() =>
   Div([P(t('mileage.settings'), { color: statusColor('blue'), align: 'left' })], {
     onTap: async () => {
-      let calendars: string[] = []
+      let calendars: string[]
       try {
         calendars = (await Calendar.forEvents()).map((x) => x.title)
       } catch (_error) {

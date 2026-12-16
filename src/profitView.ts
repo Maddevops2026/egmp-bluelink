@@ -207,7 +207,7 @@ const auditSection = connect(({ state: { sessions } }) => {
     Div([P(t('audit.import'), { color: statusColor('blue'), align: 'left' })], {
       onTap: async () => {
         const path = await DocumentPicker.openFile()
-        let csv = ''
+        let csv: string
         try {
           csv = FileManager.local().readString(path)
         } catch (_error) {

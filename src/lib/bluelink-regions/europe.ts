@@ -764,7 +764,7 @@ export class BluelinkEurope extends Bluelink {
     if (this.requestResponseValid(resp.resp, resp.json).valid) {
       // poll cached status API until the date is above currentTime
       let attempts = 0
-      let resp = undefined
+      let resp: BluelinkStatus | undefined
       while (attempts <= MAX_COMPLETION_POLLS) {
         attempts += 1
         await this.sleep(2000)

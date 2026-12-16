@@ -251,7 +251,7 @@ export class Bluelink {
     if (!this.cache) return // we have no cache - likely failed on first load - ignore
     // if we are here we have logged in successfully at least once and can refresh if supported
     if (force || !this.tokenValid()) {
-      let tokens = undefined
+      let tokens: BluelinkTokens | undefined
       if (typeof (this as any).refreshTokens === 'function') {
         // @ts-ignore - this is why we check the sub-class has this as its not always implemented
         tokens = await this.refreshTokens()
@@ -425,7 +425,7 @@ export class Bluelink {
     input: any,
     callback: (isComplete: boolean, didSucceed: boolean, input: any | undefined) => void,
   ) {
-    let promise: Promise<any> | undefined = undefined
+    let promise: Promise<any> | undefined
     let data: any | undefined = undefined
     let didSucceed = false
     switch (type) {
@@ -663,7 +663,7 @@ export class Bluelink {
     } catch (error) {
       const errorString = `Failed to send request to ${props.url}, request ${JSON.stringify(this.debugLastRequest)} - error ${error}`
       if (this.config.debugLogging) this.logger.log(`${error}`)
-      throw Error(errorString)
+      throw Error(errorString, { cause: error })
     }
   }
 

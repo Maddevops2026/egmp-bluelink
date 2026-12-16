@@ -2,6 +2,13 @@ import version from '../version.json'
 
 const ASSET_BINARY = 'egmp-bluelink.js'
 
+/**
+ * False in this fork: the releases checked are those of the original project, and installing one would replace the
+ * script and all the features added here. To turn updates back on, publish releases of the fork, use its repository
+ * wherever Version is created (about.ts and app.ts), then set this to true.
+ */
+export const AUTO_UPDATE_ENABLED: boolean = false
+
 export interface GithubRelease {
   version: string
   name: string

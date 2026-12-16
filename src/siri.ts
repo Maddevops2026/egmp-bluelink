@@ -24,6 +24,7 @@ import { getWarmClimateRequest, getCoolClimateRequest, getClimateOffRequest } fr
 import { runPreconditionCheck, setManualDeparture, MAX_MANUAL_DEPARTURE } from 'lib/precondition'
 import { createHomeSnapshot, isHomeSnapshotRequest } from 'lib/innovation'
 import { getVehicleDistanceUnit } from 'lib/format'
+import { parseClockTime, parseDelay } from 'lib/departureTime'
 
 const SIRI_LOG_FILE = 'egmp-bluelink-siri.log'
 
@@ -76,6 +77,71 @@ function clearPendingCommand() {
   if (Keychain.contains(key)) Keychain.remove(key)
 }
 
+/**
+ * "L'auto est-elle barrée?", "est-ce que le char est verrouillé?", "is the car locked?": a question about the lock must
+ * give the status, never lock or unlock. Only the state forms count ("est (elle) (dé)verrouillée", "est barrée",
+ * "is ... (un)locked"), so an order that contains "est-ce que" ("est-ce que tu peux verrouiller l'auto?") still locks.
+ * @param request - Normalized request
+ * @returns True for a question about the lock state
+ */
+function isLockQuestion(request: string): boolean {
+  return /\b(?:est|sont)[\s-]+(?:(?:elle|il)[\s-]+)?(?:de)?(?:verrouill|barr)(?:ees?|es?|s)?\b|\b(?:is|are)\b.*\b(?:un)?locked\b/.test(
+    request,
+  )
+}
+
+/**
+ * Custom climate or charge limit called by its full name ("limite de recharge Road Trip"). Checked before the general
+ * keywords, as a name can contain one of them ("trip" is also trip planning).
+ * @param config - App configuration
+ * @param request - Normalized request
+ * @returns The matching command, if any
+ */
+function findNamedProfile(config: Config, request: string): commandDetection | undefined {
+  const getWords = (text: string): string[] => normalizeForMatching(text).match(/[\p{L}\p{N}]+/gu) || []
+  const requestWords = getWords(request)
+  // every word of the name must be found: a word of 4 letters or more may also be the start of a request word, so
+  // "Matin" finds "matinée" and "matinal"; shorter words must match exactly
+  const isNamed = (name: string) => {
+    const words = getWords(name)
+    const isFound = (word: string) =>
+      requestWords.some((requestWord) => (word.length >= 4 ? requestWord.startsWith(word) : requestWord === word))
+    return words.length > 0 && words.every(isFound)
+  }
+
+  if (request.includes('charge') && request.includes('limit')) {
+    const limit = config.chargeLimits.find((x) => isNamed(x.name))
+    if (limit) return { words: [], function: setChargeLimit, data: limit }
+  }
+  // "arrête la climatisation Matin" must stop the climate, not start this profile
+  const isStop = /\b(?:arret|etein|ferme|coupe|desactiv|stop|off\b)/.test(request)
+  if (!isStop && /\bclim/.test(request)) {
+    const climate = config.customClimates.find((x) => isNamed(x.name))
+    if (climate) return { words: [], function: customClimate, data: climate }
+  }
+  return undefined
+}
+
+/**
+ * Keywords short enough to hide inside another word: "pars" in "dispars", "tire" in "retire", "quitte" in "acquitte",
+ * "data" in "metadata". They must start a word. Other keywords stay plain substrings, so that "chauffe" still matches
+ * "réchauffe" and "verrouill" still matches "verrouillée".
+ */
+const WORD_START_KEYWORDS = ['pars', 'quitte', 'tire', 'data']
+
+/**
+ * Tells whether a keyword appears in the normalized request, following WORD_START_KEYWORDS.
+ * @param request - Normalized request (see normalizeForMatching)
+ * @param keyword - Keyword as written in commandMap
+ * @returns True when the keyword is found
+ */
+function containsKeyword(request: string, keyword: string): boolean {
+  const normalizedKeyword = normalizeForMatching(keyword)
+  if (!WORD_START_KEYWORDS.includes(keyword)) return request.includes(normalizedKeyword)
+  // the keyword must be at the start of the request or after a character that is not a letter or digit
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}])${normalizedKeyword}`, 'u').test(request)
+}
+
 export async function processSiriRequest(config: Config, bl: Bluelink, shortcutParameter: any): Promise<string> {
   const shortcutParameterAsString = String(shortcutParameter ?? '')
   const normalizedRequest = normalizeForMatching(shortcutParameterAsString)
@@ -85,7 +151,11 @@ export async function processSiriRequest(config: Config, bl: Bluelink, shortcutP
   if (/^(?:domotique json|home assistant json)(?:\s|$)/.test(normalizedRequest.trim()))
     return t('siri.unsupported', { request: shortcutParameterAsString })
 
-  const commands = commandMap
+  const commands: commandDetection[] = []
+  const namedProfile = findNamedProfile(config, normalizedRequest)
+  if (isLockQuestion(normalizedRequest)) commands.push({ words: [], function: getStatus })
+  if (namedProfile) commands.push(namedProfile)
+  commands.push(...commandMap)
   for (const value of config.customClimates) {
     commands.push({
       words: value.name.split(' ').concat(['climate']),
@@ -112,7 +182,7 @@ export async function processSiriRequest(config: Config, bl: Bluelink, shortcutP
   for (const commandDetection of commands) {
     let found = true
     for (const word of commandDetection.words) {
-      if (!normalizedRequest.includes(normalizeForMatching(word))) {
+      if (!containsKeyword(normalizedRequest, word)) {
         if (config.debugLogging) logger.log(`could not find ${normalizeForMatching(word)} in ${normalizedRequest}`)
         found = false
         break
@@ -257,15 +327,15 @@ async function customClimate(bl: Bluelink, data: CustomClimateConfig): Promise<s
   return await blRequest(bl, 'climate', t('siri.customClimate', { name: data.name, car: getCarReference(bl) }), {
     ...data,
     enable: true,
-    ...(data.seatClimate &&
-      data.seatClimate !== 'Off' && {
-        seatClimateOption: {
-          driver: ClimateSeatSetting[data.seatClimate],
-          passenger: ['ALL', 'FRONT'].includes(data.seatClimateSettings) ? ClimateSeatSetting[data.seatClimate] : 0,
-          rearLeft: ['ALL'].includes(data.seatClimateSettings) ? ClimateSeatSetting[data.seatClimate] : 0,
-          rearRight: ['ALL'].includes(data.seatClimateSettings) ? ClimateSeatSetting[data.seatClimate] : 0,
-        },
-      }),
+    // also skips 'OFF', saved by earlier versions when the seats were left untouched
+    ...(ClimateSeatSetting[data.seatClimate] && {
+      seatClimateOption: {
+        driver: ClimateSeatSetting[data.seatClimate],
+        passenger: ['ALL', 'FRONT'].includes(data.seatClimateSettings) ? ClimateSeatSetting[data.seatClimate] : 0,
+        rearLeft: ['ALL'].includes(data.seatClimateSettings) ? ClimateSeatSetting[data.seatClimate] : 0,
+        rearRight: ['ALL'].includes(data.seatClimateSettings) ? ClimateSeatSetting[data.seatClimate] : 0,
+      },
+    }),
   } as ClimateRequest)
 }
 
@@ -363,69 +433,8 @@ async function preconditionCheck(bl: Bluelink): Promise<string> {
   return (await runPreconditionCheck(bl.getConfig(), bl, status, true)).message
 }
 
-// Number words understood in "je pars dans dix minutes" / "I'm leaving in ten minutes" - longest first so
-// "vingt-cinq" is not read as "vingt" (Siri dictation usually writes digits anyway)
-const NUMBER_WORDS: [string, number][] = [
-  ['quarante-cinq', 45],
-  ['vingt-cinq', 25],
-  ['forty-five', 45],
-  ['forty five', 45],
-  ['twenty-five', 25],
-  ['twenty five', 25],
-  ['quarante', 40],
-  ['trente', 30],
-  ['quinze', 15],
-  ['vingt', 20],
-  ['quatre', 4],
-  ['trois', 3],
-  ['deux', 2],
-  ['cinq', 5],
-  ['sept', 7],
-  ['huit', 8],
-  ['neuf', 9],
-  ['six', 6],
-  ['dix', 10],
-  ['une', 1],
-  ['un', 1],
-  ['fifteen', 15],
-  ['twenty', 20],
-  ['thirty', 30],
-  ['forty', 40],
-  ['three', 3],
-  ['seven', 7],
-  ['eight', 8],
-  ['four', 4],
-  ['five', 5],
-  ['nine', 9],
-  ['one', 1],
-  ['two', 2],
-  ['six', 6],
-  ['ten', 10],
-]
-
 /**
- * Reads the delay before departure from a dictated sentence.
- * Understands "10 minutes", "10 min", "1 h 30", "une heure", "une demi-heure", "un quart d'heure", "dix minutes",
- * "half an hour", "an hour", "ten minutes" and a bare number of minutes.
- * @param request - Normalized request (see normalizeForMatching)
- * @returns The delay in minutes, or undefined when none is found
- */
-export function parseDepartureDelay(request: string): number | undefined {
-  const hoursAndMinutes = request.match(/(\d+)\s*(?:h|heures?|hours?)\b\s*(\d+)?/)
-  if (hoursAndMinutes) return Number(hoursAndMinutes[1]) * 60 + Number(hoursAndMinutes[2] || 0)
-  if (/demi[- ]heure|half an hour|half hour/.test(request)) return 30
-  if (/quart d'heure|quarter of an hour|quarter hour/.test(request)) return 15
-  if (/\b(une|1) heure\b|\ban hour\b|\bone hour\b/.test(request)) return 60
-  const digits = request.match(/(\d+)/)
-  if (digits) return Number(digits[1])
-  for (const [word, value] of NUMBER_WORDS) {
-    if (new RegExp(`\\b${word}\\s*(?:minutes?|min)\\b`).test(request)) return value
-  }
-  return undefined
-}
-
-/**
- * "Je pars dans 10 minutes" / "I'm leaving in 10 minutes": warms or cools the car (depending on the forecast) so it
+ * "Je pars dans 10 minutes" / "Je pars à 7 h 30" / "I'm leaving in 10 minutes": warms or cools the car (depending on the forecast) so it
  * is ready at departure - right away when the departure is within 30 minutes, otherwise later on a widget refresh or
  * Shortcuts check (Scriptable cannot schedule an action itself).
  * @param bl - Bluelink instance
@@ -434,10 +443,21 @@ export function parseDepartureDelay(request: string): number | undefined {
  * @returns The Siri response
  */
 async function readyWhenYouAre(bl: Bluelink, _data?: any, request?: string): Promise<string> {
-  const minutes = parseDepartureDelay(request || '')
+  const text = request || ''
+  // a departure days or weeks away is out of reach, whatever the number ("dans 2 semaines")
+  if (
+    /\b(?:\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|one|two|three|four|five|ten|a|an)\s+(?:jours?|days?|semaines?|weeks?)\b/.test(
+      text,
+    )
+  )
+    return t('ready.tooFar')
+  const now = Date.now()
+  const clockTime = parseClockTime(text, new Date(now))
+  // a bare number is not a delay here: "je pars avec 2 personnes" must not start the climate 2 minutes from now
+  const minutes = clockTime ? (clockTime.getTime() - now) / (60 * 1000) : parseDelay(text, false)
   if (minutes === undefined || minutes <= 0) return t('ready.noDelay')
   if (minutes * 60 * 1000 > MAX_MANUAL_DEPARTURE) return t('ready.tooFar')
-  const departure = setManualDeparture(new Date(Date.now() + minutes * 60 * 1000))
+  const departure = setManualDeparture(new Date(now + minutes * 60 * 1000))
   const status = await bl.getStatus(false, true)
   return (await runPreconditionCheck(bl.getConfig(), bl, status, true, departure)).message
 }
@@ -577,7 +597,7 @@ async function whereIsTheCar(bl: Bluelink): Promise<string> {
  * @returns The Siri response
  */
 async function parkingMeter(bl: Bluelink, _data?: any, request?: string): Promise<string> {
-  const minutes = parseDepartureDelay(request || '')
+  const minutes = parseDelay(request || '')
   if (!minutes || minutes <= 0) return t('parking.meterNoDelay')
   return await startParkingMeter(bl.getConfig(), minutes)
 }
@@ -701,7 +721,10 @@ const commandMap: commandDetection[] = [
   { words: ['plug'], function: plugReminderCheck },
   { words: ['rappel'], function: plugReminderCheck },
   { words: ['branche'], function: plugReminderCheck },
-  // "je pars dans 10 minutes" / "I'm leaving in 10 minutes" - before the calendar departure keywords
+  // "pars le chauffage" starts the climate, it is not a departure
+  { words: ['pars le chauffage'], function: warm },
+  { words: ['pars la clim'], function: cool },
+  // "je pars dans 10 minutes", "je pars à 7 h 30" / "I'm leaving in 10 minutes" - before the calendar departure keywords
   { words: ['pars'], function: readyWhenYouAre },
   { words: ['quitte'], function: readyWhenYouAre },
   { words: ['depart', 'dans'], function: readyWhenYouAre },
@@ -793,6 +816,21 @@ const commandMap: commandDetection[] = [
   { words: ['arret', 'chauff'], function: climateOff },
   { words: ['eteins', 'clim'], function: climateOff },
   { words: ['eteins', 'chauff'], function: climateOff },
+  { words: ['ferme', 'clim'], function: climateOff },
+  { words: ['ferme', 'chauff'], function: climateOff },
+  { words: ['coupe', 'clim'], function: climateOff },
+  { words: ['coupe', 'chauff'], function: climateOff },
+  // "démarre le chauffage" - with a verb, so that a question about heating still goes to the copilot
+  { words: ['demarre', 'chauffage'], function: warm },
+  { words: ['allume', 'chauffage'], function: warm },
+  { words: ['active le chauffage'], function: warm },
+  { words: ['mets le chauffage'], function: warm },
+  { words: ['lance', 'chauffage'], function: warm },
+  { words: ['demarre', 'clim'], function: cool },
+  { words: ['allume', 'clim'], function: cool },
+  { words: ['active la clim'], function: cool },
+  { words: ['mets la clim'], function: cool },
+  { words: ['lance', 'clim'], function: cool },
   {
     words: ['warm'],
     function: warm,

@@ -1694,7 +1694,7 @@ export async function loadCustomClimateConfig(climateConfig: CustomClimateConfig
     rearDefrost: true,
     steering: true,
     durationMinutes: 15,
-    seatClimate: 'OFF',
+    seatClimate: 'Off',
     seatClimateSettings: 'ALL',
   } as CustomClimateConfig
   if (!climateConfig) climateConfig = defaultClimateConfig
@@ -1723,7 +1723,7 @@ export async function loadCustomClimateConfig(climateConfig: CustomClimateConfig
         rearDefrost: rearDefrost,
         steering: steering,
         durationMinutes: durationMinutes,
-        seatClimate: seatClimate || 'OFF',
+        seatClimate: seatClimate || 'Off',
         seatClimateSettings: seatClimateSettings || 'ALL',
       } as CustomClimateConfig
       if (previousName) {

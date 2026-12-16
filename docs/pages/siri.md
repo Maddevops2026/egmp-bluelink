@@ -210,9 +210,9 @@ Quand l'iPhone est en français, l'app reconnaît aussi les phrases françaises 
 |---|---|---|
 | « Quel est l'**état** de l'auto? » | état, statut | État de l'auto |
 | « **Actualise** l'état », « **État à distance** » | actualise, état + distance | Demande d'état à distance |
-| « **Réchauffe** l'auto », « Préchauffe l'auto » | chauffe | Préchauffage |
-| « **Climatise** l'auto », « **Rafraîchis** l'auto » | climatise, rafraîchi | Rafraîchissement |
-| « **Arrête** la **clim**atisation », « Éteins le chauffage » | arrêt / éteins + clim / chauff | Arrêt de la climatisation |
+| « **Réchauffe** l'auto », « Démarre le **chauffage** » | chauffe, démarre / allume / lance + chauffage | Préchauffage |
+| « **Climatise** l'auto », « Démarre la **clim** » | climatise, rafraîchi, démarre / allume / lance + clim | Rafraîchissement |
+| « **Arrête** la **clim**atisation », « Éteins le chauffage » | arrêt / éteins / ferme / coupe + clim / chauff | Arrêt de la climatisation |
 | « **Verrouille** l'auto », « Barre l'auto » | verrouill, barre | Verrouillage |
 | « **Déverrouille** l'auto », « Débarre l'auto » | déverrouill, débarr | Déverrouillage (avec confirmation) |
 | « **Confirme** », « **Annule** » | confirm, annul | Confirme ou annule le déverrouillage |
@@ -220,7 +220,7 @@ Quand l'iPhone est en français, l'app reconnaît aussi les phrases françaises 
 | « **Arrête** la **recharge** » | arrêt / stop / suspend + recharge | Arrêt de la recharge |
 | « **Clim**atisation Matin » | nom + clim | Climatisation personnalisée « Matin » |
 | « **Limite** de **recharge** Maison » | nom + limite + recharge | Limite de recharge « Maison » |
-| « Je **pars** dans 10 minutes », « Départ dans une demi-heure » | pars, quitte, départ + dans | Chauffe ou rafraîchit l'auto pour l'heure du départ |
+| « Je **pars** dans 10 minutes », « Je **pars** à 7 h 30 » | pars, quitte, départ + dans | Chauffe ou rafraîchit l'auto pour l'heure du départ |
 | « Prépare l'auto pour mon **départ** » | départ | Préconditionnement du prochain départ du calendrier |
 | « Va-t-il **neig**er cette nuit? » | neige | Vérifie la neige prévue cette nuit (alerte de déneigement) |
 | « **Santé** de l'auto », « Pression des **pneu**s » | santé, pneu | Résumé des avertissements du véhicule |

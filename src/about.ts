@@ -1,5 +1,5 @@
 import { getTable, Div, P, Img, Spacer, quickOptions, OK } from 'lib/scriptable-utils'
-import { GithubRelease, Version } from 'lib/version'
+import { AUTO_UPDATE_ENABLED, GithubRelease, Version } from 'lib/version'
 import { getAppLogger } from './lib/util'
 import { t } from './lib/i18n'
 import { statusColor } from './lib/theme'
@@ -183,7 +183,7 @@ const latestVersion = connect(({ state: { currentVersion, release } }) => {
 })
 
 const upgrade = connect(({ state: { currentVersion, release } }) => {
-  if (!release || Version.compareVersions(currentVersion, release.version) >= 0) return Spacer()
+  if (!AUTO_UPDATE_ENABLED || !release || Version.compareVersions(currentVersion, release.version) >= 0) return Spacer()
 
   return Div(
     [

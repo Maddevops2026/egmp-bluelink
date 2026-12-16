@@ -7,6 +7,11 @@ import { straightLineKm } from '../src/lib/tomorrowPlanCalculations'
 vi.mock('../src/config', () => ({
   getPreconditionConfig: () => ({ calendars: [] }),
 }))
+vi.mock('../src/lib/chargingLog', () => ({ readChargingSessions: () => [] }))
+vi.mock('../src/lib/ecoCoach', () => ({ getTripConsumptions: () => [] }))
+vi.mock('../src/lib/smartCharge', () => ({ computeChargePlan: async () => undefined }))
+vi.mock('../src/lib/weather', () => ({}))
+vi.mock('../src/lib/i18n', () => ({ t: (key: string) => key, getLocale: () => 'fr-CA' }))
 vi.mock('../src/lib/tripPlanner', () => ({
   geocodeDestination: vi.fn(),
   getRoutes: vi.fn(),

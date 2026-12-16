@@ -25,6 +25,7 @@ import { runPreconditionCheck, setManualDeparture, MAX_MANUAL_DEPARTURE } from '
 import { createHomeSnapshot, isHomeSnapshotRequest } from 'lib/innovation'
 import { getVehicleDistanceUnit } from 'lib/format'
 import { parseClockTime, parseDelay } from 'lib/departureTime'
+import { runTomorrowPlanCheck } from 'lib/tomorrowPlan'
 
 const SIRI_LOG_FILE = 'egmp-bluelink-siri.log'
 
@@ -517,6 +518,16 @@ async function bestTimeToCharge(bl: Bluelink): Promise<string> {
 }
 
 /**
+ * Tomorrow plan ("plan de demain", "tomorrow plan"): distance of the next day with trips and charge target.
+ * @param bl - Bluelink instance
+ * @returns The Siri response
+ */
+async function tomorrowPlan(bl: Bluelink): Promise<string> {
+  const status = await bl.getStatus(false, true)
+  return await runTomorrowPlanCheck(bl.getConfig(), status, true)
+}
+
+/**
  * Trip planning ("trajet vers Québec", "itinéraire pour Sherbrooke", "trip to Quebec City").
  * @param bl - Bluelink instance
  * @param _data - Unused
@@ -709,6 +720,9 @@ const commandMap: commandDetection[] = [
   { words: ['partage', 'arrivee'], function: shareArrival },
   { words: ['share', 'arrival'], function: shareArrival },
   // business mileage log (before trip planning: "début de trajet" also contains "trajet")
+  { words: ['plan', 'demain'], function: tomorrowPlan },
+  { words: ['tomorrow', 'plan'], function: tomorrowPlan },
+
   { words: ['debut', 'trajet'], function: startMileageTrip },
   { words: ['fin', 'trajet'], function: endMileageTrip },
   { words: ['start', 'trip'], function: startMileageTrip },

@@ -69,11 +69,16 @@ export function isCarAtHome(config: Config, status: Status): boolean {
  * Computes when to start charging to finish just before the departure, at night and outside peak events.
  * @param config - App config
  * @param status - Car status (state of charge, charge limit)
+ * @param targetOverride - Charge target to plan for instead of the car one (ex: the tomorrow plan target)
  * @returns The plan, or undefined when no charge is needed
  */
-export async function computeChargePlan(config: Config, status: Status): Promise<ChargePlan | undefined> {
+export async function computeChargePlan(
+  config: Config,
+  status: Status,
+  targetOverride?: number,
+): Promise<ChargePlan | undefined> {
   const smartConfig = getSmartChargeConfig(config)
-  const target = getChargeTarget(status) || status.status.chargeLimit?.acPercent || 100
+  const target = targetOverride ?? (getChargeTarget(status) || status.status.chargeLimit?.acPercent || 100)
   const soc = status.status.soc
   if (soc >= target) return undefined
 

@@ -9,9 +9,43 @@
  * automation in the evening, a widget refresh, or Siri ("plan de demain", "tomorrow plan").
  */
 
-import { Config, getPreconditionConfig } from '../config'
+import {
+  Config,
+  getChargingLogConfig,
+  getPreconditionConfig,
+  getSmartChargeConfig,
+  getTomorrowPlanConfig,
+} from '../config'
+import type { Status } from './bluelink-regions/base'
+import { readChargingSessions } from './chargingLog'
+import { getTripConsumptions } from './ecoCoach'
+import { getVehicleDistanceUnit } from './format'
+import { getLocale, t } from './i18n'
+import { isFreshStatus } from './practicalEstimates'
+import { computeChargePlan } from './smartCharge'
 import { geocodeDestination, getRoutes } from './tripPlanner'
-import { buildLegs, normalizeEventLocation, straightLineKm, type LatLon } from './tomorrowPlanCalculations'
+import {
+  buildLegs,
+  consumptionForTemperature,
+  fallbackConsumption,
+  normalizeEventLocation,
+  requiredTarget,
+  straightLineKm,
+  type LatLon,
+  type TargetResult,
+} from './tomorrowPlanCalculations'
+import { formatTemperature, getTemperatureAt, getWeather } from './weather'
+
+export interface TomorrowResult {
+  /** Sentences describing the plan, in the current language */
+  message: string
+  target?: number
+  verdict?: TargetResult['verdict']
+  /** Start of the first event of the day */
+  departure?: number
+  /** Usual AC charge limit of the car, when known */
+  usualLimit?: number
+}
 
 export interface DayEvent {
   title: string
@@ -37,6 +71,7 @@ export interface DayPlanData {
 const LOOKAHEAD = 36 * 60 * 60 * 1000
 // Road distance estimate from a straight line, when no route can be computed
 const STRAIGHT_LINE_FACTOR = 1.3
+const KM_PER_MILE = 1.609344
 const GEOCACHE_KEY = 'egmp-bluelink-tomorrow-geocache'
 const GEOCACHE_TTL = 90 * 86400000
 const GEOCACHE_MAX_ENTRIES = 50
@@ -161,4 +196,148 @@ export async function collectDayPlanData(config: Config, origin: LatLon, now: nu
     usedFallback,
     firstDeparture: events[0]?.start,
   }
+}
+
+function getSentKey(): string {
+  return `egmp-bluelink-tomorrow-sent-${Script.name().replaceAll(' ', '')}`
+}
+
+function formatTime(time: number): string {
+  return new Date(time).toLocaleTimeString(getLocale(), { hour: 'numeric', minute: '2-digit' })
+}
+
+function formatDay(time: number): string {
+  const text = new Date(time).toLocaleDateString(getLocale(), { weekday: 'long', day: 'numeric', month: 'long' })
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** @returns The origin of the day: home when it is set, else the car position */
+function getOrigin(config: Config, status: Status): LatLon | undefined {
+  const home = getSmartChargeConfig(config).home
+  if (home && Number.isFinite(home.latitude) && Number.isFinite(home.longitude)) return home
+  const location = status.status.location
+  const latitude = Number(location?.latitude)
+  const longitude = Number(location?.longitude)
+  return location && Number.isFinite(latitude) && Number.isFinite(longitude) ? { latitude, longitude } : undefined
+}
+
+/**
+ * Plan of the next day with trips: distance, temperature, charge target and verdict.
+ * The consumption is the highest one measured at a similar temperature (charging log); without enough history, the
+ * consumption implied by the car estimate (fresh status only), with a cold factor.
+ * @param config - App config
+ * @param status - Car status (charge limit, state of charge, location)
+ * @param now - Current time
+ * @returns The plan - without target when it cannot be estimated
+ */
+export async function computeTomorrowPlan(config: Config, status: Status, now: number): Promise<TomorrowResult> {
+  const settings = getTomorrowPlanConfig(config)
+  const origin = getOrigin(config, status)
+  if (!origin) return { message: [t('tomorrow.noOrigin'), t('tomorrow.disclaimer')].join('\n\n') }
+
+  const data = await collectDayPlanData(config, origin, now)
+  const extra: string[] = []
+  if (data.unrecognized.length > 0) extra.push(t('tomorrow.unrecognized', { places: data.unrecognized.join(' ; ') }))
+  if (data.events.length === 0 || data.firstDeparture === undefined) {
+    return { message: [t('tomorrow.noTrips'), ...extra].join('\n\n') }
+  }
+  if (data.usedFallback) extra.push(t('tomorrow.fallback'))
+
+  const departure = data.firstDeparture
+  const unit = getVehicleDistanceUnit(config)
+  const distance = unit === 'mi' ? data.totalKm / KM_PER_MILE : data.totalKm
+  const weather = await getWeather(status.status.location)
+  const tempC = weather ? getTemperatureAt(weather, departure) : undefined
+  const temperatureKnown = tempC !== undefined && Number.isFinite(tempC)
+  const capacity = getChargingLogConfig(config).batteryCapacityKwh
+  const state = status.status
+
+  let consumption = temperatureKnown
+    ? consumptionForTemperature(getTripConsumptions(config, readChargingSessions()), tempC, now)
+    : undefined
+  if (consumption === undefined && isFreshStatus(state.lastRemoteStatusCheck, now)) {
+    // unknown temperature: assume it is cold (pessimistic)
+    consumption = fallbackConsumption(capacity, state.soc, state.range, temperatureKnown ? tempC : -1)
+  }
+  const usualLimit = state.chargeLimit?.acPercent
+  const limitKnown = usualLimit !== undefined && Number.isFinite(usualLimit) && usualLimit > 0
+  const result =
+    consumption === undefined
+      ? undefined
+      : requiredTarget({
+          distance,
+          consumption,
+          capacityKwh: capacity,
+          reservePercent: settings.reservePercent,
+          usualLimit: limitKnown ? usualLimit : 100,
+        })
+
+  const summaryParams = {
+    day: formatDay(departure),
+    count: data.events.length,
+    distance: Math.round(distance),
+    unit,
+    temperature: temperatureKnown ? formatTemperature(tempC, config.tempType) : '?',
+  }
+  const lines: string[] = []
+  if (!result) {
+    lines.push(t('tomorrow.summaryNoTarget', summaryParams), t('tomorrow.unknown'))
+  } else {
+    lines.push(t('tomorrow.summary', { ...summaryParams, target: result.target }))
+    if (result.verdict === 'needsFastCharge') lines.push(t('tomorrow.needsFastCharge'))
+    else if (limitKnown && result.verdict === 'raise')
+      lines.push(t('tomorrow.raise', { limit: usualLimit, target: result.target }))
+    else if (limitKnown) lines.push(t('tomorrow.alreadyOk', { limit: usualLimit }))
+    if (result.verdict !== 'needsFastCharge' && isFreshStatus(state.lastRemoteStatusCheck, now)) {
+      try {
+        const plan = await computeChargePlan(config, status, result.target)
+        if (plan)
+          lines.push(
+            t('tomorrow.finish', {
+              power: getSmartChargeConfig(config).homeChargerKw,
+              target: result.target,
+              time: formatTime(plan.finish.getTime()),
+            }),
+          )
+      } catch (_error) {
+        // the finish time is only a hint
+      }
+    }
+  }
+  lines.push(...extra, t('tomorrow.disclaimer'))
+  return {
+    message: lines.join('\n\n'),
+    target: result?.target,
+    verdict: result?.verdict,
+    departure,
+    usualLimit: limitKnown ? usualLimit : undefined,
+  }
+}
+
+/**
+ * Evening check: sends the plan of the next day as a notification, once a day, from the summary hour.
+ * @param config - App config
+ * @param status - Car status
+ * @param explicit - True when the user asks (Siri / app): always computes the plan, sends no notification
+ * @returns The plan message, or an empty string when nothing was done
+ */
+export async function runTomorrowPlanCheck(config: Config, status: Status, explicit: boolean): Promise<string> {
+  const now = Date.now()
+  if (explicit) return (await computeTomorrowPlan(config, status, now)).message
+  const settings = getTomorrowPlanConfig(config)
+  if (!settings.enabled || new Date(now).getHours() < settings.summaryHour) return ''
+  const key = getSentKey()
+  const today = localDayKey(now)
+  if (Keychain.contains(key) && Keychain.get(key) === today) return ''
+  const result = await computeTomorrowPlan(config, status, now)
+  // marked first: a notification that fails is not retried on every widget refresh
+  Keychain.set(key, today)
+  if (result.departure === undefined) return '' // no trip tomorrow: no notification
+  const notification = new Notification()
+  notification.title = t('tomorrow.title')
+  notification.body = result.message
+  notification.threadIdentifier = 'egmp-bluelink-tomorrow-plan'
+  notification.scriptName = Script.name() // tapping the notification opens the app
+  await notification.schedule()
+  return result.message
 }

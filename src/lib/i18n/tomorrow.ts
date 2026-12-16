@@ -20,8 +20,7 @@ export const tomorrowEn = {
   'tomorrow.unknown':
     'Charge needed unknown: the car data is too old or not usable. Refresh the car status and try again.',
   'tomorrow.noOrigin': 'Home position unknown: set it in the best time to charge settings.',
-  'tomorrow.needsFastCharge':
-    'The day needs more than a full charge: plan a fast charging stop (Siri: "trip to …").',
+  'tomorrow.needsFastCharge': 'The day needs more than a full charge: plan a fast charging stop (Siri: "trip to …").',
   'tomorrow.alreadyOk': 'Your usual limit ({limit} %) is enough.',
   'tomorrow.raise': 'Your usual limit ({limit} %) is too low: raise it to {target} % for tomorrow.',
   'tomorrow.apply': 'Apply the {target} % target',
@@ -56,7 +55,8 @@ export const tomorrowFr: Record<keyof typeof tomorrowEn, string> = {
     'Pas de route pour une partie de la journée : cette distance est estimée à vol d’oiseau (× 1,3).',
   'tomorrow.unknown':
     'Charge nécessaire inconnue : les données de l’auto sont trop vieilles ou inutilisables. Actualisez l’état et réessayez.',
-  'tomorrow.noOrigin': 'Position de la maison inconnue : enregistrez-la dans les réglages du meilleur moment de recharge.',
+  'tomorrow.noOrigin':
+    'Position de la maison inconnue : enregistrez-la dans les réglages du meilleur moment de recharge.',
   'tomorrow.needsFastCharge':
     'La journée demande plus d’une charge complète : prévoyez un arrêt à une borne rapide (Siri : « trajet vers … »).',
   'tomorrow.alreadyOk': 'Votre limite habituelle ({limit} %) suffit.',

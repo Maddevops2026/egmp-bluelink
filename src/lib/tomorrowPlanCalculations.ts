@@ -114,7 +114,12 @@ export function consumptionForTemperature(samples: TripConsumption[], tempC: num
  * @param tempC - Forecast temperature (Celsius)
  * @returns kWh per 100 (car unit), or undefined when the inputs are not usable
  */
-export function fallbackConsumption(capacityKwh: number, soc: number, range: number, tempC: number): number | undefined {
+export function fallbackConsumption(
+  capacityKwh: number,
+  soc: number,
+  range: number,
+  tempC: number,
+): number | undefined {
   if (![capacityKwh, soc, range, tempC].every(Number.isFinite)) return undefined
   if (capacityKwh <= 0 || soc <= 0 || soc > 100 || range <= 0) return undefined
   const rangeAtFull = (range * 100) / soc

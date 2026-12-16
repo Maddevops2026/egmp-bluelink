@@ -75,6 +75,14 @@ This will issue a remote status command to the car to get the latest updated inf
 Example: "What's the **remote status** of the car?"
 {: .fs-5 .fw-400 }
 
+### Tomorrow plan
+
+Reads the calendar of the next day with trips and gives the distance, the forecast temperature and the recommended charge target (see [Tomorrow plan](./features.md)). Sends no command to the car.
+{: .fs-5 .fw-400 }
+
+Example: "What's the **tomorrow plan**?"
+{: .fs-5 .fw-400 }
+
 ### Lock
 
 This will issue a remote lock command to the car
@@ -227,6 +235,7 @@ Quand l'iPhone est en français, l'app reconnaît aussi les phrases françaises 
 | « **Stationné** » | stationn | Enregistre la position de l'iPhone comme position de l'auto |
 | « **Éloigné** » | éloign | Alerte ou verrouille si l'auto n'est pas verrouillée et que vous êtes loin (jamais de déverrouillage) |
 | « **Bilan** du mois » | bilan | Bilan du mois en cours et du mois précédent |
+| « **Plan** de **demain** » | plan + demain | Distance de la prochaine journée avec déplacements et cible de charge recommandée |
 | « Y a-t-il une **pointe** demain? » | pointe | Prochaine pointe Hydro-Québec (et suspension / reprise de la recharge si activé) |
 | « **Force** la **recharge** » | force + recharge | Lance la recharge en ignorant la pointe en cours |
 | « **Quand** **recharge**r? », « **Meilleur moment** pour recharger » | quand + recharge, meilleur moment | Heure idéale pour recharger (et relance d'une recharge reportée) |

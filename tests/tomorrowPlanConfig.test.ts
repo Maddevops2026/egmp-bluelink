@@ -18,6 +18,11 @@ describe('getTomorrowPlanConfig', () => {
   })
   it('keeps the other defaults with a partial config', () => {
     const config = { tomorrowPlanConfig: { enabled: true } } as unknown as Config
-    expect(getTomorrowPlanConfig(config)).toEqual({ enabled: true, mode: 'notify', reservePercent: 15, summaryHour: 21 })
+    expect(getTomorrowPlanConfig(config)).toEqual({
+      enabled: true,
+      mode: 'notify',
+      reservePercent: 15,
+      summaryHour: 21,
+    })
   })
 })

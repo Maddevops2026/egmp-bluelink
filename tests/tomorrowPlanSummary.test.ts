@@ -33,7 +33,12 @@ const now = new Date(2026, 11, 16, 21, 30).getTime()
 const tomorrow = new Date(2026, 11, 17, 8, 0).getTime()
 const config = { tempType: 'C' } as Config
 const status = {
-  status: { lastRemoteStatusCheck: now - 10 * 60000, soc: 50, range: 200, chargeLimit: { acPercent: 80, dcPercent: 80 } },
+  status: {
+    lastRemoteStatusCheck: now - 10 * 60000,
+    soc: 50,
+    range: 200,
+    chargeLimit: { acPercent: 80, dcPercent: 80 },
+  },
 } as unknown as Status
 const settings = { enabled: true, mode: 'notify', reservePercent: 15, summaryHour: 21 }
 const history = [-11, -12, -13].map((tempC) => ({ date: now - 5 * DAY, distance: 60, consumption: 25, tempC }))
@@ -147,7 +152,9 @@ describe('computeTomorrowPlan', () => {
     expect(result.message).toContain('tomorrow.fallback')
   })
   it('asks for a fast charge when one charge is not enough', async () => {
-    vi.mocked(getRoutes).mockReset().mockResolvedValue([{ distanceKm: 200, durationMinutes: 120, points: [] }])
+    vi.mocked(getRoutes)
+      .mockReset()
+      .mockResolvedValue([{ distanceKm: 200, durationMinutes: 120, points: [] }])
     const result = await computeTomorrowPlan(config, status, now)
     expect(result.verdict).toBe('needsFastCharge')
     expect(result.message).toContain('tomorrow.needsFastCharge')

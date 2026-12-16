@@ -138,6 +138,7 @@ export interface Config {
   siriConfirmUnlock: boolean
   winterConfig: WinterConfig
   preconditionConfig: PreconditionConfig
+  tomorrowPlanConfig: TomorrowPlanConfig
   chargeAlertConfig: ChargeAlertConfig
   healthConfig: HealthConfig
   geofenceConfig: GeofenceConfig
@@ -316,6 +317,17 @@ export interface ChargeAlertConfig {
   progressThresholds: number[]
 }
 
+/** Tomorrow plan: charge target for the next day with trips (see lib/tomorrowPlan.ts) */
+export interface TomorrowPlanConfig {
+  /** Evening notification (Siri and the app work even when it is off) */
+  enabled: boolean
+  /** 'notify': message only - 'suggest': the app also proposes to apply the target */
+  mode: 'notify' | 'suggest'
+  reservePercent: number
+  /** The evening notification is sent from this hour */
+  summaryHour: number
+}
+
 /** Departure preconditioning from the calendar (see lib/precondition.ts) */
 export interface PreconditionConfig {
   enabled: boolean
@@ -365,6 +377,7 @@ export interface FlattenedConfig {
   siriConfirmUnlock: boolean
   winterConfig: WinterConfig
   preconditionConfig: PreconditionConfig
+  tomorrowPlanConfig: TomorrowPlanConfig
   chargeAlertConfig: ChargeAlertConfig
   healthConfig: HealthConfig
   geofenceConfig: GeofenceConfig
@@ -515,6 +528,12 @@ const DEFAULT_CONFIG = {
     onlyWithLocation: true,
     onlyWhenPlugged: false,
   },
+  tomorrowPlanConfig: {
+    enabled: false,
+    mode: 'notify',
+    reservePercent: 15,
+    summaryHour: 21,
+  },
   customClimates: [],
   chargeLimits: [
     {
@@ -554,6 +573,15 @@ export function getWinterConfig(config: Config): WinterConfig {
  */
 export function getPreconditionConfig(config: Config): PreconditionConfig {
   return { ...DEFAULT_CONFIG.preconditionConfig, ...(config.preconditionConfig || {}) }
+}
+
+/**
+ * Tomorrow plan settings merged with their defaults (older configs may miss some or all of them).
+ * @param config - The loaded config
+ * @returns Complete tomorrow plan settings
+ */
+export function getTomorrowPlanConfig(config: Config): TomorrowPlanConfig {
+  return { ...DEFAULT_CONFIG.tomorrowPlanConfig, ...(config.tomorrowPlanConfig || {}) }
 }
 
 /**
@@ -671,6 +699,9 @@ export function getMaintenanceIntervals(
 }
 
 const DEPARTURE_HOUR_OPTIONS = [5, 6, 7, 8, 9, 10]
+const TOMORROW_SUMMARY_HOUR_OPTIONS = [18, 19, 20, 21, 22, 23]
+const TOMORROW_RESERVE_OPTIONS = [10, 15, 20, 25, 30]
+const TOMORROW_MODE_OPTIONS: TomorrowPlanConfig['mode'][] = ['notify', 'suggest']
 const HOME_CHARGER_OPTIONS = [3.6, 6.6, 7.2, 9.6, 11]
 
 const TWELVE_VOLT_THRESHOLD_OPTIONS = [40, 50, 60, 70, 80]
@@ -1061,6 +1092,13 @@ export async function loadConfigScreen(bl: Bluelink | undefined = undefined) {
         customIcon: 'gear',
         faded: true,
         onClickFunction: loadPreconditionConfigScreen,
+      },
+      tomorrowPlanConfig: {
+        type: 'clickable',
+        label: t('config.tomorrowSettings'),
+        customIcon: 'gear',
+        faded: true,
+        onClickFunction: loadTomorrowPlanConfigScreen,
       },
       chargeLimits: {
         type: 'clickable',
@@ -1682,6 +1720,53 @@ export async function loadPreconditionConfigScreen() {
       },
     },
   })(getPreconditionConfig(getConfig()))
+}
+
+export async function loadTomorrowPlanConfigScreen() {
+  return await form<TomorrowPlanConfig>({
+    title: t('config.tomorrow.title'),
+    subtitle: t('config.tomorrow.subtitle'),
+    onSubmit: (tomorrowPlanConfig) => {
+      const config = getConfig()
+      config.tomorrowPlanConfig = { ...getTomorrowPlanConfig(config), ...tomorrowPlanConfig }
+      setConfig(config)
+    },
+    onStateChange: (state, _previousState): Partial<TomorrowPlanConfig> => {
+      return state
+    },
+    submitButtonText: t('common.save'),
+    fields: {
+      enabled: {
+        type: 'checkbox',
+        label: t('config.tomorrow.enabled'),
+        isRequired: false,
+      },
+      mode: {
+        type: 'dropdown',
+        label: t('config.tomorrow.mode'),
+        options: TOMORROW_MODE_OPTIONS,
+        mapDisplayValue: (value) => tOptional(`config.tomorrow.mode.${value}`, value),
+        allowCustom: false,
+        isRequired: true,
+      },
+      reservePercent: {
+        type: 'dropdown',
+        label: t('config.tomorrow.reserve'),
+        options: TOMORROW_RESERVE_OPTIONS,
+        mapDisplayValue: (value) => `${value} %`,
+        allowCustom: false,
+        isRequired: true,
+      },
+      summaryHour: {
+        type: 'dropdown',
+        label: t('config.tomorrow.summaryHour'),
+        options: TOMORROW_SUMMARY_HOUR_OPTIONS,
+        mapDisplayValue: (value) => formatHour(Number(value)),
+        allowCustom: false,
+        isRequired: true,
+      },
+    },
+  })(getTomorrowPlanConfig(getConfig()))
 }
 
 export async function loadCustomClimateConfig(climateConfig: CustomClimateConfig | undefined) {

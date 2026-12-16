@@ -106,6 +106,7 @@ const icons: Record<string, icon> = {
   },
   // one icon per tool row of the main screen menu (see getMenuItems in app.ts)
   'menu-departure': { iconName: 'timer', color: Color.dynamic(Color.black(), Color.white()) },
+  'menu-tomorrow': { iconName: 'calendar.badge.clock', color: Color.dynamic(Color.black(), Color.white()) },
   'menu-v2l': { iconName: 'bolt.batteryblock', color: Color.dynamic(Color.black(), Color.white()) },
   'menu-family': { iconName: 'person.3', color: Color.dynamic(Color.black(), Color.white()) },
   'menu-sandbox': { iconName: 'slider.horizontal.3', color: Color.dynamic(Color.black(), Color.white()) },

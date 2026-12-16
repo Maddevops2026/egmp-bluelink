@@ -41,6 +41,7 @@ vi.mock('lib/precondition', () => ({
 vi.mock('lib/innovation', () => ({ isHomeSnapshotRequest: () => false }))
 vi.mock('lib/format', () => ({}))
 vi.mock('lib/departureTime', async () => await import('../src/lib/departureTime'))
+vi.mock('lib/tomorrowPlan', () => ({ runTomorrowPlanCheck: async () => 'tomorrow' }))
 
 const config = {
   customClimates: [
@@ -179,5 +180,17 @@ describe('Siri departures', () => {
       new Date(2026, 11, 16, 7, 30),
       new Date(2026, 11, 16, 7, 30),
     ])
+  })
+})
+
+describe('Siri tomorrow plan', () => {
+  it.each(['Plan de demain', 'Quel est le plan de demain?', 'Tomorrow plan'])('%s', async (request) => {
+    expect(await ask(request)).toEqual({ response: 'tomorrow', sent: [] })
+  })
+
+  it('still plans a trip', async () => {
+    await ask('Trajet vers Québec')
+    expect(planTrip).not.toHaveBeenCalled() // geocodeDestination is mocked to find nothing
+    expect((await ask('Trajet vers Québec')).response).not.toBe('tomorrow')
   })
 })

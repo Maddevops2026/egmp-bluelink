@@ -19,6 +19,7 @@ import { confirm, quickOptions } from './lib/scriptable-utils'
 import { t } from './lib/i18n'
 import { runPlugReminderFromWidget } from './lib/plugReminder'
 import { runPreconditionFromWidget } from './lib/precondition'
+import { runTomorrowPlanCheck } from './lib/tomorrowPlan'
 import { runSnowAlertFromWidget } from './lib/snowAlert'
 import { runPeakCheckFromWidget } from './lib/hqPeak'
 import { runSmartChargeFromWidget, runSmartChargeCheck } from './lib/smartCharge'
@@ -178,6 +179,12 @@ import { onStatusUpdate } from './lib/statusHooks'
     await runSmartChargeFromWidget(blConfig, bl, widget)
     // departure preconditioning from the calendar - starts the climate when the next departure is close
     await runPreconditionFromWidget(blConfig, bl, widget)
+    // tomorrow plan: evening notification with the charge target of the next day (once a day, when enabled)
+    try {
+      await runTomorrowPlanCheck(blConfig, bl.getCachedStatus(), false)
+    } catch (_error) {
+      // never break the widget
+    }
     Script.setWidget(widget)
     Script.complete()
   } else if (config.runsWithSiri) {

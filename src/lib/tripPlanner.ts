@@ -99,7 +99,7 @@ export async function geocodeDestination(query: string): Promise<Place | undefin
  * @param to - Destination
  * @returns The road route (distance, duration and points), or undefined when it cannot be computed
  */
-async function getRoutes(
+export async function getRoutes(
   from: { latitude: number; longitude: number },
   to: { latitude: number; longitude: number },
   alternatives: boolean,

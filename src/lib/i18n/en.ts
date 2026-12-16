@@ -8,10 +8,12 @@
  */
 import { winterEn } from './winter'
 import { decisionToolsEn } from './decisionTools'
+import { tomorrowEn } from './tomorrow'
 
 const en = {
   ...winterEn,
   ...decisionToolsEn,
+  ...tomorrowEn,
   'resilience.title': 'Multi-day resilience simulator',
   'resilience.prompt':
     'Hypothetical inputs only. Enter usable battery capacity, starting charge, minimum reserve and constant consumption. No vehicle data is read.',

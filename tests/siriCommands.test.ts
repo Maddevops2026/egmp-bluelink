@@ -104,6 +104,12 @@ describe('Siri climate requests', () => {
     expect(hiver![1]).toMatchObject({ seatClimateOption: { driver: 8, passenger: 8, rearLeft: 0, rearRight: 0 } })
   })
 
+  it('does not read a short keyword inside another word', async () => {
+    // "retire" contains "tire" (tyre check) and "Dispars" contains "pars" (departure): both go to the copilot
+    expect(await ask('Je me retire de la conversation')).toEqual({ response: 'copilot', sent: [] })
+    expect(await ask('Ce cadeau est dispars')).toEqual({ response: 'copilot', sent: [] })
+  })
+
   it('leaves a question about heating to the copilot', async () => {
     expect(await ask('Vais-je arriver à Sherbrooke avec le chauffage?')).toEqual({ response: 'copilot', sent: [] })
   })

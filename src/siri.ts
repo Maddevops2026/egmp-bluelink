@@ -118,6 +118,26 @@ function findNamedProfile(config: Config, request: string): commandDetection | u
   return undefined
 }
 
+/**
+ * Keywords short enough to hide inside another word: "pars" in "dispars", "tire" in "retire", "quitte" in "acquitte",
+ * "data" in "metadata". They must start a word. Other keywords stay plain substrings, so that "chauffe" still matches
+ * "réchauffe" and "verrouill" still matches "verrouillée".
+ */
+const WORD_START_KEYWORDS = ['pars', 'quitte', 'tire', 'data']
+
+/**
+ * Tells whether a keyword appears in the normalized request, following WORD_START_KEYWORDS.
+ * @param request - Normalized request (see normalizeForMatching)
+ * @param keyword - Keyword as written in commandMap
+ * @returns True when the keyword is found
+ */
+function containsKeyword(request: string, keyword: string): boolean {
+  const normalizedKeyword = normalizeForMatching(keyword)
+  if (!WORD_START_KEYWORDS.includes(keyword)) return request.includes(normalizedKeyword)
+  // the keyword must be at the start of the request or after a character that is not a letter or digit
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}])${normalizedKeyword}`, 'u').test(request)
+}
+
 export async function processSiriRequest(config: Config, bl: Bluelink, shortcutParameter: any): Promise<string> {
   const shortcutParameterAsString = String(shortcutParameter ?? '')
   const normalizedRequest = normalizeForMatching(shortcutParameterAsString)
@@ -158,7 +178,7 @@ export async function processSiriRequest(config: Config, bl: Bluelink, shortcutP
   for (const commandDetection of commands) {
     let found = true
     for (const word of commandDetection.words) {
-      if (!normalizedRequest.includes(normalizeForMatching(word))) {
+      if (!containsKeyword(normalizedRequest, word)) {
         if (config.debugLogging) logger.log(`could not find ${normalizeForMatching(word)} in ${normalizedRequest}`)
         found = false
         break

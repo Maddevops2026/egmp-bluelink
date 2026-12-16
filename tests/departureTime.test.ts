@@ -23,6 +23,11 @@ describe('parseDelay', () => {
     ['parking meter 90 minutes', 90],
     ['je pars', undefined],
   ])('%s', (request, minutes) => expect(parseDelay(request)).toBe(minutes))
+
+  it('does not read a bare number as minutes for a departure', () => {
+    expect(parseDelay('je pars avec 2 personnes', false)).toBeUndefined()
+    expect(parseDelay('je pars dans 10 minutes', false)).toBe(10)
+  })
 })
 
 describe('parseClockTime', () => {
@@ -43,10 +48,17 @@ describe('parseClockTime', () => {
     ["i'm leaving at 7:30 am", at(16, 22), at(17, 7, 30)],
     ["i'm leaving at 5 pm", at(16, 8), at(16, 17)],
     ["i'm leaving at 7", at(16, 6), at(16, 7)],
+    // without "h", a bare hour is a clock time at the end of the sentence
+    ['je pars a 7', at(16, 6), at(16, 7)],
+    ['je pars a 7 du matin', at(16, 20), at(17, 7)],
   ])('%s', (request, now, expected) => expect(parseClockTime(request, now)).toEqual(expected))
 
-  it.each(['je pars dans 10 minutes', 'je pars dans 2 heures', "i'm leaving in 2 hours", 'je pars', 'je pars a 45 h'])(
-    'no clock time: %s',
-    (request) => expect(parseClockTime(request, at(16, 6))).toBeUndefined(),
-  )
+  it.each([
+    'je pars dans 10 minutes',
+    'je pars dans 2 heures',
+    "i'm leaving in 2 hours",
+    'je pars',
+    'je pars a 45 h',
+    'je pars avec 2 personnes',
+  ])('no clock time: %s', (request) => expect(parseClockTime(request, at(16, 6))).toBeUndefined())
 })

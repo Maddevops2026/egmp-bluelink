@@ -157,6 +157,11 @@ describe('Siri charge limits', () => {
 })
 
 describe('Siri departures', () => {
+  it('asks for a unit instead of starting the climate on a bare number', async () => {
+    expect(await ask('Je pars avec 2 personnes')).toEqual({ response: 'ready.noDelay', sent: [] })
+    expect(await ask('Je pars dans 2 semaines')).toEqual({ response: 'ready.tooFar', sent: [] })
+  })
+
   it('plans a clock time as a time, not as a delay', async () => {
     vi.useFakeTimers({ now: new Date(2026, 11, 16, 6, 0), toFake: ['Date'] })
     await ask('Je pars à 7 h 30')

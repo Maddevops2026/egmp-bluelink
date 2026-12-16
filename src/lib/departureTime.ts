@@ -95,9 +95,11 @@ function getMinutes(digits: string | undefined, words: string | undefined): numb
  * Understands "10 minutes", "10 min", "1 h 30", "1h30", "une heure et demie", "deux heures", "une demi-heure",
  * "un quart d'heure", "dix minutes", "half an hour", "an hour", "ten minutes" and a bare number of minutes.
  * @param request - Normalized request (lower case, no accents)
+ * @param allowBareMinutes - When false, a number with no unit is not a delay ("je pars avec 2 personnes" must not mean
+ *   2 minutes). Parking uses the default, departures do not.
  * @returns The delay in minutes, or undefined when none is found
  */
-export function parseDelay(request: string): number | undefined {
+export function parseDelay(request: string, allowBareMinutes = true): number | undefined {
   const text = replaceNumberWords(request).replace(/\b(?:an|a) hour\b/g, '1 hour')
   const hours = text.match(new RegExp(`(\\d+)\\s*(?:${HOUR_MARK}|:(?=\\d))${MINUTES_PART}`))
   // "half an hour" and "a quarter of an hour" also contain "an hour"
@@ -105,8 +107,11 @@ export function parseDelay(request: string): number | undefined {
   if (/(?:trois|3) quarts? d'heure/.test(text)) return 45
   if (/quart d'heure|quarter of 1 hour|quarter hour/.test(text)) return 15
   if (hours) return Number(hours[1]) * 60 + getMinutes(hours[2], hours[3])
+  // a number followed by "minutes" is always a delay ("dans 10 minutes"); a bare number only when allowed
+  const minutesUnit = text.match(/(\d+)\s*(?:minutes?|mins?)\b/)
+  if (minutesUnit) return Number(minutesUnit[1])
   const digits = text.match(/(\d+)/)
-  return digits ? Number(digits[1]) : undefined
+  return digits && allowBareMinutes ? Number(digits[1]) : undefined
 }
 
 /**
@@ -136,7 +141,9 @@ export function parseClockTime(request: string, now: Date): Date | undefined {
       new RegExp(`\\b(?:a|vers|pour|at|around|by)\\s+(\\d{1,2})\\s*(?:${HOUR_MARK}|:(?=\\d))${MINUTES_PART}`),
     )
     const english = text.match(/\b(?:at|around|by)\s+(\d{1,2})(?!\s*(?:\d|min))/)
-    const match = french || english
+    // "je pars à 7" with no "h": only at the end of the sentence or before "du matin / du soir" or "svp"
+    const frenchBareHour = text.match(/\b(?:a|vers)\s+(\d{1,2})(?=\s*(?:$|du\b|de\b|svp\b|s il\b))/)
+    const match = french || english || frenchBareHour
     if (!match) return undefined
     hour = Number(match[1])
     minutes = getMinutes(match[2], match[3])

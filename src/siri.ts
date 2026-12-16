@@ -439,9 +439,18 @@ async function preconditionCheck(bl: Bluelink): Promise<string> {
  * @returns The Siri response
  */
 async function readyWhenYouAre(bl: Bluelink, _data?: any, request?: string): Promise<string> {
+  const text = request || ''
+  // a departure days or weeks away is out of reach, whatever the number ("dans 2 semaines")
+  if (
+    /\b(?:\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|one|two|three|four|five|ten|a|an)\s+(?:jours?|days?|semaines?|weeks?)\b/.test(
+      text,
+    )
+  )
+    return t('ready.tooFar')
   const now = Date.now()
-  const clockTime = parseClockTime(request || '', new Date(now))
-  const minutes = clockTime ? (clockTime.getTime() - now) / (60 * 1000) : parseDelay(request || '')
+  const clockTime = parseClockTime(text, new Date(now))
+  // a bare number is not a delay here: "je pars avec 2 personnes" must not start the climate 2 minutes from now
+  const minutes = clockTime ? (clockTime.getTime() - now) / (60 * 1000) : parseDelay(text, false)
   if (minutes === undefined || minutes <= 0) return t('ready.noDelay')
   if (minutes * 60 * 1000 > MAX_MANUAL_DEPARTURE) return t('ready.tooFar')
   const departure = setManualDeparture(new Date(now + minutes * 60 * 1000))

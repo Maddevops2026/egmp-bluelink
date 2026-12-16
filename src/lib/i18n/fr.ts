@@ -1245,6 +1245,9 @@ const fr: Partial<Record<TranslationKey, string>> = {
     'Pour confirmer le déverrouillage de {car}, dites « confirme » dans la prochaine minute.',
   'siri.confirm.nothingPending': "Il n'y a rien à confirmer. Demandez-moi d'abord de déverrouiller l'auto.",
   'siri.confirm.cancelled': "D'accord, j'ai annulé la demande de déverrouillage.",
+  // Noms des langues : affichés dans le menu, toujours dans la langue propre de chacune (comme en anglais)
+  'language.en': 'English',
+  'language.fr': 'Français',
 }
 
 export default fr

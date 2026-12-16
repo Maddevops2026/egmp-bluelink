@@ -417,6 +417,9 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'about.writeFailed':
     "La mise à jour n'a pas pu être installée. Votre version précédente a été restaurée si possible.",
   'about.backupFailed': 'Impossible de sauvegarder le script actuel. La mise à jour a été annulée.',
+  'about.docs': 'Documentation (fonctions)',
+  'about.reportIssue': 'Signaler un problème',
+  'about.sourceCode': 'Code source',
 
   // Settings screens
   'config.title': 'Réglages Bluelink',

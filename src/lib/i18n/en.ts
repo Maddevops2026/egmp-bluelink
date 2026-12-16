@@ -411,6 +411,9 @@ const en = {
   'about.invalidDownload': 'The downloaded file is not a valid script. Your current version was kept.',
   'about.writeFailed': 'The update could not be installed. Your previous version was restored if possible.',
   'about.backupFailed': 'Could not back up the current script. The update was cancelled.',
+  'about.docs': 'Documentation (features)',
+  'about.reportIssue': 'Report a problem',
+  'about.sourceCode': 'Source code',
 
   // Settings screens (config.ts)
   'config.title': 'Bluelink Configuration settings',

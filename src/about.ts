@@ -98,6 +98,11 @@ const { present, connect, setState } = getTable<{
   name: 'About App',
 })
 
+/** Fork this build comes from. Update checks still use the upstream repository (see loadAboutScreen). */
+const FORK_REPO_URL = 'https://github.com/Maddevops2026/egmp-bluelink'
+const FORK_ISSUES_URL = `${FORK_REPO_URL}/issues`
+const FORK_DOCS_URL = `${FORK_REPO_URL}/blob/main/docs/pages/features.md`
+
 export async function loadAboutScreen() {
   // load version async
   const version = new Version('andyfase', 'egmp-bluelink-scriptable')
@@ -117,6 +122,7 @@ export async function loadAboutScreen() {
       pageTitle(),
       appDescription(),
       appWebsite(),
+      helpLinks(),
       author(),
       Spacer({ rowHeight: 30 }),
       currentVersion(),
@@ -266,5 +272,37 @@ const appWebsite = connect(() => {
         Safari.open('https://bluelink.andyfase.com')
       },
     },
+  )
+})
+
+/**
+ * Links to the project documentation, the issue tracker and the source code.
+ * They point to the fork this build comes from (Maddevops2026/egmp-bluelink).
+ * The documentation link needs the docs branch to be merged into main to resolve.
+ */
+const helpLinks = connect(() => {
+  const links: { label: string; url: string }[] = [
+    { label: t('about.docs'), url: FORK_DOCS_URL },
+    { label: t('about.reportIssue'), url: FORK_ISSUES_URL },
+    { label: t('about.sourceCode'), url: FORK_REPO_URL },
+  ]
+  return Div(
+    links.map(({ label, url }) =>
+      Div(
+        [
+          P(label, {
+            font: (n) => Font.mediumRoundedSystemFont(n),
+            fontSize: 17,
+            align: 'left',
+            color: statusColor('blue'),
+          }),
+        ],
+        {
+          height: 30,
+          // Opens the page in Safari; the app sends nothing
+          onTap: () => Safari.open(url),
+        },
+      ),
+    ),
   )
 })

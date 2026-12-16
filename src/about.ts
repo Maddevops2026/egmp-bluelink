@@ -1,5 +1,5 @@
 import { getTable, Div, P, Img, Spacer, quickOptions, OK } from 'lib/scriptable-utils'
-import { AUTO_UPDATE_ENABLED, GithubRelease, Version } from 'lib/version'
+import { AUTO_UPDATE_ENABLED, GithubRelease, isTrustedDownloadUrl, Version } from 'lib/version'
 import { getAppLogger } from './lib/util'
 import { t } from './lib/i18n'
 import { statusColor } from './lib/theme'
@@ -22,6 +22,12 @@ export function doDowngrade(appFile = `${Script.name()}.js`) {
 }
 
 async function doUpgrade(url: string, appFile = `${Script.name()}.js`) {
+  // Seules les adresses HTTPS de GitHub sont suivies: une URL vide ou inattendue n'est jamais téléchargée
+  if (!isTrustedDownloadUrl(url)) {
+    logger.log(`Update download refused: untrusted URL`)
+    OK(t('about.downloadError'), { message: t('about.invalidDownload') })
+    return
+  }
   const req = new Request(url)
   const data = await req.load()
   if (req.response.statusCode === 200) {

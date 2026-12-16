@@ -94,7 +94,11 @@ export async function loadSimplifiedScreen(config: Config, bl: Bluelink, openFul
 
   // waits for the car's answer, like the app buttons: a timeout is never mistaken for a failure, so the owner is not
   // told to try again (and send the command twice) while the car is still answering
-  const send = async (type: string, done: TranslationKey, payload?: ClimateRequest) => {
+  const send = async (
+    type: import('./lib/bluelink-regions/base').BluelinkCommandType,
+    done: TranslationKey,
+    payload?: ClimateRequest,
+  ) => {
     await authReady
     say(t('a11y.sending'))
     return (await sendCommandAndWaitForCar(bl, type, payload)) ? t(done) : t('a11y.failed')

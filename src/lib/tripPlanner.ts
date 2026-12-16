@@ -28,6 +28,33 @@ const STOP_CHARGE_TARGET = 80 // percent
 const NORMAL_RESERVE = 0.15
 const COLD_RESERVE = 0.25
 const MAX_STOPS = 5
+// Latitude is sufficient for a lossless first-pass spatial index: two points
+// within MAX_DETOUR metres can never differ by more than this many buckets.
+const LATITUDE_BUCKET_DEGREES = 0.05
+const LATITUDE_BUCKET_RADIUS = 2
+
+type IndexedRoutePoint = { point: [number, number]; index: number }
+
+function indexRoutePointsByLatitude(points: [number, number][]): Map<number, IndexedRoutePoint[]> {
+  const index = new Map<number, IndexedRoutePoint[]>()
+  for (let i = 0; i < points.length; i += 2) {
+    const point = points[i] as [number, number]
+    const bucket = Math.floor(point[1] / LATITUDE_BUCKET_DEGREES)
+    const entries = index.get(bucket) || []
+    entries.push({ point, index: i })
+    index.set(bucket, entries)
+  }
+  return index
+}
+
+function nearbyRoutePoints(index: Map<number, IndexedRoutePoint[]>, latitude: number): IndexedRoutePoint[] {
+  const bucket = Math.floor(latitude / LATITUDE_BUCKET_DEGREES)
+  const points: IndexedRoutePoint[] = []
+  for (let offset = -LATITUDE_BUCKET_RADIUS; offset <= LATITUDE_BUCKET_RADIUS; offset++) {
+    points.push(...(index.get(bucket + offset) || []))
+  }
+  return points
+}
 
 export interface Place {
   name: string
@@ -224,18 +251,18 @@ async function planTrips(
     }
     const routeLength = cumulative[cumulative.length - 1] || route.distanceKm
     const scale = route.distanceKm / Math.max(routeLength, 1) // align point distances with the OSRM distance
+    const routePointIndex = indexRoutePointsByLatitude(route.points)
 
     // nearest route position of each charger close to the route
     const candidates: { site: FastChargerSite; distanceKm: number }[] = []
     for (const site of sites) {
       let best = Infinity
       let bestIndex = -1
-      for (let i = 0; i < route.points.length; i += 2) {
-        const point = route.points[i] as [number, number]
+      for (const { point, index } of nearbyRoutePoints(routePointIndex, site.latitude)) {
         const metres = distanceInMetres({ latitude: point[1], longitude: point[0] }, site)
         if (metres < best) {
           best = metres
-          bestIndex = i
+          bestIndex = index
         }
       }
       if (best <= MAX_DETOUR && bestIndex >= 0) {

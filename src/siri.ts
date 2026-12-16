@@ -396,7 +396,12 @@ async function stopCharge(bl: Bluelink): Promise<string> {
   return await blRequest(bl, 'stopCharge', t('siri.stopCharge', { car: getCarReference(bl) }))
 }
 
-async function blRequest(bl: Bluelink, type: string, message: string, payload?: any): Promise<string> {
+async function blRequest(
+  bl: Bluelink,
+  type: import('./lib/bluelink-regions/base').BluelinkCommandType,
+  message: string,
+  payload?: any,
+): Promise<string> {
   noteCommandSent(type) // lets the anomaly detector know a stop was intentional
   const startTime = Date.now()
   let commandSent = false

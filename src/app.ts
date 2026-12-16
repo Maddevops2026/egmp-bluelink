@@ -1103,7 +1103,7 @@ function updateStatus(status: Status) {
 }
 
 interface doAsyncUpdateProps {
-  command: string
+  command: import('./lib/bluelink-regions/base').BluelinkCommandType
   payload?: any
   bl: Bluelink
   actions: updatingActions | undefined

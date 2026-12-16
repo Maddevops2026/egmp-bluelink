@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest'
-import { redactHeaders, redactSensitiveText } from '../src/lib/logger'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { Logger, redactHeaders, redactSensitiveText } from '../src/lib/logger'
+
+afterEach(() => vi.unstubAllGlobals())
 
 describe('redactSensitiveText', () => {
   it('masque les valeurs JSON sensibles', () => {
@@ -72,6 +74,29 @@ describe('redactHeaders', () => {
     expect(out['X-Session-Id']).toBe('REDACTED')
     expect(out['x-pin-code']).toBe('REDACTED')
     expect(out['x-sid']).toBe('REDACTED')
+  })
+})
+
+describe('Logger rotation', () => {
+  it('interprets the configured maximum as kilobytes, not bytes', () => {
+    const move = vi.fn()
+    const writeString = vi.fn()
+    const fileManager = {
+      fileSize: vi.fn(() => 150),
+      fileExists: vi.fn(() => false),
+      readString: vi.fn(() => ''),
+      writeString,
+      move,
+      listContents: vi.fn(() => []),
+      modificationDate: vi.fn(),
+      remove: vi.fn(),
+    }
+    vi.stubGlobal('FileManager', { iCloud: () => fileManager })
+
+    new Logger('test.log', 100).log('entry')
+
+    expect(move).not.toHaveBeenCalled()
+    expect(writeString).toHaveBeenCalledOnce()
   })
 })
 

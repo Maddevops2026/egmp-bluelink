@@ -1,19 +1,20 @@
 {
-  "name": "scriptable",
+  "name": "egmp-bluelink-scriptable",
   "version": "1.0.0",
-  "description": "testing",
-  "main": "index.js",
+  "description": "E-GMP Bluelink client, widgets and Siri commands for Scriptable on iOS",
+  "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
     "prebuild": "npm run lint",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "lint": "prettier --log-level warn --check \"*.ts\" \"src/**/*.ts\" && eslint \"*.ts\" \"src/**/*.ts\"",
     "format": "npm run prettier && eslint \"*.ts\" \"src/**/*.ts\" --fix",
     "watch": "node scripts/build.mjs --watch",
     "prettier": "prettier --log-level warn --write \"*.ts\" \"src/**/*.ts\""
   },
-  "author": "",
-  "license": "ISC",
+  "author": "Andy Fase and contributors",
+  "license": "MIT",
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
@@ -24,6 +25,7 @@
     "@types/node": "^22.10.6",
     "@types/scriptable-ios": "^1.7.7",
     "@typescript-eslint/eslint-plugin": "^8.21.0",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.0.1",
     "eslint-plugin-prettier": "^5.2.3",

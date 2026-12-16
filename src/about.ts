@@ -1,5 +1,12 @@
 import { getTable, Div, P, Img, Spacer, quickOptions, OK } from 'lib/scriptable-utils'
-import { AUTO_UPDATE_ENABLED, GithubRelease, isTrustedDownloadUrl, Version } from 'lib/version'
+import {
+  AUTO_UPDATE_ENABLED,
+  GithubRelease,
+  isTrustedDownloadUrl,
+  normalizeSha256Digest,
+  sha256Hex,
+  Version,
+} from 'lib/version'
 import { getAppLogger } from './lib/util'
 import { t } from './lib/i18n'
 import { statusColor } from './lib/theme'
@@ -21,7 +28,7 @@ export function doDowngrade(appFile = `${Script.name()}.js`) {
   }
 }
 
-async function doUpgrade(url: string, appFile = `${Script.name()}.js`) {
+async function doUpgrade(url: string, expectedDigest: string | undefined, appFile = `${Script.name()}.js`) {
   // Seules les adresses HTTPS de GitHub sont suivies: une URL vide ou inattendue n'est jamais téléchargée
   if (!isTrustedDownloadUrl(url)) {
     logger.log(`Update download refused: untrusted URL`)
@@ -33,7 +40,13 @@ async function doUpgrade(url: string, appFile = `${Script.name()}.js`) {
   if (req.response.statusCode === 200) {
     // Un HTTP 200 ne garantit pas un script valide (page d'erreur, fichier vide...): on contrôle avant de remplacer
     const content = data.toRawString()
-    if (content.length < MIN_SCRIPT_SIZE || !content.startsWith(`// ${SCRIPTABLE_HEADER_MARKER}`)) {
+    const digest = normalizeSha256Digest(expectedDigest)
+    if (
+      content.length < MIN_SCRIPT_SIZE ||
+      !content.startsWith(`// ${SCRIPTABLE_HEADER_MARKER}`) ||
+      !digest ||
+      sha256Hex(content) !== digest
+    ) {
       logger.log(`Downloaded update rejected: unexpected content (${content.length} bytes)`)
       OK(t('about.downloadError'), { message: t('about.invalidDownload') })
       return
@@ -211,7 +224,7 @@ const upgrade = connect(({ state: { currentVersion, release } }) => {
           title: t('about.confirmInstall', { file: appFile }),
           onOptionSelect: async (opt) => {
             if (opt === 'Install') {
-              await doUpgrade(release.url, appFile)
+              await doUpgrade(release.url, release.sha256, appFile)
               Script.complete()
               // @ts-ignore - undocumented api
               App.close()

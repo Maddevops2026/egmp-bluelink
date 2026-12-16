@@ -1,0 +1,2 @@
+# Fins de ligne normalisees en LF dans le depot (Windows: core.autocrlf=true ne suffit pas au lint)
+* text=auto eol=lf

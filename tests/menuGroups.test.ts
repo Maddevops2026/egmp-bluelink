@@ -8,7 +8,7 @@ describe('main screen tool groups', () => {
 
   it('lists every tool once, in a single group', () => {
     expect(new Set(allItems).size).toBe(allItems.length)
-    expect(allItems).toHaveLength(28)
+    expect(allItems).toHaveLength(29)
   })
 
   it('has unique, non-empty groups', () => {

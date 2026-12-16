@@ -170,12 +170,18 @@ The app lists the warnings reported by Bluelink: 12V battery level (below the th
 Bluelink Canada only reports a tire pressure **warning light**, not the pressure of each tire, and the 12V battery as a percentage, not a voltage. Warnings are currently read for the Canadian region only.
 {: .fs-5 .fw-300 }
 
+MAD Zero-Strand keeps up to 180 valid 12V percentage readings already received during normal app, Siri or widget status updates; it sends no extra refresh request. It scores the latest level, repeated low readings and a drop of at least 15 points over 6–72 hours while the odometer is unchanged. The result is normal, watch, intervention soon or critical. Tap the 12V row to view it or export an anonymous JSON diagnostic. This is an explainable risk indicator, not a voltage measurement, ICCU diagnosis or guaranteed failure prediction. Have the vehicle inspected when warnings persist.
+{: .fs-5 .fw-300 }
+
 ### Santé du véhicule
 
 L'app liste les avertissements transmis par Bluelink : niveau de la batterie 12 V (sous le seuil réglé dans Réglages > Santé du véhicule, 60 % par défaut), voyant de pression des pneus, liquide de frein, liquide lave-glace, défaillance d'un feu extérieur, pile de la clé intelligente, ainsi que les portières, le coffre, le capot et les fenêtres ouverts. Dans l'app, la ligne de la batterie 12 V indique le nombre d'avertissements ; touchez-la pour voir le détail, avec la date et l'âge de la lecture. Siri : « santé de l'auto », « pneus ». En option, une notification est envoyée une seule fois pour chaque nouvel avertissement d'entretien (les ouvertures sont seulement listées).
 {: .fs-5 .fw-300 }
 
 Bluelink Canada indique seulement le **voyant** de pression des pneus, pas la pression de chaque pneu, et la batterie 12 V en pourcentage, pas en volts. Les avertissements ne sont lus pour l'instant que pour la région Canada.
+{: .fs-5 .fw-300 }
+
+MAD Zero-Strand conserve jusqu’à 180 lectures valides du pourcentage 12 V déjà reçues pendant les mises à jour normales de l’app, Siri ou du widget; il ne demande aucune actualisation supplémentaire. Il évalue le dernier niveau, les lectures faibles répétées et une baisse d’au moins 15 points sur 6 à 72 heures lorsque l’odomètre ne change pas. Le résultat est normal, surveillance, intervention bientôt ou critique. Touchez la ligne 12 V pour le voir ou exporter un diagnostic JSON anonyme. C’est un indicateur de risque explicable, pas une mesure de tension, un diagnostic ICCU ni une prédiction garantie de panne. Faites inspecter l’auto si les avertissements persistent.
 {: .fs-5 .fw-300 }
 
 ## Hydro-Québec Peak Events (Québec)

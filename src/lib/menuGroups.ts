@@ -30,6 +30,7 @@ export type MenuItemId =
   | 'copilot'
   | 'simplifiedMode'
   | 'mileage'
+  | 'madInnovations'
 
 export interface MenuGroup {
   /** Stable identifier, used to remember which groups are open */
@@ -68,6 +69,7 @@ export const MENU_ITEM_TITLE_KEYS: Record<MenuItemId, TranslationKey> = {
   copilot: 'copilot.title',
   simplifiedMode: 'a11y.title',
   mileage: 'mileage.title',
+  madInnovations: 'mad.title',
 }
 
 /** Key of the help text of a tool (the text behind its ⓘ button). */
@@ -111,7 +113,7 @@ export const MENU_GROUPS: MenuGroup[] = [
       'homeSnapshot',
     ],
   },
-  { id: 'tools', titleKey: 'menu.tools', items: ['copilot', 'simplifiedMode', 'mileage'] },
+  { id: 'tools', titleKey: 'menu.tools', items: ['madInnovations', 'copilot', 'simplifiedMode', 'mileage'] },
 ]
 
 /**

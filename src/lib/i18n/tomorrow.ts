@@ -14,6 +14,18 @@ export const tomorrowEn = {
   'tomorrow.summary': '{day}: {count} trip(s), {distance} {unit}, {temperature}. Charge target: {target} %.',
   'tomorrow.summaryNoTarget': '{day}: {count} trip(s), {distance} {unit}, {temperature}.',
   'tomorrow.finish': 'At {power} kW, charging to {target} % ends around {time}.',
+  'tomorrow.guardian.ready': 'Energy Guardian: ready for departure. Confidence: {confidence}.',
+  'tomorrow.guardian.plugIn':
+    'Energy Guardian: plug in to add about {energy} kWh ({minutes} min) before departure. Confidence: {confidence}.',
+  'tomorrow.guardian.charge':
+    'Energy Guardian: about {energy} kWh ({minutes} min) is needed to reach {target} %. Confidence: {confidence}.',
+  'tomorrow.guardian.fastCharge':
+    'Energy Guardian: one battery is not enough; add a fast-charging stop. Confidence: {confidence}.',
+  'tomorrow.guardian.refreshData':
+    'Energy Guardian: refresh the vehicle status before making a decision. Confidence: {confidence}.',
+  'tomorrow.guardian.confidence.high': 'high',
+  'tomorrow.guardian.confidence.medium': 'medium',
+  'tomorrow.guardian.confidence.low': 'low',
   'tomorrow.noTrips': 'No trip with a location in your calendar for the next day.',
   'tomorrow.unrecognized': 'Location not found (not counted): {places}.',
   'tomorrow.fallback': 'No road route for part of the day: that distance is estimated as the crow flies (× 1.3).',
@@ -49,6 +61,18 @@ export const tomorrowFr: Record<keyof typeof tomorrowEn, string> = {
   'tomorrow.summary': '{day} : {count} déplacement(s), {distance} {unit}, {temperature}. Cible de charge : {target} %.',
   'tomorrow.summaryNoTarget': '{day} : {count} déplacement(s), {distance} {unit}, {temperature}.',
   'tomorrow.finish': 'À {power} kW, la charge à {target} % se termine vers {time}.',
+  'tomorrow.guardian.ready': 'Gardien énergie : prêt pour le départ. Confiance : {confidence}.',
+  'tomorrow.guardian.plugIn':
+    'Gardien énergie : branchez l’auto pour ajouter environ {energy} kWh ({minutes} min) avant le départ. Confiance : {confidence}.',
+  'tomorrow.guardian.charge':
+    'Gardien énergie : environ {energy} kWh ({minutes} min) sont requis pour atteindre {target} %. Confiance : {confidence}.',
+  'tomorrow.guardian.fastCharge':
+    'Gardien énergie : une batterie ne suffit pas; ajoutez un arrêt à une borne rapide. Confiance : {confidence}.',
+  'tomorrow.guardian.refreshData':
+    'Gardien énergie : actualisez l’état de l’auto avant de décider. Confiance : {confidence}.',
+  'tomorrow.guardian.confidence.high': 'élevée',
+  'tomorrow.guardian.confidence.medium': 'moyenne',
+  'tomorrow.guardian.confidence.low': 'faible',
   'tomorrow.noTrips': 'Aucun déplacement avec un lieu dans votre calendrier pour la prochaine journée.',
   'tomorrow.unrecognized': 'Lieu non reconnu (non compté) : {places}.',
   'tomorrow.fallback':

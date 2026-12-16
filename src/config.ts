@@ -14,7 +14,15 @@ import { ThemePreference, THEME_OPTIONS, setThemePreference } from './lib/theme'
 import { formatTemperature, formatSnowfall } from './lib/weather'
 import { formatDistance } from './lib/format'
 import { getPhonePosition } from './lib/location'
-import { setCopilotKey, hasCopilotKey } from './lib/copilotKey'
+import {
+  setCopilotKey,
+  hasCopilotKey,
+  getCopilotProviderSettings,
+  setCopilotProviderSettings,
+  COPILOT_PROVIDERS,
+  getDefaultCopilotModel,
+  type CopilotProvider,
+} from './lib/copilotKey'
 import { getVehicleDistanceUnit } from 'lib/format'
 
 // Shown (masked) in the settings when a key is saved - the real key never goes back into the form
@@ -1491,25 +1499,55 @@ export async function loadGeofenceConfigScreen() {
 }
 
 export async function loadCopilotConfigScreen() {
-  return await form<{ enabled: boolean; apiKey: string }>({
+  const saved = getCopilotProviderSettings()
+  return await form<{ enabled: boolean; provider: CopilotProvider; model: string; endpoint: string; apiKey: string }>({
     title: t('config.copilotSettings'),
     subtitle: t('config.copilot.subtitle'),
-    onSubmit: ({ enabled, apiKey }) => {
+    onSubmit: ({ enabled, provider, model, endpoint, apiKey }) => {
+      const selectedProvider = provider || saved.provider
+      const selectedModel = model || saved.model
+      const selectedEndpoint = endpoint || ''
       // the key is stored alone in the Keychain, the field shows it masked; an empty field keeps the saved key
-      if (apiKey && apiKey !== COPILOT_KEY_PLACEHOLDER) setCopilotKey(apiKey)
+      setCopilotProviderSettings({
+        provider: selectedProvider,
+        model: selectedModel,
+        ...(selectedEndpoint.trim() ? { endpoint: selectedEndpoint } : {}),
+      })
+      if (apiKey && apiKey !== COPILOT_KEY_PLACEHOLDER) setCopilotKey(apiKey, selectedProvider)
       const config = getConfig()
       config.copilotEnabled = Boolean(enabled)
       setConfig(config)
     },
-    onStateChange: (state, _previousState) => {
+    onStateChange: (state, previousState) => {
+      if (state.provider && state.provider !== previousState.provider) {
+        state.model = getDefaultCopilotModel(state.provider)
+        state.endpoint = ''
+        state.apiKey = hasCopilotKey(state.provider) ? COPILOT_KEY_PLACEHOLDER : ''
+      }
       return state
     },
     submitButtonText: t('common.save'),
     fields: {
       enabled: { type: 'checkbox', label: t('config.copilot.enabled'), isRequired: false },
+      provider: {
+        type: 'dropdown',
+        label: t('config.copilot.provider'),
+        options: COPILOT_PROVIDERS,
+        mapDisplayValue: (value) => t(`config.copilot.provider.${value}` as TranslationKey),
+        allowCustom: false,
+        isRequired: true,
+      },
+      model: { type: 'textInput', label: t('config.copilot.model'), isRequired: true },
+      endpoint: { type: 'textInput', label: t('config.copilot.endpoint'), isRequired: false },
       apiKey: { type: 'textInput', label: t('config.copilot.apiKey'), isRequired: false, secure: true },
     },
-  })({ enabled: getConfig().copilotEnabled, apiKey: hasCopilotKey() ? COPILOT_KEY_PLACEHOLDER : '' })
+  })({
+    enabled: getConfig().copilotEnabled,
+    provider: saved.provider,
+    model: saved.model,
+    endpoint: saved.endpoint || '',
+    apiKey: hasCopilotKey(saved.provider) ? COPILOT_KEY_PLACEHOLDER : '',
+  })
 }
 
 export async function loadBatteryGuardConfigScreen() {

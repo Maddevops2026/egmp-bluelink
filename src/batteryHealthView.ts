@@ -5,6 +5,13 @@ import { statusColor } from 'lib/theme'
 import { getBatteryHealth, buildBatteryHealthCsv, drawBatteryHealthChart, BatteryHealth } from 'lib/batteryHealth'
 import { formatMonth } from 'lib/chargingLog'
 import { buildResaleReport } from 'lib/resaleReport'
+import {
+  appendPassportObservation,
+  exportBatteryPassport,
+  readBatteryPassport,
+  saveBatteryPassport,
+  verifyBatteryPassport,
+} from 'lib/batteryPassport'
 import type { Bluelink } from 'lib/bluelink-regions/base'
 
 const { present, connect } = getTable<{ health: BatteryHealth }>({ name: 'Battery Health' })
@@ -28,6 +35,7 @@ export async function loadBatteryHealthScreen(bl: Bluelink) {
       note(),
       exportRow(),
       resaleRow(bl),
+      passportRow(bl),
     ],
   })
 }
@@ -95,6 +103,49 @@ const resaleRow = connect((_props, bl: Bluelink) =>
         buildResaleReport(getConfig(), bl.getCachedStatus(), choice === 'with'),
         t('resale.fileName'),
       )
+    },
+  }),
+)
+
+const passportRow = connect((_props, bl: Bluelink) =>
+  Div([P(t('passport.title'), { color: statusColor('blue'), align: 'left' })], {
+    onTap: async () => {
+      const passport = readBatteryPassport()
+      const choice = await quickOptions(
+        [
+          { label: t('passport.record'), value: 'record' },
+          { label: t('passport.verify'), value: 'verify' },
+          ...(passport.entries.length > 0 ? [{ label: t('passport.export'), value: 'export' }] : []),
+        ],
+        { title: t('passport.title'), message: t('passport.summary', { count: passport.entries.length }) },
+      )
+      if (choice === 'record') {
+        const status = bl.getCachedStatus()
+        const health = getBatteryHealth(getConfig())
+        const observation = appendPassportObservation(passport, {
+          observedAt: status.status.lastRemoteStatusCheck,
+          odometer: Math.max(status.status.odometer || 0, status.car.odometer || 0),
+          socPercent: status.status.soc,
+          range: status.status.range,
+          estimatedSoh: health.currentSoh,
+        })
+        await quickOptions([], {
+          title: t('passport.title'),
+          message:
+            observation && saveBatteryPassport(observation) ? t('passport.recorded') : t('passport.recordFailed'),
+        })
+      } else if (choice === 'verify') {
+        const result = verifyBatteryPassport(passport)
+        await quickOptions([], {
+          title: t('passport.title'),
+          message: result.valid
+            ? t('passport.valid', { count: result.count, hash: result.headHash?.slice(0, 12) || '-' })
+            : t('passport.invalid', { entry: result.brokenAt ?? 0 }),
+        })
+      } else if (choice === 'export') {
+        const json = exportBatteryPassport(passport)
+        if (json) await DocumentPicker.exportString(json, t('passport.fileName'))
+      }
     },
   }),
 )

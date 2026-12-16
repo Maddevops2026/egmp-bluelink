@@ -40,7 +40,7 @@
                         "value": 70,
                         "unit": 1
                     },
-                    "//": "Note atc is the value in minute of remaining time left to complete charge"
+                    "//": "Note atc is the value in minute of remaining time left to complete charge",
                     "atc": {
                         "value": 325,
                         "unit": 1

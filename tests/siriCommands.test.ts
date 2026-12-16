@@ -96,6 +96,14 @@ describe('Siri climate requests', () => {
     expect((await ask(request)).sent).toEqual([['climate', payload]])
   })
 
+  it('finds a custom climate by a word that starts like its name', async () => {
+    // "matinée" and "matinal" start with "matin"; "mat" is too short to be a match
+    const [matinee] = (await ask('Démarre la clim matinée')).sent
+    expect(matinee![1]).toMatchObject({ name: 'Matin', enable: true })
+    const { sent } = await ask('Démarre la clim mat')
+    expect(sent.some(([, payload]) => (payload as { name?: string })?.name === 'Matin')).toBe(false)
+  })
+
   it('starts a custom climate by name, without an empty seat command', async () => {
     const [matin] = (await ask('Démarre la climatisation Matin')).sent
     expect(matin![1]).toMatchObject({ name: 'Matin', enable: true })

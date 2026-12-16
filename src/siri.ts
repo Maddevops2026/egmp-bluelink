@@ -100,9 +100,13 @@ function isLockQuestion(request: string): boolean {
 function findNamedProfile(config: Config, request: string): commandDetection | undefined {
   const getWords = (text: string): string[] => normalizeForMatching(text).match(/[\p{L}\p{N}]+/gu) || []
   const requestWords = getWords(request)
+  // every word of the name must be found: a word of 4 letters or more may also be the start of a request word, so
+  // "Matin" finds "matinée" and "matinal"; shorter words must match exactly
   const isNamed = (name: string) => {
     const words = getWords(name)
-    return words.length > 0 && words.every((word) => requestWords.includes(word))
+    const isFound = (word: string) =>
+      requestWords.some((requestWord) => (word.length >= 4 ? requestWord.startsWith(word) : requestWord === word))
+    return words.length > 0 && words.every(isFound)
   }
 
   if (request.includes('charge') && request.includes('limit')) {

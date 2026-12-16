@@ -75,9 +75,9 @@ export interface VehicleWarnings {
  * @param value - Object of flags (ex: { frontLeft: 0, frontRight: 1 }) or nested objects of booleans
  * @returns True when any flag is on
  */
-function anyFlagOn(value: any): boolean {
+function anyFlagOn(value: unknown): boolean {
   if (!value || typeof value !== 'object') return Boolean(value)
-  return Object.values(value).some((x) => (x && typeof x === 'object' ? anyFlagOn(x) : Boolean(x)))
+  return Object.values(value).some((x: unknown) => (x && typeof x === 'object' ? anyFlagOn(x) : Boolean(x)))
 }
 
 /**
@@ -200,7 +200,7 @@ export class Bluelink {
   protected tokens: BluelinkTokens | undefined
   protected authIdHeader: string | undefined
   protected debugLastRequest: DebugLastRequest | undefined
-  protected logger: any
+  protected logger: Logger
   protected loginFailure: boolean
   protected loginRequiredWebview: boolean
   protected carOptions: CarOption[]
@@ -662,7 +662,7 @@ export class Bluelink {
       return { resp: req.response, json: json, cookies: this.nextRequestCookies(req) }
     } catch (error) {
       const errorString = `Failed to send request to ${props.url}, request ${JSON.stringify(this.debugLastRequest)} - error ${error}`
-      if (this.config.debugLogging) this.logger.log(error)
+      if (this.config.debugLogging) this.logger.log(`${error}`)
       throw Error(errorString)
     }
   }

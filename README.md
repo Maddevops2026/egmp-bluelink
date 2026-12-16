@@ -94,3 +94,4 @@ Pour ajouter une langue (exemple : l'espagnol, `es`) :
 
 Les valeurs enregistrées dans la configuration (niveaux des sièges, options de climatisation, couleurs) restent en anglais. Seul leur affichage est traduit : changer de langue ne modifie donc jamais les réglages enregistrés.
 
+# egmp-bluelink

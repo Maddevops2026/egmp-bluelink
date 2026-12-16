@@ -1,6 +1,6 @@
 # Guide du contributeur
 
-Ce guide mène un développeur TypeScript qui découvre le dépôt jusqu'à une première modification compilée, testée et essayée sur iPhone. Il ne suppose aucune connaissance de Scriptable. Pour comprendre comment le code est organisé, lisez ensuite [CLAUDE.md](./CLAUDE.md) (section Architecture). Pour utiliser l'app, voir https://bluelink.andyfase.com.
+Ce guide mène un développeur TypeScript qui découvre le dépôt jusqu'à une première modification compilée, testée et essayée sur iPhone. Il ne suppose aucune connaissance de Scriptable. Pour comprendre comment le code est organisé, lisez ensuite [ARCHITECTURE.md](./ARCHITECTURE.md) (le détail) et [CLAUDE.md](./CLAUDE.md) (les règles). Un parcours d'arrivée est aussi proposé dans [ONBOARDING.md](./ONBOARDING.md). Pour utiliser l'app, voir https://bluelink.andyfase.com.
 
 ## Ce qu'il faut avant de commencer
 
@@ -20,8 +20,8 @@ npm test         # vitest
 Résultat attendu : `npx tsc` et `npm run lint` ne produisent aucune sortie. `npm test` se termine par un résumé du genre :
 
 ```
- Test Files  25 passed (25)
-      Tests  96 passed (96)
+ Test Files  49 passed (49)
+      Tests  299 passed (299)
 ```
 
 Les nombres changent avec le temps. Ce qui compte, c'est qu'il n'y ait aucun échec. Ces trois commandes, suivies du build ci-dessous, sont exactement celles que la CI exécute à chaque pull request.

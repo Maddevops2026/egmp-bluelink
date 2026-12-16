@@ -1,5 +1,7 @@
 # Rapport d’analyse — E-GMP Bluelink Scriptable
 
+> **Document archivé.** Ce rapport décrit l'état du 30 octobre 2026. La section « Mise à jour du 16 décembre 2026 » ci-dessous donne l'état à jour des constats. Pour l'architecture actuelle, voir [ARCHITECTURE.md](./ARCHITECTURE.md) ; le corps du rapport est conservé tel quel, comme trace de l'analyse.
+
 Date : 30 octobre 2026. Copie locale, branche `feature/docs-tutorials`, commit `db9d423`. Analyse principalement statique; aucune commande automobile ni essai iPhone.
 
 ## Mise à jour du 16 décembre 2026

@@ -42,14 +42,7 @@ interface PeakState {
 }
 
 export type PeakOutcome =
-  | 'disabled'
-  | 'noEvent'
-  | 'upcoming'
-  | 'active'
-  | 'paused'
-  | 'resumed'
-  | 'overridden'
-  | 'failed'
+  'disabled' | 'noEvent' | 'upcoming' | 'active' | 'paused' | 'resumed' | 'overridden' | 'failed'
 
 export interface PeakResult {
   outcome: PeakOutcome

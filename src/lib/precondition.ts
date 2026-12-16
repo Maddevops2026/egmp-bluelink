@@ -40,15 +40,7 @@ export function getPreconditionLead(tempC: number): { mode: 'warm' | 'cool'; lea
 }
 
 export type PreconditionOutcome =
-  | 'disabled'
-  | 'noEvent'
-  | 'noForecast'
-  | 'noNeed'
-  | 'notYet'
-  | 'alreadyDone'
-  | 'notPlugged'
-  | 'started'
-  | 'failed'
+  'disabled' | 'noEvent' | 'noForecast' | 'noNeed' | 'notYet' | 'alreadyDone' | 'notPlugged' | 'started' | 'failed'
 
 export interface PreconditionResult {
   outcome: PreconditionOutcome

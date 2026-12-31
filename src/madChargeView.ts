@@ -1,26 +1,79 @@
-import { getMadChargeCatalog, nearbyChargers, type NearbyCharger, type MadChargeCatalog } from './lib/chargers'
+import {
+  getMadChargeCatalog,
+  nearbyChargers,
+  searchMadChargeCatalog,
+  type NearbyCharger,
+  type MadChargeMatch,
+  type MadChargeCatalog,
+} from './lib/chargers'
 import { getPhonePosition } from './lib/location'
 import type { Bluelink } from './lib/bluelink-regions/base'
 import { t } from './lib/i18n'
-import { quickOptions, OK } from './lib/scriptable-utils'
+import { quickOptions, OK, textInput } from './lib/scriptable-utils'
 
-function describe(charger: NearbyCharger): string {
-  const { site, distanceKm, powerKw } = charger
-  return t('madCharge.result', {
-    name: site.name,
-    network: site.network || t('madCharge.unknown'),
-    distance: distanceKm.toFixed(1),
-    power: powerKw > 0 ? String(powerKw) : t('madCharge.unknown'),
-  })
+type Position = { latitude: number; longitude: number }
+type SearchOrigin = { position: Position; warning: string } | { query: string; warning: string }
+
+function readPosition(value?: { latitude?: unknown; longitude?: unknown } | null): Position | undefined {
+  if (!value) return undefined
+  for (const coordinate of [value.latitude, value.longitude]) {
+    if ((typeof coordinate !== 'number' && typeof coordinate !== 'string') || String(coordinate).trim() === '')
+      return undefined
+  }
+  const latitude = Number(value.latitude)
+  const longitude = Number(value.longitude)
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180)
+    return undefined
+  return { latitude, longitude }
 }
 
-/** Read-only nearby charger finder, invoked explicitly from the Scriptable app. */
-export async function loadMadChargeScreen(): Promise<void> {
-  const position = await getPhonePosition()
-  if (!position) {
-    await OK(t('madCharge.noPosition'))
-    return
+function describe(charger: MadChargeMatch | NearbyCharger): string {
+  const { site, powerKw } = charger
+  const fields = {
+    name: site.name,
+    network: site.network || t('madCharge.unknown'),
+    power: powerKw > 0 ? String(powerKw) : t('madCharge.unknown'),
   }
+  return 'distanceKm' in charger
+    ? t('madCharge.result', { ...fields, distance: charger.distanceKm.toFixed(1) })
+    : t('madCharge.textResult', { ...fields, city: site.city })
+}
+
+/** The user explicitly chooses the origin; vehicle coordinates are only read from the existing cache. */
+async function chooseOrigin(bl: Bluelink): Promise<SearchOrigin | undefined> {
+  const vehicle = { label: t('madCharge.vehicleOrigin'), value: 'car' as const }
+  const city = { label: t('madCharge.cityOrigin'), value: 'city' as const }
+  let chosen = await quickOptions([{ label: t('madCharge.phoneOrigin'), value: 'phone' as const }, vehicle, city], {
+    title: t('madCharge.origin'),
+  })
+  if (chosen === 'phone') {
+    // Less demanding accuracy and a longer timeout for the optional interactive GPS lookup.
+    const position = readPosition(await getPhonePosition({ approximate: true, timeoutMs: 12000 }))
+    if (position) return { position, warning: t('madCharge.phonePosition') }
+    chosen = await quickOptions([vehicle, city], { title: t('madCharge.origin'), message: t('madCharge.noPosition') })
+  }
+  if (chosen === 'car') {
+    let position: Position | undefined
+    try {
+      position = readPosition(bl.getCachedStatus().status.location)
+    } catch (_error) {
+      /* cache absent */
+    }
+    if (position) return { position, warning: t('madCharge.carPosition') }
+    const choice = await quickOptions([city], { title: t('madCharge.origin'), message: t('madCharge.noCarPosition') })
+    if (choice !== 'city') return undefined
+    chosen = 'city'
+  }
+  if (chosen !== 'city') return undefined
+  const query = (await textInput(t('madCharge.cityPrompt'), { placeholder: t('madCharge.cityPlaceholder') }))?.trim()
+  if (!query) return undefined
+  return { query, warning: t('madCharge.textWarning') }
+}
+
+/** Read-only finder; works with GPS, cached car position or text search. */
+export async function loadMadChargeScreen(bl: Bluelink): Promise<void> {
+  const origin = await chooseOrigin(bl)
+  if (!origin) return
   const connector = await quickOptions(
     [
       { label: 'CCS', value: 'CCS' as const },
@@ -35,8 +88,12 @@ export async function loadMadChargeScreen(): Promise<void> {
   )
   if (min === null) return
   const catalog = await getMadChargeCatalog()
-  const sites = nearbyChargers(catalog, position, connector, min).slice(0, 12)
-  const warning = warnings(catalog)
+  const sites = (
+    'position' in origin
+      ? nearbyChargers(catalog, origin.position, connector, min)
+      : searchMadChargeCatalog(catalog, origin.query, connector, min)
+  ).slice(0, 12)
+  const warning = [origin.warning, warnings(catalog)].join(' ')
   if (!sites.length) {
     await OK(t('madCharge.noResults'), { message: warning })
     return
@@ -81,26 +138,11 @@ function warnings(catalog: MadChargeCatalog): string {
 export async function nearestMadCharge(bl: Bluelink): Promise<string> {
   const status = bl.getCachedStatus().status
   const time = status.lastRemoteStatusCheck
-  const latitude = Number(status.location?.latitude)
-  const longitude = Number(status.location?.longitude)
-  if (
-    !status.location ||
-    !Number.isFinite(time) ||
-    time <= 0 ||
-    time > Date.now() ||
-    Date.now() - time > 60 * 60 * 1000 ||
-    status.location.latitude == null ||
-    status.location.longitude == null ||
-    String(status.location.latitude).trim() === '' ||
-    String(status.location.longitude).trim() === '' ||
-    !Number.isFinite(latitude) ||
-    !Number.isFinite(longitude) ||
-    Math.abs(latitude) > 90 ||
-    Math.abs(longitude) > 180
-  )
+  const position = readPosition(status.location)
+  if (!position || !Number.isFinite(time) || time <= 0 || time > Date.now() || Date.now() - time > 60 * 60 * 1000)
     return t('madCharge.noCarPosition')
   const catalog = await getMadChargeCatalog()
-  const nearest = nearbyChargers(catalog, { latitude, longitude })[0]
+  const nearest = nearbyChargers(catalog, position)[0]
   if (!nearest) return [t('madCharge.noResults'), warnings(catalog)].join(' ')
   return [t('madCharge.carPosition'), describe(nearest), warnings(catalog)].join('. ')
 }

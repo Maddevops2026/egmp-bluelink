@@ -158,3 +158,15 @@ it('does not trust a corrupted cached CCS power', async () => {
   fail = true
   expect(await getFastChargers()).toEqual([])
 })
+
+it('rejects a malformed cached city before a local search', async () => {
+  await getMadChargeCatalog()
+  for (const [path, json] of storage) {
+    const c = JSON.parse(json)
+    c.sites[0].city = null
+    storage.set(path, JSON.stringify(c))
+  }
+  fail = true
+  const catalog = await getMadChargeCatalog()
+  expect(catalog.source).toBe('circuit')
+})

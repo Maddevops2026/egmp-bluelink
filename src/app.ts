@@ -771,7 +771,7 @@ function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
     madCharge: () =>
       Div([Img(getTintedIcon('trip'), { align: 'center' }), menuLabel(t('madCharge.title'))], {
         onTap() {
-          loadMadChargeScreen()
+          loadMadChargeScreen(bl)
         },
       }),
     // trip planner with public multi-network charging stops

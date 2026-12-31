@@ -263,6 +263,9 @@ function isAfDcCache(value: unknown): value is AfDcCache {
         s?.source === 'afdc' &&
         validPosition(s.latitude, s.longitude) &&
         typeof s.name === 'string' &&
+        typeof s.city === 'string' &&
+        typeof s.address === 'string' &&
+        (s.network === undefined || typeof s.network === 'string') &&
         typeof s.id === 'string' &&
         typeof s.pricing === 'string' &&
         Number.isInteger(s.chargers) &&
@@ -329,10 +332,58 @@ export async function getFastChargers(): Promise<FastChargerSite[]> {
     .map((s) => ({ ...s, catalogStale: catalog.stale }))
 }
 
-export interface NearbyCharger {
+export interface MadChargeMatch {
   site: FastChargerSite
-  distanceKm: number
   powerKw: number
+}
+
+export interface NearbyCharger extends MadChargeMatch {
+  distanceKm: number
+}
+
+/** The same connector and power filters are used by GPS and text lookup. */
+function matchingSites(catalog: MadChargeCatalog, connector: Connector, minPowerKw: number): MadChargeMatch[] {
+  return catalog.sites
+    .filter(
+      (site) =>
+        validPosition(site.latitude, site.longitude) &&
+        (site.connectorPowerKw?.[connector] !== undefined || (connector === 'CCS' && site.source === 'circuit')),
+    )
+    .map((site) => ({ site, powerKw: site.connectorPowerKw?.[connector] ?? site.maxPowerKw }))
+    .filter((s) => Number.isFinite(s.powerKw) && s.powerKw >= minPowerKw)
+}
+
+function normalizeSearch(value: unknown): string {
+  if (typeof value !== 'string') return ''
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('fr-CA')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+/** Offline text search over the downloaded catalogue; no geocoding or invented distance. */
+export function searchMadChargeCatalog(
+  catalog: MadChargeCatalog,
+  query: string,
+  connector: Connector = 'CCS',
+  minPowerKw = 0,
+): MadChargeMatch[] {
+  const text = normalizeSearch(query)
+  if (!text) return []
+  const terms = text.split(' ')
+  return matchingSites(catalog, connector, minPowerKw)
+    .filter(({ site }) => {
+      const haystack = normalizeSearch([site.city, site.address, site.name, site.network || ''].join(' '))
+      return terms.every((term) => haystack.includes(term))
+    })
+    .sort(
+      (a, b) =>
+        Number(normalizeSearch(b.site.city) === text) - Number(normalizeSearch(a.site.city) === text) ||
+        b.powerKw - a.powerKw ||
+        normalizeSearch(a.site.name).localeCompare(normalizeSearch(b.site.name)),
+    )
 }
 
 /** All sorting/filtering runs locally. NACS is an opt-in list, never an automatic route suggestion. */
@@ -343,17 +394,8 @@ export function nearbyChargers(
   minPowerKw = 0,
 ): NearbyCharger[] {
   if (!validPosition(position.latitude, position.longitude)) return []
-  return catalog.sites
-    .filter(
-      (s) =>
-        validPosition(s.latitude, s.longitude) &&
-        (s.connectorPowerKw?.[connector] !== undefined || (connector === 'CCS' && s.source === 'circuit')),
-    )
-    .map((site) => ({
-      site,
-      powerKw: site.connectorPowerKw?.[connector] ?? site.maxPowerKw,
-      distanceKm: distanceInMetres(position, site) / 1000,
-    }))
-    .filter((s) => Number.isFinite(s.distanceKm) && s.powerKw >= minPowerKw)
+  return matchingSites(catalog, connector, minPowerKw)
+    .map((match) => ({ ...match, distanceKm: distanceInMetres(position, match.site) / 1000 }))
+    .filter((s) => Number.isFinite(s.distanceKm))
     .sort((a, b) => a.distanceKm - b.distanceKm)
 }

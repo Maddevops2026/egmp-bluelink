@@ -7,11 +7,14 @@ const LOCATION_TIMEOUT = 5000 // milliseconds
 /**
  * @returns The iPhone position, or undefined when location is not allowed / not available in time
  */
-export async function getPhonePosition(): Promise<{ latitude: number; longitude: number } | undefined> {
+export async function getPhonePosition(
+  options: { approximate?: boolean; timeoutMs?: number } = {},
+): Promise<{ latitude: number; longitude: number } | undefined> {
   try {
-    Location.setAccuracyToBest()
+    if (options.approximate) Location.setAccuracyToHundredMeters()
+    else Location.setAccuracyToBest()
     const timeout = new Promise<undefined>((resolve) =>
-      Timer.schedule(LOCATION_TIMEOUT, false, () => resolve(undefined)),
+      Timer.schedule(options.timeoutMs ?? LOCATION_TIMEOUT, false, () => resolve(undefined)),
     )
     const position = await Promise.race([Location.current(), timeout])
     return position ? { latitude: position.latitude, longitude: position.longitude } : undefined

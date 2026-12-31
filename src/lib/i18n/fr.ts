@@ -971,6 +971,15 @@ const fr: Partial<Record<TranslationKey, string>> = {
     'De gros boutons pour les actions principales (état, verrouillage, climatisation, recharge), chaque résultat annoncé à voix haute. S’active et se désactive dans les Réglages.',
   'help.mileage':
     'Consigne les trajets d’affaires et personnels d’après l’odomètre, et exporte les trajets d’affaires en CSV pour les impôts. Début et fin de trajet ici ou avec Siri.',
+  'madCharge.origin': 'Point de départ',
+  'madCharge.phoneOrigin': 'Position de mon iPhone (GPS)',
+  'madCharge.vehicleOrigin': 'Dernière position connue de mon véhicule',
+  'madCharge.cityOrigin': 'Chercher par ville, adresse ou réseau',
+  'madCharge.phonePosition': 'Distance depuis la position approximative du téléphone.',
+  'madCharge.cityPrompt': 'Ville, adresse ou réseau au Québec',
+  'madCharge.cityPlaceholder': 'Ex. Repentigny',
+  'madCharge.textWarning': 'Recherche textuelle locale, sans distance calculée.',
+  'madCharge.textResult': '{name} · {network} · {city} · {power} kW (publiés)',
   'madCharge.title': 'MADCharge — Bornes rapides',
   'help.madCharge':
     'Trouve les bornes DC du Québec de plusieurs réseaux. La position reste sur le téléphone pour le tri; vérifiez connecteur, disponibilité et accès auprès du réseau.',
@@ -982,7 +991,8 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'madCharge.noCarPosition':
     'Le statut récent ou la dernière position connue de l’auto est indisponible. Actualisez dans l’application.',
   'madCharge.carPosition': 'Près de la dernière position connue de l’auto (ancienneté non confirmée)',
-  'madCharge.noPosition': 'Position du téléphone indisponible. Autorisez la localisation et réessayez.',
+  'madCharge.noPosition':
+    'Position du téléphone indisponible. Vérifiez les permissions de Scriptable ou choisissez une autre méthode.',
   'madCharge.noResults': 'Aucune borne trouvée dans le catalogue du Québec avec ces filtres.',
   'madCharge.unknown': 'inconnue',
   'madCharge.result': '{name} · {network} · {distance} km à vol d’oiseau · {power} kW (publiés)',

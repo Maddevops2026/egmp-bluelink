@@ -971,6 +971,27 @@ const fr: Partial<Record<TranslationKey, string>> = {
     'De gros boutons pour les actions principales (état, verrouillage, climatisation, recharge), chaque résultat annoncé à voix haute. S’active et se désactive dans les Réglages.',
   'help.mileage':
     'Consigne les trajets d’affaires et personnels d’après l’odomètre, et exporte les trajets d’affaires en CSV pour les impôts. Début et fin de trajet ici ou avec Siri.',
+  'madCharge.title': 'MADCharge — Bornes rapides',
+  'help.madCharge':
+    'Trouve les bornes DC du Québec de plusieurs réseaux. La position reste sur le téléphone pour le tri; vérifiez connecteur, disponibilité et accès auprès du réseau.',
+  'madCharge.nacs': 'NACS (avec adaptateur DC compatible)',
+  'madCharge.connectorWarning':
+    'NACS exige un adaptateur DC compatible et un site admissible; vérifiez auprès de Tesla ou du réseau. La planification automatique utilise CCS.',
+  'madCharge.anyPower': 'Toutes les puissances',
+  'madCharge.power': 'Puissance minimale (publiée)',
+  'madCharge.noCarPosition':
+    'Le statut récent ou la dernière position connue de l’auto est indisponible. Actualisez dans l’application.',
+  'madCharge.carPosition': 'Près de la dernière position connue de l’auto (ancienneté non confirmée)',
+  'madCharge.noPosition': 'Position du téléphone indisponible. Autorisez la localisation et réessayez.',
+  'madCharge.noResults': 'Aucune borne trouvée dans le catalogue du Québec avec ces filtres.',
+  'madCharge.unknown': 'inconnue',
+  'madCharge.result': '{name} · {network} · {distance} km à vol d’oiseau · {power} kW (publiés)',
+  'madCharge.price': 'Tarif publié : {price}',
+  'madCharge.warning':
+    'Disponibilité en direct inconnue. Vérifiez accès, connecteur, tarif et puissance utilisable auprès du réseau avant de partir.',
+  'madCharge.fallback':
+    'Secours : Circuit électrique seulement. Le connecteur n’est pas confirmé; vérifiez sa compatibilité.',
+  'madCharge.stale': 'Le dernier catalogue enregistré peut être périmé.',
   'trip.title': 'Plan du trajet',
   'trip.compareTitle': 'Comparer les trajets',
   'trip.compareOption': 'Choisir le trajet {number}',
@@ -987,13 +1008,12 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'trip.destinationExample': 'Québec',
   'trip.summary': '{destination} : {distance}, environ {duration} de route.',
   'trip.noStop': 'Pas besoin de recharger : arrivée avec environ {soc} %.',
-  'trip.oneStop': '1 arrêt de recharge (borne rapide du Circuit électrique) :',
-  'trip.stops': '{count} arrêts de recharge (bornes rapides du Circuit électrique) :',
+  'trip.oneStop': '1 arrêt de recharge rapide :',
+  'trip.stops': '{count} arrêts de recharge rapide :',
   'trip.stop':
     "• {name}, {city}, après {distance} : {power} kW, arrivée à environ {soc} %, recharge jusqu'à {target} %",
   'trip.arrival': 'Arrivée à destination avec environ {soc} %.',
-  'trip.incomplete':
-    'Attention : pas assez de bornes rapides du Circuit électrique connues sur ce trajet pour un plan complet.',
+  'trip.incomplete': 'Attention : pas assez de bornes rapides du Québec connues sur ce trajet pour un plan complet.',
   'trip.cold': "Réserve d'autonomie portée à 25 % à cause du froid.",
   'trip.weatherUnknown':
     'La météo récente près du départ est indisponible; la marge pour le froid n’a pas pu être évaluée.',

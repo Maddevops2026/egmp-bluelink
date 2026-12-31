@@ -19,6 +19,7 @@ vi.mock('lib/hqPeak', () => ({}))
 vi.mock('lib/smartCharge', () => ({}))
 vi.mock('lib/tripPlanner', () => ({ geocodeDestination: async () => undefined, planTrip }))
 vi.mock('tripView', () => ({}))
+vi.mock('madChargeView', () => ({ nearestMadCharge: async () => 'nearest-charger' }))
 vi.mock('lib/maintenance', () => ({}))
 vi.mock('lib/commandLog', () => ({ noteCommandSent: () => undefined }))
 vi.mock('lib/ecoCoach', () => ({}))
@@ -193,4 +194,15 @@ describe('Siri tomorrow plan', () => {
     expect(planTrip).not.toHaveBeenCalled() // geocodeDestination is mocked to find nothing
     expect((await ask('Trajet vers Québec')).response).not.toBe('tomorrow')
   })
+})
+
+describe('MADCharge read-only Siri lookup', () => {
+  it.each(['Trouve-moi une borne rapide', 'Trouve une borne rapide avant mon départ', 'Find a fast charger'])(
+    'does not send a vehicle command: %s',
+    async (request) => {
+      const result = await ask(request)
+      expect(result.response).toBe('nearest-charger')
+      expect(result.sent).toEqual([])
+    },
+  )
 })

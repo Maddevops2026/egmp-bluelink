@@ -945,6 +945,26 @@ const en = {
     'Big buttons for the main actions (status, lock, unlock, climate, charging), each result spoken aloud. Turn it on or off in Settings.',
   'help.mileage':
     'Logs business and personal trips from the odometer, and exports business trips as CSV for taxes. Start and end a trip here or with Siri.',
+  'madCharge.title': 'MADCharge — Fast chargers',
+  'help.madCharge':
+    'Find Québec DC chargers from multiple networks. Location stays on device for distance sorting; verify connector, availability and access with the network.',
+  'madCharge.nacs': 'NACS (with compatible DC adapter)',
+  'madCharge.connectorWarning':
+    'NACS requires a compatible DC adapter and site eligibility; verify access with Tesla or the network. Automatic trip planning uses CCS.',
+  'madCharge.anyPower': 'Any power',
+  'madCharge.power': 'Minimum power (published)',
+  'madCharge.noCarPosition': 'Recent vehicle status or last known location is unavailable. Refresh in the app.',
+  'madCharge.carPosition': 'Near the last known vehicle location (position age unconfirmed)',
+  'madCharge.noPosition': 'Phone location unavailable. Enable location permission and try again.',
+  'madCharge.noResults': 'No chargers found in the Québec catalogue for these filters.',
+  'madCharge.unknown': 'unknown',
+  'madCharge.result': '{name} · {network} · {distance} km straight-line · {power} kW (published)',
+  'madCharge.price': 'Published price: {price}',
+  'madCharge.warning':
+    'Live availability is unknown. Verify access, connector, price and usable power with the network before departure.',
+  'madCharge.fallback':
+    'Fallback: Circuit électrique only. Connector compatibility is not confirmed; verify independently.',
+  'madCharge.stale': 'The last saved catalogue may be outdated.',
   'trip.title': 'Trip plan',
   'trip.compareTitle': 'Compare routes',
   'trip.compareOption': 'Choose route {number}',
@@ -961,11 +981,11 @@ const en = {
   'trip.destinationExample': 'Québec',
   'trip.summary': '{destination}: {distance}, about {duration} of driving.',
   'trip.noStop': 'No charging needed: arrival with about {soc}%.',
-  'trip.oneStop': '1 charging stop (Circuit électrique fast charger):',
-  'trip.stops': '{count} charging stops (Circuit électrique fast chargers):',
+  'trip.oneStop': '1 fast-charging stop:',
+  'trip.stops': '{count} fast-charging stops:',
   'trip.stop': '• {name}, {city}, after {distance}: {power} kW, arrival at about {soc}%, charge to {target}%',
   'trip.arrival': 'Arrival at the destination with about {soc}%.',
-  'trip.incomplete': 'Warning: not enough known Circuit électrique fast chargers on this route for a complete plan.',
+  'trip.incomplete': 'Warning: not enough known Québec fast chargers on this route for a complete plan.',
   'trip.cold': 'Range reserve raised to 25% because of the cold.',
   'trip.weatherUnknown':
     'Recent departure-area weather is unavailable; the cold-weather reserve could not be assessed.',

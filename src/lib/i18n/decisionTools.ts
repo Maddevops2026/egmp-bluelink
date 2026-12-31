@@ -6,7 +6,7 @@ export const decisionToolsEn = {
     'Hypothetically excluded: {site}. First comparison row is the original plan; later rows exclude this site.',
   'planB.unavailable': 'No routes could be calculated. This does not establish whether an alternative exists.',
   'planB.warning':
-    'Scenario only: recalculates from the cached car position (or phone position), not from the failed charger. No live charger availability or road detours to chargers are checked. Routes may change and only known Circuit électrique sites are considered. No vehicle command or navigation is started. Confirm access, range, status and route independently.',
+    'Scenario only: recalculates from the cached car position (or phone position), not from the failed charger. No live charger availability or road detours to chargers are checked. Routes may change and only known Québec catalogue sites are considered. No vehicle command or navigation is started. Confirm access, range, status and route independently.',
   'trace.title': 'Decision black box — local',
   'trace.save': 'Record calculation',
   'trace.saveWarning':
@@ -64,7 +64,7 @@ export const decisionToolsFr: Record<keyof typeof decisionToolsEn, string> = {
     'Exclusion hypothétique : {site}. La première ligne compare le plan original; les suivantes excluent ce site.',
   'planB.unavailable': 'Aucun trajet calculé. Cela ne démontre pas qu’il n’existe aucune solution de rechange.',
   'planB.warning':
-    'Simulation seulement : recalcul depuis la position en cache de l’auto (ou du téléphone), pas depuis la borne en panne. La disponibilité en direct et les détours routiers vers les bornes ne sont pas vérifiés. Les parcours peuvent changer; seuls les sites connus du Circuit électrique sont considérés. Aucune commande ni navigation lancée. Vérifiez accès, autonomie, état et parcours indépendamment.',
+    'Simulation seulement : recalcul depuis la position en cache de l’auto (ou du téléphone), pas depuis la borne en panne. La disponibilité en direct et les détours routiers vers les bornes ne sont pas vérifiés. Les parcours peuvent changer; seuls les sites connus du catalogue du Québec sont considérés. Aucune commande ni navigation lancée. Vérifiez accès, autonomie, état et parcours indépendamment.',
   'trace.title': 'Boîte noire des décisions — local',
   'trace.save': 'Enregistrer le calcul',
   'trace.saveWarning':

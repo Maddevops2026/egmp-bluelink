@@ -11,6 +11,7 @@ import { runPeakCheck, forceChargeDuringPeak } from 'lib/hqPeak'
 import { getChargeAdvice, runSmartChargeCheck } from 'lib/smartCharge'
 import { geocodeDestination, planTrip, describeTripPlan } from 'lib/tripPlanner'
 import { describeArrival } from 'tripView'
+import { nearestMadCharge } from 'madChargeView'
 import { getMaintenanceSummary } from 'lib/maintenance'
 import { noteCommandSent } from 'lib/commandLog'
 import { getEcoTips } from 'lib/ecoCoach'
@@ -151,6 +152,14 @@ export async function processSiriRequest(config: Config, bl: Bluelink, shortcutP
   if (isHomeSnapshotRequest(normalizedRequest.trim())) return getHomeSnapshot(bl)
   if (/^(?:domotique json|home assistant json)(?:\s|$)/.test(normalizedRequest.trim()))
     return t('siri.unsupported', { request: shortcutParameterAsString })
+
+  // An explicit charger search is informational even if the sentence mentions departure or charging.
+  if (
+    /^(?:trouve|cherche|find|nearest|closest|borne rapide|fast charger)\b/.test(normalizedRequest.trim()) &&
+    ((containsKeyword(normalizedRequest, 'borne') && containsKeyword(normalizedRequest, 'rapide')) ||
+      (containsKeyword(normalizedRequest, 'fast') && containsKeyword(normalizedRequest, 'charger')))
+  )
+    return nearestMadCharge(bl)
 
   const commands: commandDetection[] = []
   const namedProfile = findNamedProfile(config, normalizedRequest)

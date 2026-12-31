@@ -1,5 +1,5 @@
 /**
- * Trip planning with charging stops on the Circuit électrique fast chargers.
+ * Trip planning with charging stops from the MADCharge Québec catalogue.
  *
  * - destination: Open-Meteo geocoding (cities, no key), else OpenStreetMap Nominatim (addresses)
  * - route: the public OSRM server (OpenStreetMap road routing, no key)
@@ -376,10 +376,10 @@ export function describeTripPlan(config: Config, plan: TripPlan): string {
     for (const stop of plan.stops) {
       lines.push(
         t('trip.stop', {
-          name: stop.site.name,
+          name: stop.site.network ? `${stop.site.name} — ${stop.site.network}` : stop.site.name,
           city: stop.site.city,
           distance: formatKm(stop.distanceKm, config.distanceUnit),
-          power: stop.site.maxPowerKw,
+          power: stop.site.maxPowerKw || t('madCharge.unknown'),
           soc: Math.max(stop.arrivalSoc, 0),
           target: STOP_CHARGE_TARGET,
         }),
@@ -387,7 +387,12 @@ export function describeTripPlan(config: Config, plan: TripPlan): string {
     }
     if (!plan.incomplete) lines.push(t('trip.arrival', { soc: Math.max(plan.arrivalSoc, 0) }))
   }
-  if (plan.stops.length > 0) lines.push(t('trip.preconditionTip'))
+  if (plan.stops.length > 0) {
+    lines.push(t('madCharge.warning'))
+    if (plan.stops.some((stop) => stop.site.source === 'circuit')) lines.push(t('madCharge.fallback'))
+    else if (plan.stops.some((stop) => stop.site.catalogStale)) lines.push(t('madCharge.stale'))
+    lines.push(t('trip.preconditionTip'))
+  }
   if (plan.incomplete) lines.push(t('trip.incomplete'))
   if (plan.coldReserve) lines.push(t('trip.cold'))
   if (!plan.weatherAvailable) lines.push(t('trip.weatherUnknown'))

@@ -3,6 +3,7 @@ import type { TranslationKey } from './i18n'
 /** Every tool row of the main screen. The row itself (icon, label, action) is built in app.ts. */
 export type MenuItemId =
   | 'tripPlanner'
+  | 'madCharge'
   | 'parking'
   | 'departureAdvice'
   | 'tomorrowPlan'
@@ -42,6 +43,7 @@ export interface MenuGroup {
 /** Full title of each tool, shown as the heading of its help window. */
 export const MENU_ITEM_TITLE_KEYS: Record<MenuItemId, TranslationKey> = {
   tripPlanner: 'app.tripPlanner',
+  madCharge: 'madCharge.title',
   parking: 'app.parking',
   departureAdvice: 'departureAdvice.title',
   tomorrowPlan: 'tomorrow.title',
@@ -82,6 +84,7 @@ export const MENU_GROUPS: MenuGroup[] = [
     titleKey: 'menu.trips',
     items: [
       'tripPlanner',
+      'madCharge',
       'parking',
       'departureAdvice',
       'tomorrowPlan',

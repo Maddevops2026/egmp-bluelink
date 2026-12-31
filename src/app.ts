@@ -56,6 +56,7 @@ import { onStatusUpdate } from 'lib/statusHooks'
 import { noteCommandSent } from 'lib/commandLog'
 import { loadChargingLogScreen } from 'chargingLogView'
 import { loadTripPlanner } from 'tripView'
+import { loadMadChargeScreen } from 'madChargeView'
 import { loadMaintenanceScreen } from 'maintenanceView'
 import { loadParkingMenu } from 'parkingView'
 import { loadProfitScreen } from 'profitView'
@@ -767,7 +768,13 @@ function withInfoButton(id: MenuItemId, row: DivChild): DivChild {
  */
 function getMenuItems(bl: Bluelink): Record<MenuItemId, () => DivChild> {
   return {
-    // trip planner with Circuit électrique fast charging stops
+    madCharge: () =>
+      Div([Img(getTintedIcon('trip'), { align: 'center' }), menuLabel(t('madCharge.title'))], {
+        onTap() {
+          loadMadChargeScreen()
+        },
+      }),
+    // trip planner with public multi-network charging stops
     tripPlanner: () =>
       Div([Img(getTintedIcon('trip'), { align: 'center' }), menuLabel(t('app.tripPlanner'))], {
         onTap() {
